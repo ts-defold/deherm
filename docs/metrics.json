@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "packageVersion": "0.1.0",
-  "defoldRevision": "eedb72b5ffef62ae933c883ef92bed8309516d9d",
+  "defoldRevision": "712ea9bacb6605aa162b19168f8f6c249f80a28e",
   "surface": {
     "scriptFunctions": 946,
-    "dmsdkDeclarations": 2517
+    "dmsdkDeclarations": 2523
   },
   "release": {
     "schemaVersion": 1,
@@ -345,12 +345,12 @@
     {
       "path": "packages/bindings/generated/defold-script-api-accounting.json",
       "bytes": 962320,
-      "sha256": "51529c972ca61dce8d0a46e900b738350dedbf401366d9f35d0b8ee75767f0d8"
+      "sha256": "653791e0565710c69ed1032d778d32385870476b99e400d7af4cbe28a7103e84"
     },
     {
       "path": "packages/bindings/generated/defold-dmsdk-accounting.json",
-      "bytes": 701580,
-      "sha256": "e07400b539d4d7c5d7e598f35e6d54294e84ddf24996723d5adc37c02d5d03be"
+      "bytes": 703363,
+      "sha256": "30235a8f24265d4800fe5929f20ffa8f37bdb7f75e834cf7eea002f3934db6eb"
     },
     {
       "path": "docs/site/evidence/release-sizes.json",
@@ -375,7 +375,7 @@
     {
       "path": "packages/toolchains/defold-bundle-targets.json",
       "bytes": 2161,
-      "sha256": "6a13973bf95c13d13b907ef1edd8e14df3f10a302accf5dc7fb114f20d9e544f"
+      "sha256": "67e0affda5d065f4d287e543b6734d513f17699ed39879f2c7d0f70907a41bd2"
     }
   ],
   "evidenceBoundary": "Only release bundle records and unprofiled Release transport benchmarks are presented as size or overhead evidence. Development artifacts, repository totals, and CI cache sizes are excluded."
