@@ -4,8 +4,16 @@ title: Continuous policy generation, engine evidence, and publication
 description: One nightly policy workflow derives every tracked Defold revision, emits every mechanically representable API, records verification without gating publication, and publishes the accumulated policy store directly to the website.
 tags: [decision, generator, policy, ci, conformance, pages]
 status: accepted
-generated: { by: codex/gpt-6, at: 2026-11-16T15:25:08Z }
+generated: { by: codex/gpt-6, at: 2026-12-05T15:10:42Z }
 sources:
+  - resource: ../../../packages/compiler/src/names.mjs
+    title: Shared collision-safe identifier allocation from semantic identities
+  - resource: ../../../tests/dmsdk-enum-value-bindings.test.mjs
+    title: Overloaded and normalized-name bindings compile and dispatch exactly
+  - resource: ../../../scripts/check-policy-site-resolution.mjs
+    title: Revision-at-a-time authenticated graph inspection
+  - resource: ../../../tests/api-policy.test.mjs
+    title: Bounded-heap historical policy resolution and tamper rejection regression
   - resource: ../../../packages/compiler/src/dmsdk-scratch-scalar-out-plan.mjs
     title: Scratch selection shares emitter ABI capabilities and preserves fallback
   - resource: ../../../tests/dmsdk-scratch-scalar-out-plan.test.mjs
@@ -129,6 +137,28 @@ Defold is authoritative for the API present at a revision:
 # Nightly graph
 
 ## Reliability plan for rolling Defold revisions
+
+An upstream overload is ordinary revision data, not a reason to reject SDK
+generation. The December 4 derivations failed because enum bindings collapsed
+two `dmGraphics::InstallAdapter` signatures to one TypeScript identifier. Shared
+identifier allocation now preserves unambiguous names, disambiguates overloads
+and normalization/keyword collisions from semantic identities, and reserves
+natural names before allocating suffixes. Enum C wrappers use the same allocator;
+scalar and scratch TypeScript emission share it rather than maintaining separate
+collision rules. Newly allocated suffixes do not depend on traversal order,
+documentation or enum member values. Existing valid recipe spellings remain
+unchanged so historical policy output hashes still realize correctly. Tests compile colliding functions and verify
+their exact dispatch IDs/arguments, including reserved parameter synonyms.
+
+Historical graph verification is revision-at-a-time. The resolver passes each
+fully hash-checked graph to an awaited callback, then retains only entry/artifact
+metadata; callers must not accumulate every revision's parsed compiler documents.
+The December 4 macOS run exhausted its approximately 2 GB heap while resolving
+54 revisions. The old implementation also exhausts the regression's 96 MB heap;
+the repaired implementation verifies 80 synthetic revisions at that limit and
+still rejects a tampered object. The actual failed-run 54-revision store passed
+the relocated HTTP resolver and tamper check with a 512 MB heap. This is policy
+consumer/integrity evidence, not runtime evidence for the generated engine API.
 
 Per-header enum translation units are a revision-derived output family, not an
 enumerated list of namespaces in the package. The November 15 alpha derivation

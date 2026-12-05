@@ -1,3 +1,5 @@
+import { uniqueBindingIdentifiers } from "./names.mjs";
+
 export const DMSDK_SCRATCH_SCALAR_OUT_RECIPE_FACTS_KIND = "deherm.dmsdk-scratch-scalar-out-recipe-facts";
 export const DMSDK_SCRATCH_SCALAR_OUT_RECIPE_FACTS_SCHEMA_VERSION = 1;
 
@@ -104,16 +106,24 @@ function normalizeRecipeFacts(recipeFacts) {
   const handleKinds = recipeFacts.handleKinds.map(({ name, representation }, id) => ({ id, name, representation }));
   const handleNames = new Set(handleKinds.map(({ name }) => name));
   if (handleNames.size !== handleKinds.length) throw new Error("scratch handle kind names must be unique");
-  const initialNames = recipeFacts.bindings.map(({ symbol }) => camel(symbol));
+  // Existing policy hashes include the v1 overload spelling. Preserve it and
+  // use the shared allocator only for collisions that used to abort emission.
+  const preferredNames = recipeFacts.bindings.map(({ symbol }) => camel(symbol));
   const counts = new Map();
-  for (const name of initialNames) counts.set(name, (counts.get(name) ?? 0) + 1);
-  const names = new Set();
+  for (const name of preferredNames) counts.set(name, (counts.get(name) ?? 0) + 1);
+  const names = uniqueBindingIdentifiers(
+    recipeFacts.bindings.map((binding, id) => ({
+      name: counts.get(preferredNames[id]) === 1 ? preferredNames[id] : `${preferredNames[id]}Binding${id}`,
+      identity: JSON.stringify([
+        binding.symbol,
+        binding.result.kind,
+        binding.parameters.map(({ kind, handleName, direction }) => [kind, handleName, direction]),
+      ]),
+    })),
+    ["module", "DmSdkScratchScalarOutId"],
+  );
   const bindings = recipeFacts.bindings.map((binding, id) => {
-    const functionName = counts.get(initialNames[id]) === 1 ? initialNames[id] : `${initialNames[id]}Binding${id}`;
-    if (!functionName || names.has(functionName)) {
-      throw new Error("scratch TypeScript names must be unique");
-    }
-    names.add(functionName);
+    const functionName = names[id];
     if (!cKind(binding.result.kind)) throw new Error(`${binding.declarationId}: unsupported scratch result kind`);
     if (!Array.isArray(binding.parameters)) throw new Error(`${binding.declarationId}: scratch parameters are missing`);
     for (const parameter of binding.parameters) {
@@ -219,8 +229,17 @@ function renderTypeScript(recipe) {
     .map((entry) => {
       const inputs = entry.parameters.filter(({ direction }) => direction !== "out");
       const outputs = entry.parameters.filter(({ direction }) => direction === "out" || direction === "inout");
-      const parameters = inputs.map((parameter) => `${camel(parameter.name)}: ${tsType(parameter)}`).join(", ");
-      const argumentsList = inputs.map(({ name }) => camel(name)).join(", ");
+      const parameterNames = uniqueBindingIdentifiers(
+        inputs.map((parameter) => ({
+          name: camel(parameter.name),
+          identity: String(parameter.position),
+        })),
+        ["module", "DmSdkScratchScalarOutId", "tuple"],
+      );
+      const parameters = inputs
+        .map((parameter, position) => `${parameterNames[position]}: ${tsType(parameter)}`)
+        .join(", ");
+      const argumentsList = parameterNames.join(", ");
       const resultField = entry.result.kind === "void" ? "" : `readonly result: ${tsType(entry.result)}; `;
       const resultType = `{ ${resultField}${outputs.map((output) => `readonly ${outputName(output)}: ${tsType(output)};`).join(" ")} }`;
       const fields = [

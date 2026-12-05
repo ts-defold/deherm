@@ -1,12 +1,100 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { inferEnumValueSemantics } from "../scripts/generate-dmsdk-enum-value-bindings.mjs";
+import { renderDmSdkEnumValueOutputs } from "../packages/compiler/src/dmsdk-enum-value-output-emitter.mjs";
+import { uniqueBindingIdentifiers } from "../packages/compiler/src/names.mjs";
+
+test("binding names are stable under reordering and avoid natural suffixes and keyword synonyms", () => {
+  const entries = [
+    { name: "overload", identity: "void()" },
+    { name: "overload", identity: "void(int)" },
+    { name: "default", identity: "keyword" },
+    { name: "defaultValue", identity: "natural" },
+  ];
+  const names = uniqueBindingIdentifiers(entries);
+  assert.equal(new Set(names).size, entries.length);
+  assert.deepEqual(uniqueBindingIdentifiers([...entries].reverse()).reverse(), names);
+  const extended = [...entries, { name: names[0], identity: "natural-suffix" }];
+  const extendedNames = uniqueBindingIdentifiers(extended);
+  assert.equal(new Set(extendedNames).size, extended.length);
+  assert.equal(extendedNames.at(-1), names[0]);
+});
+
+test("enum overloads and normalized-name collisions compile and retain exact dispatch IDs", async (context) => {
+  const facts = JSON.parse(
+    await readFile(
+      new URL("../packages/bindings/generated/defold-dmsdk-enum-value-recipe-facts.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const template = facts.entries[0];
+  facts.entries = [
+    ["dmGraphics::InstallAdapter", []],
+    ["dmGraphics::InstallAdapter", template.parameters],
+    ["dmGraphics::Install_Adapter", []],
+    ["module", []],
+    [
+      "dmGraphics::Unrelated",
+      ["function", "callback", "arguments", "eval", "implements", "module", "DmSdkEnumValueId"].map((name) => ({
+        parameter: { name },
+        abi: { kind: "u32", native: "uint32_t" },
+      })),
+    ],
+  ].map(([name, parameters], id) => ({
+    ...structuredClone(template),
+    id,
+    declaration: { id: `test:${id}`, name },
+    parameters: structuredClone(parameters),
+    wrapper: `deherm_test_enum_${id}`,
+  }));
+  const source = renderDmSdkEnumValueOutputs(facts).typescript;
+  const names = [...source.matchAll(/export function (\w+)\(/gu)].map((match) => match[1]);
+  assert.equal(new Set(names).size, facts.entries.length);
+  assert.equal(names.at(-1), "dmGraphicsUnrelated");
+  const directory = await mkdtemp(join(tmpdir(), "deherm-enum-overloads-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  const file = join(directory, "enum-value.ts");
+  await writeFile(file, source);
+  run(join(repositoryRoot, "node_modules/.bin/tsc"), [
+    "--ignoreConfig",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "esnext",
+    "--outDir",
+    directory,
+    file,
+  ]);
+  const calls = [];
+  const previous = globalThis.__defoldModulesV1;
+  context.after(() => {
+    globalThis.__defoldModulesV1 = previous;
+  });
+  globalThis.__defoldModulesV1 = {
+    DmSdkEnumValue: {
+      call: (...args) => {
+        calls.push(args);
+        return 0;
+      },
+    },
+  };
+  const module = await import(
+    `data:text/javascript;base64,${Buffer.from(await readFile(join(directory, "enum-value.js"))).toString("base64")}`
+  );
+  for (const [id, name] of names.entries()) {
+    const args = facts.entries[id].parameters.map((_, index) => index + 1);
+    module[name](...args);
+    assert.deepEqual(calls.at(-1), [id, ...args]);
+  }
+});
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const reportPath = join(repositoryRoot, "packages/bindings/generated/defold-dmsdk-enum-value-bindings.json");

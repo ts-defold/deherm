@@ -8,6 +8,44 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 
+test("policy resolution releases revision graphs under a bounded heap without skipping integrity checks", () => {
+  const resolver = new URL("../scripts/check-policy-site-resolution.mjs", import.meta.url).href;
+  const policyModule = new URL("../packages/compiler/src/api-policy.mjs", import.meta.url).href;
+  const source = `
+    import assert from "node:assert/strict";
+    import { resolvePolicy } from ${JSON.stringify(resolver)};
+    import { hashBytes } from ${JSON.stringify(policyModule)};
+    const body = JSON.stringify({ values: Array.from({length:200000}, (_,i)=>i) });
+    const objectHash = hashBytes(body);
+    const root = JSON.stringify({ generator:"test",subtrees:{test:objectHash} });
+    const rootHash = hashBytes(root);
+    const entries = Array.from({length:80}, (_,i)=>({defoldRevision:i.toString(16).padStart(40,"0"),policyRoot:rootHash,generator:"test"}));
+    const index = { base:{url:"https://example.test",index:"index/{defoldRevision}",artifacts:"artifacts/{defoldRevision}",policy:"policy/{policyRoot}",object:"object/{subtreeHash}"}, entries };
+    const fetchImpl = async (url) => {
+      const [kind,key] = new URL(url).pathname.slice(1).split("/");
+      const text = kind === "index" ? JSON.stringify(entries.find(e=>e.defoldRevision===key))
+        : kind === "artifacts" ? JSON.stringify({defoldRevision:key,artifacts:{}})
+        : kind === "policy" ? root : body;
+      return new Response(text);
+    };
+    let visited = 0;
+    const result = await resolvePolicy({index,fetchImpl,onRevision:({subtrees})=>{
+      assert.equal(subtrees.test.values.length,200000); visited++;
+    }});
+    assert.equal(visited,entries.length);
+    assert.equal(result.results.length,entries.length);
+    assert.ok(result.results.every(r=>!("subtrees" in r) && !("policy" in r)));
+    await assert.rejects(resolvePolicy({index,fetchImpl:async url=>url.includes("/object/")?new Response("{}"):fetchImpl(url)}),/does not hash to its path/);
+    console.log("bounded-resolution-ok");
+  `;
+  const result = spawnSync(process.execPath, ["--max-old-space-size=96", "--input-type=module", "-e", source], {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /bounded-resolution-ok/u);
+});
+
 import {
   assertNoRevisionLeak,
   buildIndexEntry,

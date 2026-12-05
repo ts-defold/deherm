@@ -4,9 +4,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { indexDmSdkValuePlan, inferEnumValueSemantics } from "../packages/compiler/src/dmsdk-value-plan.mjs";
+import { uniqueBindingIdentifiers } from "../packages/compiler/src/names.mjs";
 import {
   createDmSdkEnumValueRecipeFacts,
   DMSDK_ENUM_VALUE_RECIPE_FACTS_NAME,
+  dmSdkEnumValueBindingIdentity,
   dmSdkEnumValueSourcePath,
   dmSdkEnumValueSourceGroup,
   renderDmSdkEnumValueOutputs,
@@ -199,6 +201,16 @@ export async function build() {
       },
     });
   }
+  const wrappers = uniqueBindingIdentifiers(
+    entries.map((entry) => ({
+      name: entry.wrapper,
+      identity: dmSdkEnumValueBindingIdentity(entry),
+    })),
+  );
+  entries.forEach((entry, index) => {
+    entry.wrapper = wrappers[index];
+  });
+  for (const row of reportRows) if (row.emitted) row.wrapper = wrappers[row.bindingId];
   const recipeFacts = createDmSdkEnumValueRecipeFacts(entries);
   const rendered = renderDmSdkEnumValueOutputs(recipeFacts);
   const artifacts = new Map();

@@ -1,4 +1,14 @@
+import { uniqueBindingIdentifiers } from "./names.mjs";
+
 export const DMSDK_ENUM_VALUE_RECIPE_FACTS_NAME = "defold-dmsdk-enum-value-recipe-facts.json";
+
+export function dmSdkEnumValueBindingIdentity(entry) {
+  return JSON.stringify([
+    entry.declaration.name,
+    entry.parameters.map(({ abi }) => abi.native ?? abi.kind),
+    entry.result.kind,
+  ]);
+}
 
 export function dmSdkEnumValueSourcePath(group) {
   return `defold/defold_hermes/src/generated_dmsdk_enum_value_${group}.cpp`;
@@ -165,12 +175,28 @@ function tsName(entry) {
   );
 }
 function renderTypeScript(entries) {
-  const ids = entries.map((entry) => `  ${tsName(entry)}: ${entry.id}`).join(",\n");
+  const names = uniqueBindingIdentifiers(
+    entries.map((entry) => ({
+      name: tsName(entry),
+      identity: dmSdkEnumValueBindingIdentity(entry),
+    })),
+    ["module", "DmSdkEnumValueId"],
+  );
+  const ids = entries.map((entry, index) => `  ${names[index]}: ${entry.id}`).join(",\n");
   const functions = entries
-    .map((entry) => {
-      const name = tsName(entry);
-      const params = entry.parameters.map(({ parameter, abi }) => `${parameter.name}: ${tsType(abi)}`).join(", ");
-      const args = entry.parameters.map(({ parameter }) => parameter.name).join(", ");
+    .map((entry, index) => {
+      const name = names[index];
+      const parameterNames = uniqueBindingIdentifiers(
+        entry.parameters.map(({ parameter }, position) => ({
+          name: parameter.name,
+          identity: String(position),
+        })),
+        ["module", "DmSdkEnumValueId"],
+      );
+      const params = entry.parameters
+        .map(({ abi }, position) => `${parameterNames[position]}: ${tsType(abi)}`)
+        .join(", ");
+      const args = parameterNames.join(", ");
       return `/** Raw dmSDK binding for ${entry.declaration.name}. */\nexport function ${name}(${params}): ${tsType(entry.result)} {\n  return module().call(DmSdkEnumValueId.${name}${args ? `, ${args}` : ""}) as ${tsType(entry.result)};\n}`;
     })
     .join("\n\n");

@@ -1,5 +1,19 @@
 # Defold Hermes knowledge log
 
+## 2026-12-05 - Handle upstream overloads and bound historical policy resolution
+
+Reproduced run 47413657606's enum-name collision with overloads and normalized
+names, then fixed allocation structurally without a Defold-symbol allowlist.
+Shared semantic identity allocation covers enum TypeScript/C wrapper names and
+scalar/scratch TypeScript names; unambiguous pinned outputs remain unchanged.
+Compiled collision fixtures dispatch to their exact IDs and arguments. Also
+reproduced accumulated graph retention as an OOM under a 96 MB heap. The resolver
+now verifies and exposes one graph at a time, retaining only lightweight results.
+The bounded-heap regression and real failed-run 54-revision store pass, including
+tampered-object rejection (real store tested under 512 MB). Focused suites pass;
+fresh beta derivation, aggregate checks and hosted rollout remain pending at this
+entry's creation. No native runtime/performance improvement is claimed.
+
 ## 2026-11-16 - Keep unsupported optimization shapes on the universal path
 
 The local alpha replay found a second real blocker behind enum ownership:

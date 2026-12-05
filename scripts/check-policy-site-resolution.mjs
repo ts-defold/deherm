@@ -21,7 +21,7 @@
 //      because a check that never fails proves nothing.
 
 import { createServer } from "node:http";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -132,8 +132,10 @@ export async function fetchPolicyText({
  * The whole consumer path, written the way a consumer would have to write it:
  * the base and the three path templates come from the index, and every fetched
  * body is verified against the hash in its own path before it is parsed.
+ * onRevision consumes each verified graph; only lightweight entry/artifact
+ * metadata is retained in the returned results, not the historical graphs.
  */
-export async function resolvePolicy({ index, fetchImpl = fetch, retry = {} }) {
+export async function resolvePolicy({ index, fetchImpl = fetch, retry = {}, onRevision = () => {} }) {
   const base = `${index.base.url.replace(/\/$/, "")}${index.base.pathPrefix ? `/${index.base.pathPrefix}` : ""}`;
   const get = (relative) =>
     fetchPolicyText({
@@ -177,7 +179,10 @@ export async function resolvePolicy({ index, fetchImpl = fetch, retry = {} }) {
       subtrees[namespace] = JSON.parse(bytes);
     }
     trace.push(`verified ${Object.keys(subtrees).length} objects against their own paths`);
-    results.push({ revision: asserted.defoldRevision, entry, artifacts, policy, subtrees });
+    // Consumers inspect one verified graph at a time. Holding every revision's
+    // parsed graph makes the accumulated store exceed the runner heap as it grows.
+    await onRevision({ revision: asserted.defoldRevision, entry, artifacts, policy, subtrees });
+    results.push({ revision: asserted.defoldRevision, entry, artifacts });
   }
   return { trace, results };
 }
@@ -306,47 +311,53 @@ async function main(argv = process.argv.slice(2)) {
 
     const shipped = JSON.parse(await readFile(sourceIndexPath, "utf8"));
     const index = { ...shipped, base: { ...shipped.base, url: relocated.baseUrl, pathPrefix: relocated.pathPrefix } };
-    const { trace, results } = await resolvePolicy({ index });
+    const lines = [];
+    let victim;
+    const { trace, results } = await resolvePolicy({
+      index,
+      onRevision: ({ revision, policy, subtrees }) => {
+        victim ??= Object.values(policy.subtrees)[0];
+        const namespaces = Object.keys(policy.subtrees).filter((key) => !key.startsWith("@"));
+        lines.push(
+          `${revision}: ${namespaces.length} namespaces, toolchain pins from ${subtrees["@toolchain"].source}`,
+        );
 
-    const lines = [...trace];
-    for (const { revision, policy, subtrees } of results) {
-      const namespaces = Object.keys(policy.subtrees).filter((key) => !key.startsWith("@"));
-      lines.push(`${revision}: ${namespaces.length} namespaces, toolchain pins from ${subtrees["@toolchain"].source}`);
+        // The toolchain subtree must answer the questions the artifact matrix asks.
+        for (const pin of ["ANDROID_NDK_API_VERSION", "VERSION_IPHONEOS_MIN", "EMSCRIPTEN_VERSION_STR"]) {
+          if (!subtrees["@toolchain"].pins[pin]) throw new Error(`policy toolchain subtree is missing ${pin}`);
+        }
+        lines.push(
+          `  NDK ${subtrees["@toolchain"].pins.ANDROID_NDK_VERSION} api ${subtrees["@toolchain"].pins.ANDROID_NDK_API_VERSION}, ` +
+            `emscripten ${subtrees["@toolchain"].pins.EMSCRIPTEN_VERSION_STR}, iOS min ${subtrees["@toolchain"].pins.VERSION_IPHONEOS_MIN}`,
+        );
 
-      // The toolchain subtree must answer the questions the artifact matrix asks.
-      for (const pin of ["ANDROID_NDK_API_VERSION", "VERSION_IPHONEOS_MIN", "EMSCRIPTEN_VERSION_STR"]) {
-        if (!subtrees["@toolchain"].pins[pin]) throw new Error(`policy toolchain subtree is missing ${pin}`);
-      }
-      lines.push(
-        `  NDK ${subtrees["@toolchain"].pins.ANDROID_NDK_VERSION} api ${subtrees["@toolchain"].pins.ANDROID_NDK_API_VERSION}, ` +
-          `emscripten ${subtrees["@toolchain"].pins.EMSCRIPTEN_VERSION_STR}, iOS min ${subtrees["@toolchain"].pins.VERSION_IPHONEOS_MIN}`,
-      );
+        // A namespace subtree must actually answer for its namespace.
+        const gui = subtrees.gui;
+        if (!gui?.script?.functions?.length) throw new Error("the gui subtree carries no script functions");
+        if (!gui.registration) throw new Error("the gui subtree carries no source-derived registration");
+        lines.push(
+          `  gui: ${gui.script.functions.length} declared routes, ` +
+            `${Object.values(gui.registration).reduce((total, target) => total + target.routes.length, 0)} registered route records`,
+        );
 
-      // A namespace subtree must actually answer for its namespace.
-      const gui = subtrees.gui;
-      if (!gui?.script?.functions?.length) throw new Error("the gui subtree carries no script functions");
-      if (!gui.registration) throw new Error("the gui subtree carries no source-derived registration");
-      lines.push(
-        `  gui: ${gui.script.functions.length} declared routes, ` +
-          `${Object.values(gui.registration).reduce((total, target) => total + target.routes.length, 0)} registered route records`,
-      );
-
-      const defaultProfileId =
-        subtrees["@compiler:document:defold-script-route-availability-profiles.json"]?.value?.engineProfileSelection
-          ?.defaultProfileId;
-      if (typeof defaultProfileId !== "string" || !defaultProfileId) {
-        throw new Error("policy profile subtree has no default engine profile");
-      }
-      const handshake = validateRebuiltHandshake({
-        profiles: subtrees["@profiles"],
-        revision,
-        profileId: defaultProfileId,
-      });
-      lines.push(
-        `  rebuilt runtime handshake for ${defaultProfileId} matches its policy profile ` +
-          `(catalogSha256 ${handshake.catalogSha256.slice(0, 12)})`,
-      );
-    }
+        const defaultProfileId =
+          subtrees["@compiler:document:defold-script-route-availability-profiles.json"]?.value?.engineProfileSelection
+            ?.defaultProfileId;
+        if (typeof defaultProfileId !== "string" || !defaultProfileId) {
+          throw new Error("policy profile subtree has no default engine profile");
+        }
+        const handshake = validateRebuiltHandshake({
+          profiles: subtrees["@profiles"],
+          revision,
+          profileId: defaultProfileId,
+        });
+        lines.push(
+          `  rebuilt runtime handshake for ${defaultProfileId} matches its policy profile ` +
+            `(catalogSha256 ${handshake.catalogSha256.slice(0, 12)})`,
+        );
+      },
+    });
+    lines.unshift(...trace);
 
     // The artifact half, resolved from served data alone. It is a SIBLING of
     // the index entry rather than part of it: release tags are a function of
@@ -395,7 +406,6 @@ async function main(argv = process.argv.slice(2)) {
 
     // Negative control: a mirror that serves different bytes at the same path
     // must be caught by the consumer, not trusted because the host answered.
-    const victim = Object.values(results[0].policy.subtrees)[0];
     const relative = `deherm-relocated/${site.layoutVersion}/object/${victim}.json`;
     host.tampered.set(relative, '{"kind":"not-the-policy"}');
     let caught = null;
@@ -417,6 +427,7 @@ async function main(argv = process.argv.slice(2)) {
     );
   } finally {
     await host.close();
+    await rm(output, { recursive: true, force: true });
   }
 }
 
