@@ -61,7 +61,8 @@ test("enum overloads and normalized-name collisions compile and retain exact dis
   context.after(() => rm(directory, { recursive: true, force: true }));
   const file = join(directory, "enum-value.ts");
   await writeFile(file, source);
-  run(join(repositoryRoot, "node_modules/.bin/tsc"), [
+  run(process.execPath, [
+    join(repositoryRoot, "node_modules/typescript/bin/tsc"),
     "--ignoreConfig",
     "--strict",
     "--skipLibCheck",

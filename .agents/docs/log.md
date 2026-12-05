@@ -10,9 +10,13 @@ Compiled collision fixtures dispatch to their exact IDs and arguments. Also
 reproduced accumulated graph retention as an OOM under a 96 MB heap. The resolver
 now verifies and exposes one graph at a time, retaining only lightweight results.
 The bounded-heap regression and real failed-run 54-revision store pass, including
-tampered-object rejection (real store tested under 512 MB). Focused suites pass;
-fresh beta derivation, aggregate checks and hosted rollout remain pending at this
-entry's creation. No native runtime/performance improvement is claimed.
+tampered-object rejection (real store tested under 512 MB). All 82 focused tests
+and the full `pnpm check` passed. A fresh derivation of beta
+`2b80413f9f97fdff3a24dd7774fcd7ff662c1d3d` exited zero, including SDK compilation
+and policy materialization, and emitted policy `3c729663c6a0` without changing the
+pinned surface. Hosted rollout remains pending. The new compile regression runs
+the installed TypeScript launcher through Node rather than a POSIX `.bin` shim.
+No native runtime/performance improvement is claimed.
 
 ## 2026-11-16 - Keep unsupported optimization shapes on the universal path
 
