@@ -181,6 +181,10 @@ jobs:
           EXAMINED_TSV: ${{ runner.temp }}/policy-reports/examined.tsv
           CARRY_REVIEWS: ${{ (github.event_name != 'workflow_dispatch' || inputs.carry-reviews) && 'true' || 'false' }}
           MIRROR_BOB: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          # These are verbatim upstream bytes, keyed by Defold SHA and digest.
+          # Resolve the default branch at release creation so an intervening
+          # workflow edit does not require workflow-write token permissions.
+          DEHERM_MIRROR_TARGET: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail

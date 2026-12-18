@@ -179,6 +179,16 @@ a circular dependency on publishing the very change being tested. Native
 artifact coordinates remain the project's locked references. The independent
 published-policy consumer lanes continue to validate the public distribution.
 
+Verbatim upstream Bob mirrors use the repository's default branch as their
+release tag anchor, resolved by GitHub at release creation. An older workflow
+run's commit may differ from the current default branch's workflow files;
+[GitHub then requires workflow-write authorization](https://docs.github.com/en/rest/releases/releases#create-a-release)
+even with contents-write permission. Using the default branch avoids this race
+without a more privileged token. The mirror's provenance remains the exact
+Defold revision, authenticated archive digest and attached upstream licenses.
+Compiler/native artifact releases still retain their exact builder commit;
+this rule applies only to verbatim upstream mirrors.
+
 An upstream overload is ordinary revision data, not a reason to reject SDK
 generation. The December 4 derivations failed because enum bindings collapsed
 two `dmGraphics::InstallAdapter` signatures to one TypeScript identifier. Shared

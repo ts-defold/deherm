@@ -29,6 +29,16 @@ The exact formerly failing preflight passes locally, with a direct isolated
 surface-resolution regression. Aggregate verification also found stale route
 verification provenance; regenerated it through its owner. Aggregate checks and
 hosted refresh of indexed stable/beta remain pending.
+Hosted policy run 50246499351 subsequently derived and verified live alpha
+`c6518b96` successfully, then failed creating its Bob mirror release (HTTP 403).
+Its contents-write token targeted the older run commit after main's workflows
+changed, matching GitHub's documented workflow-write restriction. Bob mirror
+tag creation now resolves the default branch at request time; Defold revision
+and digest integrity remain unchanged. Regression coverage checks the writable
+job's target wiring and actual release command target. Full `pnpm check` passed
+after fixture/provenance regeneration; focused mirror, clean-fixture, style and
+knowledge checks pass. Actual mirror publication and refreshed stable/beta/alpha
+indexes remain pending hosted runs.
 No native engine run or all-target Bob success is claimed yet.
 
 ## 2026-12-05 - Handle upstream overloads and bound historical policy resolution

@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, stat, writeFile, mkdir } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import YAML from "yaml";
 
 import { bobMirrorUrl } from "../packages/cli/src/dev/bob-mirror.mjs";
 import { ensureRepositoryBob } from "../scripts/ensure-repository-bob.mjs";
@@ -11,6 +12,7 @@ import { ensureDefoldFixture } from "../scripts/ensure-defold-fixture.mjs";
 import { publishDefoldFixtureMirror } from "../scripts/publish-defold-fixture-mirror.mjs";
 import {
   expectedBobFromLock,
+  defoldMirrorTarget,
   missingBobReleaseAssets,
   publishBobMirror,
   verifyBobMirrorDownload,
@@ -193,7 +195,10 @@ test("Bob mirror publisher validates the pinned bytes, drafts, verifies, publish
       expectedAssets.push({ name, digest: sha256(content), size: Buffer.byteLength(content) });
     }
     assert.equal(expectedBobFromLock(await readFile(path.join(workspace, "upstream.lock"), "utf8"), revision), digest);
-    const created = await publishBobMirror({ workspace, revision, target: "d".repeat(40), run, verifyDownload });
+    const target = defoldMirrorTarget({ GITHUB_SHA: "d".repeat(40), DEHERM_MIRROR_TARGET: "main" });
+    const created = await publishBobMirror({ workspace, revision, target, run, verifyDownload });
+    const creation = releaseState.calls.find((args) => args[1] === "create");
+    assert.equal(creation[creation.indexOf("--target") + 1], "main");
     assert.deepEqual(created, { tag: `defold-bob-${revision}`, url: bobMirrorUrl(revision), reused: false });
     assert.equal(releaseState.release.draft, false);
     assert.deepEqual(downloads, [bobMirrorUrl(revision)]);
@@ -247,6 +252,12 @@ test("policy derivation retains Bob bytes and mirrors only on writable main runs
   const workflow = await readFile(new URL("../.github/workflows/policy.yml", import.meta.url), "utf8");
   assert.match(derive, /"--bob-output", "upstream\/bob\.jar"/u);
   assert.match(workflow, /MIRROR_BOB:.*github\.ref == 'refs\/heads\/main'/u);
+  const job = YAML.parse(workflow).jobs.derive;
+  const deriveStep = job?.steps.find(({ id }) => id === "derive");
+  assert.equal(job.permissions.contents, "write");
+  assert.equal(deriveStep.env.DEHERM_MIRROR_TARGET, "${{ github.event.repository.default_branch }}");
+  assert.equal(defoldMirrorTarget({ DEHERM_MIRROR_TARGET: "main", GITHUB_SHA: "d".repeat(40) }), "main");
+  assert.equal(defoldMirrorTarget({ GITHUB_SHA: "d".repeat(40) }), "d".repeat(40));
   assert.match(
     workflow,
     /node scripts\/publish-defold-bob-mirror\.mjs --workspace "\$workspace" --revision "\$revision"/u,

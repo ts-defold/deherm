@@ -22,6 +22,10 @@ const digestPattern = /^[0-9a-f]{64}$/u;
 const repository = "ts-defold/deherm";
 const licenseFiles = ["LICENSE.txt", "NOTICE", "TOOLS_LICENSES.md", "COMPLYING_WITH_LICENSES.md"];
 
+export function defoldMirrorTarget(environment = process.env) {
+  return environment.DEHERM_MIRROR_TARGET || environment.GITHUB_SHA;
+}
+
 function releaseNotes(revision, digest, verified) {
   const lines = [
     `Exact Defold Bob archive for ${revision}; SHA-256 ${digest}.`,
@@ -246,7 +250,7 @@ async function main(argv = process.argv.slice(2)) {
   if (!workspace || !revision || !revisionPattern.test(revision)) {
     throw new Error("Usage: publish-defold-bob-mirror.mjs --workspace <path> --revision <sha>");
   }
-  const result = await publishBobMirror({ workspace, revision, target: process.env.GITHUB_SHA });
+  const result = await publishBobMirror({ workspace, revision, target: defoldMirrorTarget() });
   console.log(`${result.reused ? "Verified" : "Published"} Bob mirror ${result.url}`);
 }
 
