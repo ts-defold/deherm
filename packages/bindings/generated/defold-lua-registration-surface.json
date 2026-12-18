@@ -786,7 +786,6 @@
       ],
       "stackBalancedCallees": [
         "lua/src/lua/lauxlib.c:112 luaL_newmetatable",
-        "lua/src/lua/lbaselib.c:618 auxopen",
         "lua/src/lua/lbaselib.c:626 base_open",
         "lua/src/lua/liolib.c:511 createmeta",
         "lua/src/lua/liolib.c:519 createstdfile",
@@ -91541,7 +91540,6 @@
       ],
       "stackBalancedCallees": [
         "lua/src/lua/lauxlib.c:112 luaL_newmetatable",
-        "lua/src/lua/lbaselib.c:618 auxopen",
         "lua/src/lua/lbaselib.c:626 base_open",
         "lua/src/lua/liolib.c:511 createmeta",
         "lua/src/lua/liolib.c:519 createstdfile",

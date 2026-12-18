@@ -1139,6 +1139,99 @@ function pushedValue(kind, detail) {
   return { kind: "value", valueKind: kind, detail };
 }
 
+// Interpret finite data-driven closure registration without knowing any module,
+// field or route name. Struct member order supplies the initializer layout;
+// the loop must prove that it visits the complete array exactly once.
+function expandClosureRegistrationLoops(code, definition, blockers) {
+  if (!/\blua_pushcclosure\s*\(/u.test(code)) return code;
+  const file = definition.file;
+  const arrays = new Map();
+  const writtenFunctions = [...file.functions.values()].flat().filter(({ macroExpanded }) => !macroExpanded);
+  const scopes = [
+    {
+      source: file.code,
+      visible: (at) => !writtenFunctions.some(({ bodyStart, bodyEnd }) => at >= bodyStart && at < bodyEnd),
+    },
+    { source: code, visible: () => true },
+  ];
+  const namedTypes = new Map();
+  for (const { source, visible } of scopes) {
+    const declarations = [];
+    const structs = [...source.matchAll(/\bstruct(?:\s+(\w+))?\s*\{([^{}]*)\}/gu)];
+    for (const structure of structs) {
+      if (!visible(structure.index)) continue;
+      if (!/\blua_CFunction\s+\w+\s*;/u.test(structure[2])) continue;
+      const fields = structure[2]
+        .split(";")
+        .map((field) => /\b(\w+)\s*$/u.exec(field.trim())?.[1])
+        .filter(Boolean);
+      const tail = structure.index + structure[0].length;
+      const inline = /^\s*(\w+)\s*\[\s*\]\s*=\s*\{/u.exec(source.slice(tail));
+      if (inline) declarations.push({ name: inline[1], open: tail + inline[0].lastIndexOf("{"), fields });
+      if (structure[1]) namedTypes.set(structure[1], fields);
+    }
+    for (const [type, fields] of namedTypes) {
+      const expression = new RegExp(`\\b${type}\\s+(\\w+)\\s*\\[\\s*\\]\\s*=\\s*\\{`, "gu");
+      for (const match of source.matchAll(expression)) {
+        if (visible(match.index))
+          declarations.push({ name: match[1], open: match.index + match[0].lastIndexOf("{"), fields });
+      }
+    }
+    for (const { name, open, fields } of declarations) {
+      const close = matchBrace(source, open);
+      if (close < 0) continue;
+      const rows = splitArguments(source.slice(open + 1, close))
+        .filter(Boolean)
+        .map((row) => {
+          if (!row.startsWith("{") || !row.endsWith("}")) return null;
+          const values = splitArguments(row.slice(1, -1));
+          if (values.length !== fields.length) return null;
+          return Object.fromEntries(fields.map((field, index) => [field, values[index]]));
+        });
+      if (rows.length && rows.every(Boolean)) arrays.set(name, rows);
+    }
+  }
+  const replacements = [];
+  for (const loop of code.matchAll(/\bfor\s*\(/gu)) {
+    const open = loop.index + loop[0].lastIndexOf("(");
+    const close = matchParen(code, open);
+    if (close < 0) continue;
+    const [initial, condition, increment] = code.slice(open + 1, close).split(";");
+    const index = /^\s*(?:[A-Za-z_][\w:]*\s+)*(\w+)\s*=\s*0[uUlL]*\s*$/u.exec(initial)?.[1];
+    const bodyOpen = code.indexOf("{", close + 1);
+    if (!index || bodyOpen < 0 || code.slice(close + 1, bodyOpen).trim()) continue;
+    const bodyClose = matchBrace(code, bodyOpen);
+    if (bodyClose < 0) continue;
+    const body = code.slice(bodyOpen + 1, bodyClose);
+    if (!/\blua_pushcclosure\s*\(/u.test(body)) continue;
+    for (const [name, rows] of arrays) {
+      const access = new RegExp(`\\b${name}\\s*\\[\\s*${index}\\s*\\]\\s*\\.\\s*(\\w+)`, "gu");
+      if (!access.test(body)) continue;
+      const bound = (condition ?? "").replace(/[\s()]/gu, "");
+      const step = (increment ?? "").replace(/\s/gu, "");
+      if (
+        bound !== `${index}<sizeof${name}/sizeof${name}[0]` ||
+        ![`${index}++`, `++${index}`, `${index}+=1`].includes(step) ||
+        /\b(?:if|switch|break|continue|return)\b/u.test(body)
+      ) {
+        blockers.push({
+          code: "unresolved-closure-registration-loop",
+          path: file.path,
+          line: definition.line,
+          detail: `Cannot prove complete traversal of closure array '${name}'`,
+        });
+        continue;
+      }
+      const expanded = rows.map((row) => body.replace(access, (original, field) => row[field] ?? original)).join("\n");
+      replacements.push({ start: loop.index, end: bodyClose + 1, expanded });
+      break;
+    }
+  }
+  for (const replacement of replacements.reverse())
+    code = code.slice(0, replacement.start) + replacement.expanded + code.slice(replacement.end);
+  return code;
+}
+
 export function interpretRegistrations(project) {
   const roots = [];
   const blockers = [];
@@ -1200,7 +1293,11 @@ export function interpretRegistrations(project) {
       return;
     }
     const file = definition.file;
-    const expanded = expandFunctionMacros(definition.code, file.macros);
+    const expanded = expandClosureRegistrationLoops(
+      expandFunctionMacros(definition.code, file.macros),
+      definition,
+      blockers,
+    );
 
     for (const call of callsIn(expanded)) {
       const args = splitArguments(call.argumentsText);
@@ -1325,6 +1422,18 @@ export function interpretRegistrations(project) {
         }
         child.reopened = true;
         stack.push(child);
+        continue;
+      }
+      if (call.name === "luaL_getmetatable") {
+        stack.push(pushedValue("table", (args[1] ?? "").trim()));
+        continue;
+      }
+      if (call.name === "lua_pushcclosure") {
+        const captures = integerArgument(args[2]);
+        if (captures !== null && captures >= 0) {
+          for (let index = 0; index < captures; index++) stack.pop();
+        }
+        stack.push(pushedValue("function", (args[1] ?? "").trim()));
         continue;
       }
       if (PUSH_TYPES[call.name] !== undefined && call.name !== "lua_newtable" && call.name !== "lua_createtable") {

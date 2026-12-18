@@ -9,7 +9,7 @@
     "require-parameter": "The documented parameter is optional but the C body refuses its omission on every path. A generated signature must mark it required, or block the route."
   },
   "sourceReport": "packages/bindings/generated/defold-lua-registration-surface.json",
-  "sourceReportSha256": "df79dfdb6db6a37a8a5b58acd8275d8eb0423523a2a4505f78533c57e8fb5454",
+  "sourceReportSha256": "f98f9e82dd9151c3eb63796645a3601a9741a66f9506831f24c7b3376fb86d2b",
   "engineTargets": [
     "defold-engine-box2d-v2",
     "defold-engine-box2d-v3"

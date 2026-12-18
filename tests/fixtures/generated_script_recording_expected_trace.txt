@@ -1,6 +1,6 @@
 # generated-script-recording-engine v2
 # defold-revision 7f0f554f41f9dce1e0ddff99bf08200657d1ee05
-# lowering-plan 56e74839a34ea5a1c14734fd6766e53f33826f3681093756392b69a4de6698fb
+# lowering-plan 56d534450434e36375f8818dbc794fcd8ebe9d0870445e137ac6057b80333c65
 # expectation derived from the declared contract; not engine conformance
 call b2d.get_body jsi c147 arity=1 args=[str:d1] ctx=game-object-instance
 recv b2d.get_body jsi c147 results=1 [h:box2d-body]

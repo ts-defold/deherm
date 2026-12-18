@@ -38,6 +38,68 @@ function analyze(sources, headers = []) {
   return { project, helpers, interpretation: interpretRegistrations(project) };
 }
 
+test("finite record loops register closures and consume captured values without losing the module table", () => {
+  const source = `
+    #define RESULT_TYPE "example-value"
+    static int Create(lua_State* L) { return 0; }
+    static int Rotate(lua_State* L) { luaL_checknumber(L, 1); return 0; }
+    static int Translate(lua_State* L) { return 0; }
+    static int After(lua_State* L) { return 0; }
+    static const luaL_reg methods[] = { {0, 0} };
+    static void Initialize(lua_State* L) {
+      static const struct {
+        lua_CFunction callback;
+        const char* result;
+        const char* key;
+      } records[] = {
+        { Create, RESULT_TYPE, "create" },
+        { Rotate, RESULT_TYPE, "rotation_x" },
+        { Translate, RESULT_TYPE, "translation" },
+      };
+      luaL_register(L, "example", methods);
+      for (uint32_t entry = 0; entry < sizeof(records)/sizeof(records[0]); ++entry) {
+        luaL_getmetatable(L, records[entry].result);
+        lua_pushcclosure(L, records[entry].callback, 1);
+        lua_setfield(L, -2, records[entry].key);
+      }
+      lua_pushcfunction(L, After);
+      lua_setfield(L, -2, "after");
+      lua_pop(L, 1);
+    }
+  `;
+  const inspect = (text) => analyze([{ path: "engine/example.cpp", text }]).interpretation;
+  const interpretation = inspect(source);
+  assert.deepEqual(
+    interpretation.modules.get("example").functions.map(({ name, cFunction }) => [name, cFunction]),
+    [
+      ["create", "Create"],
+      ["rotation_x", "Rotate"],
+      ["translation", "Translate"],
+      ["after", "After"],
+    ],
+  );
+  assert.deepEqual(interpretation.blockers, []);
+  const named = inspect(
+    source.replace("static const struct {", "struct Entry {").replace("} records[]", "}; static const Entry records[]"),
+  );
+  assert.deepEqual(named.modules.get("example").functions, interpretation.modules.get("example").functions);
+  const declaration = source.match(/static const struct\s*\{[\s\S]*?\}\s*records\[\]\s*=\s*\{[\s\S]*?\n\s*\};/u)?.[0];
+  assert.ok(declaration);
+  const global = inspect(
+    source.replace(declaration, "").replace("static void Initialize", `${declaration}\nstatic void Initialize`),
+  );
+  assert.deepEqual(
+    global.modules.get("example").functions.map(({ name, cFunction }) => [name, cFunction]),
+    interpretation.modules.get("example").functions.map(({ name, cFunction }) => [name, cFunction]),
+  );
+  const unresolved = inspect(source.replace("entry < sizeof(records)/sizeof(records[0])", "entry < runtime_count"));
+  assert.deepEqual(
+    unresolved.modules.get("example").functions.map(({ name }) => name),
+    ["after"],
+  );
+  assert.ok(unresolved.blockers.some(({ code }) => code === "unresolved-closure-registration-loop"));
+});
+
 test("route authority is total and only positive C registration earns registered state", () => {
   const registration = (name, line) => ({
     name,

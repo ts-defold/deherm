@@ -3,7 +3,7 @@
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
   "scope": "All lua-table and multi-result routes in the exact script API pattern ledger, including generated fixed tuples",
   "evidencePolicy": "Planning/schema classification only. This artifact does not claim compilation, linkage, packaged-engine execution, or runtime behavior.",
-  "inputSha256": "8f81ec117eca4b032a4a425a554dffc5eec9aee084d46ad0ac6a8c63c3b3b79e",
+  "inputSha256": "2955ff8ad195372dbcc60c1f15d7a44ef171b8510d1354547ef2498d3f60c709",
   "routeCount": 185,
   "familyCounts": {
     "lua-table": 148,

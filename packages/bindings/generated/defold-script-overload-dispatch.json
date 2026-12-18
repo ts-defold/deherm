@@ -14,8 +14,8 @@
     "scriptIrSha256": "1e7e05b70976fb689b8416ecff7b5911122de0691d7f76a6a7455e20e3630049",
     "bindingPatternsSha256": "9788b0873228cf8b9145aace14c3437d8b5fe69b7478da536743f0759c1a073e",
     "reviewedPolicySha256": "6915bb72e0047b005689956ca6d84c9848abeca16992f096a4c1d02ccacceae3",
-    "alreadyOwnedReportSha256": "0de2ca48989dedafead7d160f558aae6c7bb3591cc89c7b2bc9539cb34d1f65a",
-    "luaRegistrationSurfaceSha256": "3d730e238c5da462d5ebb7bbdb907fd6f5f2924b11ac478c1aae340ce7da255b"
+    "alreadyOwnedReportSha256": "16c8e147502626b27d8f86d0ec66c627a512e8f4cc5b38a5ba515671f754ea0e",
+    "luaRegistrationSurfaceSha256": "50cb6e375da5709edf8f5ca2469cbcc1cc7244e5cdaf33003bbaba6389ecd2f2"
   },
   "evidencePolicy": "The canonical source-derived Lua registration surface supplies route identity, C function, registration array, source path, and source line. The eight candidates are installed in the shared native-dynamic ScriptAdapter/JSI router; real Defold Lua 5.1 tests reach every candidate descriptor and a local Bob/Extender arm64-osx bundle links the extension. Packaged-engine semantic execution, Static Hermes, and browser-host execution remain unclaimed.",
   "allocationPolicy": "Dispatch performs a sorted static descriptor lookup, scans only reviewed fixed call shapes, and uses cached Lua references plus caller-owned frame arenas. The warmed native test observes zero C++ operator-new calls; Lua, Hermes, and engine-internal allocation is outside that claim.",

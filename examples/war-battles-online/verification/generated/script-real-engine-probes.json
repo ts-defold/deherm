@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
   "target": "arm64-macos-dynamic-hermes",
-  "inputSha256": "651eda8023e13915555d78243a491a8a24d45174ebb3a23983b4aa017d028032",
+  "inputSha256": "518b6a4c158cb5fc3db6ef9e1d5f1176c8cdf9bf34de3a1b6231131bf2365b09",
   "coverageClaim": "Five context-specific War Battles harness calls are generated and signature-checked. Compile, link, and runtime behavior remain unverified until the SHA-bound evidence matrix observes them in a packaged engine.",
   "scenarioCount": 5,
   "executableScenarioCount": 5,

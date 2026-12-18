@@ -38,9 +38,9 @@
   "inputEvidence": {
     "scriptIrSha256": "1e7e05b70976fb689b8416ecff7b5911122de0691d7f76a6a7455e20e3630049",
     "bindingPatternsSha256": "9788b0873228cf8b9145aace14c3437d8b5fe69b7478da536743f0759c1a073e",
-    "accountingSha256": "5a8037a8d9d710aa9a03e1c2ebcb50c35eb10a270931cfce324d64296f8e63f3",
-    "tableTupleSchemaSha256": "2f5e506ae5a5082a2a26715987949748fd013a94229bbced23bf3f433d8fde39",
-    "registrationSurfaceSha256": "3d730e238c5da462d5ebb7bbdb907fd6f5f2924b11ac478c1aae340ce7da255b",
+    "accountingSha256": "316a15fc8d7a61db557ab27b8407e8d1754b485fed689c2cb6bff952fb5a245f",
+    "tableTupleSchemaSha256": "fd07735b3128729be5179ecc9308a056c2f7854c996b338332a85cb733531088",
+    "registrationSurfaceSha256": "50cb6e375da5709edf8f5ca2469cbcc1cc7244e5cdaf33003bbaba6389ecd2f2",
     "reviewedPolicySha256": "d4ec0a18cc995cb23ab75cf5cdafb4a58a7f1e56f266e02b37fa73bd524aeea2",
     "defoldSources": [
       {

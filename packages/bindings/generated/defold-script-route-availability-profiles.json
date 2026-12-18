@@ -71,11 +71,11 @@
     "policy": "packages/bindings/overrides/script-route-availability-profiles.json",
     "policySha256": "d44eb51ed3596b6a9ebe1f8e01d3e1c342ce5b10351b77b0d9655e9ebf1e2c26",
     "borrowedClassification": "packages/bindings/generated/defold-script-borrowed-handle-classification.json",
-    "borrowedClassificationSha256": "76885a4d22a57002239057b6a2ea3129052e89ccb17cff7e291c7e70f4f8f8ba",
+    "borrowedClassificationSha256": "6b445ab1d25e02e5b044a2743b3bd69dc94645fe0ae1855b379fdf949a116259",
     "scriptIr": "packages/bindings/generated/defold-script-api-ir.json",
     "scriptIrSha256": "1e7e05b70976fb689b8416ecff7b5911122de0691d7f76a6a7455e20e3630049",
     "registrationSurface": "packages/bindings/generated/defold-lua-registration-surface.json",
-    "registrationSurfaceSha256": "3d730e238c5da462d5ebb7bbdb907fd6f5f2924b11ac478c1aae340ce7da255b",
+    "registrationSurfaceSha256": "50cb6e375da5709edf8f5ca2469cbcc1cc7244e5cdaf33003bbaba6389ecd2f2",
     "sourceHashes": {
       "upstream/defold/editor/test/resources/test_project/app_manifest/default.appmanifest": "81a173293c71d9f61b031762dd3b60ff5799941566d4798280ff7553c6b21475",
       "upstream/defold/editor/test/resources/test_project/app_manifest/exclude_physics.appmanifest": "88ff4ec4e0441c90a72f217e8aa61b68646dd03ed8d74b76eced42c7b771db44",

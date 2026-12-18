@@ -30,9 +30,9 @@
     },
     "hashes": {
       "policy": "68239dfe605ef568c51fd53898744eeadefb6a525fc9a366968f46e806d40546",
-      "projection": "e97f1d6f6bd6cb083746be35b268876cc0f0b0f2c8ec668d651e972849c32804",
-      "classification": "76885a4d22a57002239057b6a2ea3129052e89ccb17cff7e291c7e70f4f8f8ba",
-      "availability": "9442ecca3f309fc930dcfd047e1e47d4cc7574a0940712d525bcc48c553cff0b"
+      "projection": "559fbf0017d75863b1fe9683c3445ce8a51f0aa225027b7e66059b8d0e01002a",
+      "classification": "6b445ab1d25e02e5b044a2743b3bd69dc94645fe0ae1855b379fdf949a116259",
+      "availability": "886578b742591fc12305435e517f2466033d16b1a8b39b83bed378f05f569e66"
     },
     "availabilityCatalogSha256": "33ab628fb2dc8e58b5296346f189892f54fa2a23ee3f4c5b063300299066936b"
   },

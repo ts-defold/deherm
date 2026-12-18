@@ -61,9 +61,12 @@ function resolveType(type, symbol, index) {
     .replace(/\b(?:const|volatile|enum|struct|class)\b/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (index.exact.has(clean)) return index.exact.get(clean);
-  const namespace = String(symbol).split("::").slice(0, -1).join("::");
-  if (namespace && index.exact.has(`${namespace}::${clean}`)) return index.exact.get(`${namespace}::${clean}`);
+  if (clean.startsWith("::")) return index.exact.get(clean.slice(2));
+  const scope = String(symbol).split("::").slice(0, -1);
+  for (let length = scope.length; length >= 0; length--) {
+    const candidate = [...scope.slice(0, length), clean].join("::");
+    if (index.exact.has(candidate)) return index.exact.get(candidate);
+  }
   const matches = index.leaves.get(leaf(clean)) ?? [];
   return matches.length === 1 ? matches[0] : undefined;
 }
@@ -74,8 +77,13 @@ function abiType(type, symbol, index, seen = new Set()) {
   const resolved = resolveType(type, symbol, index);
   if (!resolved || seen.has(resolved.id)) throw new Error(`Unresolved enum-value ABI type ${type} in ${symbol}`);
   seen.add(resolved.id);
-  if (resolved.kind === "enum") return { kind: "i32", native: type, enum: resolved };
+  if (resolved.kind === "enum") return { kind: "i32", native: resolved.name, enum: resolved };
   return abiType(resolved.type, resolved.name, index, seen);
+}
+
+export function createEnumValueTypeResolver(ir) {
+  const index = typeIndex(ir);
+  return (type, symbol) => abiType(type, symbol, index);
 }
 
 function wrapperName(declaration, parameters) {
@@ -125,7 +133,7 @@ export async function build() {
   if (overrides.schemaVersion !== 2 || overrides.family !== "enum-value" || !overrides.recipe)
     throw new Error("Invalid enum-value structural policy");
   const declarationById = new Map(ir.declarations.map((declaration) => [declaration.id, declaration]));
-  const index = typeIndex(ir);
+  const resolveAbi = createEnumValueTypeResolver(ir);
   const planById = indexDmSdkValuePlan(valuePlan, {
     revision: ir.defoldRevision,
     sourceHashes: {
@@ -169,10 +177,10 @@ export async function build() {
       });
       continue;
     }
-    const result = abiType(declaration.returns ?? "void", declaration.name, index);
+    const result = resolveAbi(declaration.returns ?? "void", declaration.name);
     const parameters = declaration.parameters.map((parameter) => ({
       parameter,
-      abi: abiType(parameter.type, declaration.name, index),
+      abi: resolveAbi(parameter.type, declaration.name),
     }));
     const group = sourceGroup(declaration.header);
     const entry = {

@@ -19,6 +19,7 @@ import {
   policySurfaceRealizationIdentity,
 } from "../packages/compiler/src/policy-surface-materializer.mjs";
 import { verifyMaterializedSurfaceRoot } from "../packages/cli/src/defold-surface.mjs";
+import { dmSdkEnumValueSourcePaths } from "../packages/compiler/src/dmsdk-enum-value-output-emitter.mjs";
 import {
   readRevisionWorkspaceMetadata,
   revisionProducerInputIdentity,
@@ -225,6 +226,24 @@ async function executeCommand(workspace, name, command, args) {
   }
 }
 
+export async function compileEnumValueTranslationUnits(workspace, includeArgs, cxx = process.env.CXX || "clang++") {
+  const facts = JSON.parse(
+    await readFile(
+      path.join(workspace, "packages/bindings/generated/defold-dmsdk-enum-value-recipe-facts.json"),
+      "utf8",
+    ),
+  );
+  for (const relative of dmSdkEnumValueSourcePaths(facts)) {
+    await executeCommand(workspace, `compile generated enum wrapper ${relative}`, cxx, [
+      "-std=c++17",
+      "-Wno-deprecated-declarations",
+      ...includeArgs,
+      "-fsyntax-only",
+      relative,
+    ]);
+  }
+}
+
 async function compileExactCallTwins(workspace, revision, output) {
   await mkdir(output, { recursive: true });
   const cxx = process.env.CXX || "clang++";
@@ -241,6 +260,7 @@ async function compileExactCallTwins(workspace, revision, output) {
     path.join(sdk, "ext", "include"),
     '-DDLIB_LOG_DOMAIN="deherm"',
   ];
+  await compileEnumValueTranslationUnits(workspace, includeArgs, cxx);
   const report = JSON.parse(
     await readFile(
       path.join(workspace, "packages", "bindings", "generated", "defold-dmsdk-universal-bindings.json"),

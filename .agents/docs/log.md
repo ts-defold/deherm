@@ -1,5 +1,29 @@
 # Defold Hermes knowledge log
 
+## 2026-12-18 - Recover loop-registered closures and emit qualified native enums
+
+Validated policy run 49897170054 and Bob run 50067104374. Added finite record-loop
+registration interpretation and correct closure-upvalue stack consumption;
+the actual failed alpha source now yields the moved matrix callbacks without
+lowering any call-shape census. Added native enum declaration qualification,
+lexical scope/alias tests and a real C++ compile/run regression. Revision checks
+now compile every concrete enum wrapper group against its SDK, closing the gap
+left by mock exact-call compilation. Regenerated the pinned registration report
+and downstream fingerprints through their owners; its only registration-report
+change removes an obsolete `auxopen` stack-balance workaround. The frozen SDK
+golden update changes only the lowering-plan fingerprint, not emitted SDK or
+native output hashes. Alpha replay also exposed a whitespace-only rotation-X
+anchor change; code anchors now compare tokens while preserving identifiers,
+operators and literal contents. The regression exercises selection through
+validation, not just the token helper. Fresh alpha `4ac4e536` generation and
+policy-only materialization/revision verification pass with all 16 Matrix4 call
+shapes. Stable `6e41e89f` generation/revision verification and concrete enum
+compilation against its SDK pass. The original complete derivation commands
+reported baseline-fixture drift during concurrent fixture refresh; those commands
+are not counted as successful clean-room derivations. Focused tests pass (36).
+Aggregate checks and hosted refresh of indexed stable/beta remain pending.
+No native engine run or all-target Bob success is claimed yet.
+
 ## 2026-12-05 - Handle upstream overloads and bound historical policy resolution
 
 Reproduced run 47413657606's enum-name collision with overloads and normalized

@@ -21,6 +21,7 @@ import {
   operationTemplateVocabulary,
   split,
   validateOperation,
+  sourceContainsCppTokens,
 } from "../packages/compiler/src/script-value-binding-operation-templates.mjs";
 import {
   guiNodeUserdataCapability,
@@ -309,7 +310,7 @@ function expandDefinitionBindings(definition, functions, patterns, source, surfa
           continue;
         }
         const matches = selector.terminalOperations.filter(
-          ({ sourceAnchor }) => typeof sourceAnchor === "string" && body.includes(sourceAnchor),
+          ({ sourceAnchor }) => typeof sourceAnchor === "string" && sourceContainsCppTokens(body, sourceAnchor),
         );
         if (matches.length !== 1) {
           withdrawReviewed(
@@ -434,7 +435,7 @@ function expandDefinitionBindings(definition, functions, patterns, source, surfa
         if (
           typeof terminal.operator !== "string" ||
           typeof terminal.sourceAnchor !== "string" ||
-          !body.includes(terminal.sourceAnchor) ||
+          !sourceContainsCppTokens(body, terminal.sourceAnchor) ||
           !Array.isArray(terminal.implementedCallShapes) ||
           typeof terminal.resultCodec !== "string" ||
           !terminal.probe
@@ -721,7 +722,11 @@ export function generate(irText, scalarDispatchText, patternsText, inputs) {
               return [];
             }
             entry.structuralCapabilities = { ...entry.structuralCapabilities, operation: capabilities };
-          } else if (sourceOperations.some((anchor) => typeof anchor !== "string" || !scopedSource.includes(anchor))) {
+          } else if (
+            sourceOperations.some(
+              (anchor) => typeof anchor !== "string" || !sourceContainsCppTokens(scopedSource, anchor),
+            )
+          ) {
             withdrawReviewed(entry.id, "stale-source-anchor", `${entry.id}: scoped source operation evidence is stale`);
             return [];
           }

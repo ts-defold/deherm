@@ -13,10 +13,10 @@
       "sha256": "1e7e05b70976fb689b8416ecff7b5911122de0691d7f76a6a7455e20e3630049"
     },
     "packages/bindings/generated/defold-script-scalar-dispatch.json": {
-      "sha256": "3c1e7bbb6e1a82be0d4f3d2fc2598984ec1c81bfeedd034c2c179fcf57920bd6"
+      "sha256": "9db8599270e785a22ee33e3e726baabe840e90abb1921d37a7116c62105d238a"
     },
     "packages/bindings/generated/defold-script-value-bindings.json": {
-      "sha256": "0de2ca48989dedafead7d160f558aae6c7bb3591cc89c7b2bc9539cb34d1f65a"
+      "sha256": "16c8e147502626b27d8f86d0ec66c627a512e8f4cc5b38a5ba515671f754ea0e"
     },
     "tests/fixtures/war-battles/.deherm/generated/components/manifest.json": {
       "sha256": "328a26c65307a603a189c4cf815995474ae858a16b91b9ffd78b9002d05aedd0"

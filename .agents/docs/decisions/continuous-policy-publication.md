@@ -4,8 +4,14 @@ title: Continuous policy generation, engine evidence, and publication
 description: One nightly policy workflow derives every tracked Defold revision, emits every mechanically representable API, records verification without gating publication, and publishes the accumulated policy store directly to the website.
 tags: [decision, generator, policy, ci, conformance, pages]
 status: accepted
-generated: { by: codex/gpt-6, at: 2026-12-05T15:10:42Z }
+generated: { by: codex/gpt-6, at: 2026-12-18T06:42:05Z }
 sources:
+  - resource: ../../../scripts/lib/lua-c-registration.mjs
+    title: Source-derived finite closure-registration table interpretation
+  - resource: ../../../scripts/generate-dmsdk-enum-value-bindings.mjs
+    title: Enum native types use lexical declaration scope and canonical names
+  - resource: ../../../scripts/check-defold-revision-matrix.mjs
+    title: Per-revision compilation includes concrete enum wrapper translation units
   - resource: ../../../packages/compiler/src/names.mjs
     title: Shared collision-safe identifier allocation from semantic identities
   - resource: ../../../tests/dmsdk-enum-value-bindings.test.mjs
@@ -137,6 +143,34 @@ Defold is authoritative for the API present at a revision:
 # Nightly graph
 
 ## Reliability plan for rolling Defold revisions
+
+Closure registration through a finite struct-array loop is a source pattern,
+not a list of vmath exceptions. The parser derives initializer field layouts
+from local struct declarations, proves the zero-based complete-array traversal,
+and interprets each row's actual callback/name expressions. Closure captures
+consume their pushed values before the function is assigned to the module.
+Unproven traversal bounds remain diagnostics, not invented registrations.
+Regression fixtures rename/reorder fields, use named and anonymous structs,
+preserve the surrounding module stack, and reject runtime-dependent bounds.
+The actual `044e9d02` source now exposes the moved matrix routes; expected
+matrix call-shape counts are not reduced.
+
+Operation anchors compare contiguous C++ tokens rather than raw formatting.
+Whitespace and comments outside literals do not withdraw a supported fast path;
+identifier boundaries, operators and literal contents remain significant. This
+applies both when selecting a terminal and when validating its operation, so
+removing whitespace after a cast cannot pass one stage and fail the next.
+
+Enum casts emitted outside the source namespace use the resolved declaration's
+canonical name, not its unqualified use-site spelling. Resolution follows
+lexical parent scopes before global names and respects explicit global scope
+and aliases. A compile-and-run regression includes competing enum leaf names;
+the per-revision verifier also syntax-compiles every emitted enum translation
+unit against that revision's SDK, not just mock exact-call fixtures. This catches
+bad native type spelling before repeating the failure across Bob targets.
+Correcting the producer does not repair an already published policy containing
+the bad spelling: refresh that indexed revision from source through the normal
+policy workflow, preserving immutable old objects and publishing a new root.
 
 An upstream overload is ordinary revision data, not a reason to reject SDK
 generation. The December 4 derivations failed because enum bindings collapsed

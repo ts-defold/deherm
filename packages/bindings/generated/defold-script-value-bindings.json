@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
-  "inputSha256": "43cad2ed8e63eca99f71cc2422cd16619dde52d9e6901d5059cbfad078d71b64",
-  "registrationSurfaceSha256": "3d730e238c5da462d5ebb7bbdb907fd6f5f2924b11ac478c1aae340ce7da255b",
+  "inputSha256": "7700297cb8fc1408eeb09cbd21f495cfad4633202c38d288931073e2309dcf1e",
+  "registrationSurfaceSha256": "50cb6e375da5709edf8f5ca2469cbcc1cc7244e5cdaf33003bbaba6389ecd2f2",
   "sourceEvidence": [
     {
       "path": "upstream/defold/engine/script/src/script_vmath.cpp",

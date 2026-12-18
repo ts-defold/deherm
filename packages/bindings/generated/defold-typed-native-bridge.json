@@ -5,8 +5,8 @@
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
   "canonicalPlanRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
   "inputHashes": {
-    "packages/bindings/generated/defold-binding-lowering-plan.json": "8d7a90864c96b276c03129b98a19c0f922a683d3af20d4ec7a5d3012351feb4e",
-    "packages/bindings/generated/defold-script-universal-value-bindings.json": "d8323fa441eda6871344490db6fa879020abe086a7303406a9c0d02273897262",
+    "packages/bindings/generated/defold-binding-lowering-plan.json": "ebe9417e20357a799deb07639da7571029a83e991bd13a86d8eb3f9a27ddba43",
+    "packages/bindings/generated/defold-script-universal-value-bindings.json": "ce9276f51f65653126d74fa5ecae0db17f33432d2c67010281b73a02db125dff",
     "defold/defold_hermes/include/defold_hermes/script_bridge_capi.hpp": "62e8849474e47998ebd3a77a944b67d4e8c2112c3ef4d46ea9b8651ecfc7f415"
   },
   "planTypedNativeEmit": 517,
@@ -2617,5 +2617,5 @@
     "linkage": "not-claimed",
     "runtime": "not-claimed"
   },
-  "reportSha256": "9e175836935e7fca7ce2457cab697a32f7687897948beb2455d92df34353cdfa"
+  "reportSha256": "95f09f1fba31993730da2137a44a1f1a6d12e0bf903e0161f03956fa7849f95e"
 }

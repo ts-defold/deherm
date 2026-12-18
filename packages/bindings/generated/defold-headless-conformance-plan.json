@@ -476,15 +476,15 @@
     "physics-3d"
   ],
   "inputs": {
-    "packages/bindings/generated/defold-binding-lowering-plan.json": "8d7a90864c96b276c03129b98a19c0f922a683d3af20d4ec7a5d3012351feb4e",
+    "packages/bindings/generated/defold-binding-lowering-plan.json": "ebe9417e20357a799deb07639da7571029a83e991bd13a86d8eb3f9a27ddba43",
     "packages/bindings/generated/defold-script-api-ir.json": "1e7e05b70976fb689b8416ecff7b5911122de0691d7f76a6a7455e20e3630049",
-    "packages/bindings/generated/defold-script-universal-value-bindings.json": "d8323fa441eda6871344490db6fa879020abe086a7303406a9c0d02273897262",
-    "packages/bindings/generated/defold-script-scalar-dispatch.json": "3c1e7bbb6e1a82be0d4f3d2fc2598984ec1c81bfeedd034c2c179fcf57920bd6",
-    "packages/bindings/generated/defold-script-borrowed-handle-classification.json": "76885a4d22a57002239057b6a2ea3129052e89ccb17cff7e291c7e70f4f8f8ba",
-    "packages/bindings/generated/defold-script-route-availability-profiles.json": "9442ecca3f309fc930dcfd047e1e47d4cc7574a0940712d525bcc48c553cff0b",
-    "packages/bindings/generated/defold-script-handle-lowering.json": "a6061ae2823f4f3cb7df4b99ff1e00dff6770b7f8134f700e1e2f31b007303c8",
+    "packages/bindings/generated/defold-script-universal-value-bindings.json": "ce9276f51f65653126d74fa5ecae0db17f33432d2c67010281b73a02db125dff",
+    "packages/bindings/generated/defold-script-scalar-dispatch.json": "9db8599270e785a22ee33e3e726baabe840e90abb1921d37a7116c62105d238a",
+    "packages/bindings/generated/defold-script-borrowed-handle-classification.json": "6b445ab1d25e02e5b044a2743b3bd69dc94645fe0ae1855b379fdf949a116259",
+    "packages/bindings/generated/defold-script-route-availability-profiles.json": "886578b742591fc12305435e517f2466033d16b1a8b39b83bed378f05f569e66",
+    "packages/bindings/generated/defold-script-handle-lowering.json": "07289d86dbe70c45f0ffe3b511015f518f577a6d9a9e137aeb586975e3c2c724",
     "packages/bindings/generated/defold-value-layouts.json": "a905f72450a2164d414d90e37359ea9b0207609ead5c16e928b39400c32f3d5b",
-    "packages/bindings/generated/defold-script-projection-ir.json": "e97f1d6f6bd6cb083746be35b268876cc0f0b0f2c8ec668d651e972849c32804"
+    "packages/bindings/generated/defold-script-projection-ir.json": "559fbf0017d75863b1fe9683c3445ce8a51f0aa225027b7e66059b8d0e01002a"
   },
   "contractCount": 86,
   "reachableContractCount": 34,

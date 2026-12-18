@@ -3,17 +3,17 @@
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
   "scope": "generated-script-recording-engine",
   "evidenceBoundary": "This harness proves only that the generated binding stack matches this repository's declared contract for each route. It is a null/observer engine: it is not Defold, and nothing here is engine conformance evidence. Trace records are keyed by the canonical lowering plan's interned contract index so a later real-engine differential can diff against them per contract.",
-  "planSha256": "56e74839a34ea5a1c14734fd6766e53f33826f3681093756392b69a4de6698fb",
+  "planSha256": "56d534450434e36375f8818dbc794fcd8ebe9d0870445e137ac6057b80333c65",
   "planFallback": null,
   "inputHashes": {
-    "projection": "e97f1d6f6bd6cb083746be35b268876cc0f0b0f2c8ec668d651e972849c32804",
-    "universal": "d8323fa441eda6871344490db6fa879020abe086a7303406a9c0d02273897262",
-    "handleLowering": "a6061ae2823f4f3cb7df4b99ff1e00dff6770b7f8134f700e1e2f31b007303c8",
+    "projection": "559fbf0017d75863b1fe9683c3445ce8a51f0aa225027b7e66059b8d0e01002a",
+    "universal": "ce9276f51f65653126d74fa5ecae0db17f33432d2c67010281b73a02db125dff",
+    "handleLowering": "07289d86dbe70c45f0ffe3b511015f518f577a6d9a9e137aeb586975e3c2c724",
     "valueLayouts": "a905f72450a2164d414d90e37359ea9b0207609ead5c16e928b39400c32f3d5b",
-    "tableRecords": "742d1ce2ef91737fccd715ac234858b8663957ea78383c5185aa804a02ee52ac",
-    "valueBindings": "0de2ca48989dedafead7d160f558aae6c7bb3591cc89c7b2bc9539cb34d1f65a",
-    "overloadDispatch": "a88bfc4d62463e92c9217531577f6162bd1184710bb36d94b0c39b0e56865034",
-    "loweringPlan": "8d7a90864c96b276c03129b98a19c0f922a683d3af20d4ec7a5d3012351feb4e"
+    "tableRecords": "bdb3542c0787066557a3b4ecfb055219b01cbddc33ca30c2a166f3bb65748ae5",
+    "valueBindings": "16c8e147502626b27d8f86d0ec66c627a512e8f4cc5b38a5ba515671f754ea0e",
+    "overloadDispatch": "d4501ccdb68c5ddaa4ccf7d1833de489c5190cda3c2c22c7962cb0f91fa5bf8e",
+    "loweringPlan": "ebe9417e20357a799deb07639da7571029a83e991bd13a86d8eb3f9a27ddba43"
   },
   "planInputDrift": [],
   "transports": {
@@ -98397,7 +98397,7 @@
     "expectedTrace": "tests/fixtures/generated_script_recording_expected_trace.txt"
   },
   "artifactHashes": {
-    "header": "83bab019bef8282cebcbdc85698eababf110a209007c1d3ef5b0af037df63cfb",
+    "header": "029cabbb5daa3342202caf95d1afff3081324e73e0de111035b9a8f1791d093c",
     "tables": "6aa7e4fb9d577b41e07ebbacf59dd6f809353ccc8a6a18b19d38cc364307247c",
     "provider": "4cc9355ef389ab6c59201dee4013df5efdcec60d7c6e3d59962cb6eb49dbe03f",
     "luaAdapter": "9a10635f3e3348e9c70ede220ffd7fa1ad0a493cea7e5d70f07faffacb9713f4",
@@ -98407,6 +98407,6 @@
     "browserCallbackDriverJs": "7d4254651149e15caa04990240f502304b46734ba8df47504edfe6eb503c86f4",
     "driver": "d67bc8dfcb856d53ac4e9b79c71efd4bdabe9df33442366ce906d9bb0051f2f6",
     "driverJs": "f12f08c1fc42b0bb58c0086e1e09f38a4e0caf616881edfb699c17824a6f1a26",
-    "expectedTrace": "252ae0dcd2c6a10470894f46a807e0369cd496d0dd3e0d8035d5c465fe23505a"
+    "expectedTrace": "8abfc36bf50328ac81be518ffb6d765d5b005f284f52b593bd83b1964521040f"
   }
 }

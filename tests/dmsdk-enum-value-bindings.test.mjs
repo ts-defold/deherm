@@ -1,14 +1,79 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-import { inferEnumValueSemantics } from "../scripts/generate-dmsdk-enum-value-bindings.mjs";
+import {
+  createEnumValueTypeResolver,
+  inferEnumValueSemantics,
+} from "../scripts/generate-dmsdk-enum-value-bindings.mjs";
 import { renderDmSdkEnumValueOutputs } from "../packages/compiler/src/dmsdk-enum-value-output-emitter.mjs";
 import { uniqueBindingIdentifiers } from "../packages/compiler/src/names.mjs";
+import { compileEnumValueTranslationUnits } from "../scripts/check-defold-revision-matrix.mjs";
+
+test("enum ABI casts use lexical declaration scope rather than the unqualified source spelling", async (context) => {
+  const members = [{ name: "ONE", value: 1 }];
+  const resolveAbi = createEnumValueTypeResolver({
+    declarations: [
+      { id: "global", kind: "enum", name: "Family", members },
+      { id: "outer", kind: "enum", name: "outer::Family", members },
+      { id: "other", kind: "enum", name: "other::Family", members },
+      { id: "alias", kind: "type-alias", name: "outer::Alias", type: "Family" },
+    ],
+  });
+  const abi = resolveAbi("Family", "outer::inner::Install");
+  assert.equal(abi.native, "outer::Family");
+  assert.equal(abi.enum.id, "outer");
+  assert.equal(resolveAbi("outer::Alias", "other::Use").native, "outer::Family");
+  assert.equal(resolveAbi("::Family", "outer::Use").enum.id, "global");
+  const facts = {
+    schemaVersion: 1,
+    kind: "deherm.recipe.dmsdk-enum-value-output",
+    entries: [
+      {
+        id: 0,
+        declaration: { id: "test:install", name: "outer::inner::Install" },
+        result: abi,
+        parameters: [{ parameter: { name: "family" }, abi }],
+        group: { name: "test", include: "dmsdk/test.h" },
+        wrapper: "test_install",
+      },
+    ],
+  };
+  const rendered = renderDmSdkEnumValueOutputs(facts);
+  const directory = await mkdtemp(join(tmpdir(), "deherm-qualified-enum-"));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+  await mkdir(join(directory, "dmsdk"));
+  await mkdir(join(directory, "defold_hermes"));
+  await writeFile(
+    join(directory, "dmsdk/test.h"),
+    `
+    enum Family { GLOBAL = 1 };
+    namespace outer { enum Family { ONE = 1 }; namespace inner {
+      inline Family Install(Family value) { return value; }
+    } }
+  `,
+  );
+  await writeFile(join(directory, "defold_hermes/generated_dmsdk_enum_value.h"), rendered.header);
+  const source = join(directory, "defold/defold_hermes/src/generated_dmsdk_enum_value_test.cpp");
+  await mkdir(dirname(source), { recursive: true });
+  const factsPath = join(directory, "packages/bindings/generated/defold-dmsdk-enum-value-recipe-facts.json");
+  await mkdir(dirname(factsPath), { recursive: true });
+  await writeFile(factsPath, JSON.stringify(facts));
+  await writeFile(source, rendered.sources.test + "\nint main() { return test_install(1) == 1 ? 0 : 1; }\n");
+  const executable = join(directory, process.platform === "win32" ? "test.exe" : "test");
+  run(compiler, ["-std=c++17", "-Wall", "-Wextra", "-Werror", `-I${directory}`, source, "-o", executable]);
+  run(executable, []);
+  await compileEnumValueTranslationUnits(directory, [`-I${directory}`], compiler);
+  await writeFile(source, rendered.sources.test.replace("static_cast<outer::Family>", "static_cast<Family>"));
+  await assert.rejects(
+    compileEnumValueTranslationUnits(directory, [`-I${directory}`], compiler),
+    /compile generated enum wrapper/u,
+  );
+});
 
 test("binding names are stable under reordering and avoid natural suffixes and keyword synonyms", () => {
   const entries = [

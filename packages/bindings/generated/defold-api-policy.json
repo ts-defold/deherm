@@ -5,7 +5,7 @@
   "generator": "sha256:dec943a0d5faa5b83c3a89decb454156448c84b201d8d5d91ab2fc7fe2fa7c74",
   "producerPackageVersion": "0.1.0",
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
-  "policyRoot": "0573052f5ed558fd1be472711f03444ca80809e3ff91ebc13f447110ab485ba8",
+  "policyRoot": "e9880112d3a8bedf2bb3558ea23344e64bbe30083778c245fc1de44afc5476f9",
   "layoutVersion": "v1",
   "counts": {
     "subtrees": 105,
@@ -59,7 +59,7 @@
       "bytes": 65901
     },
     "@compiler:document:defold-binding-lowering-recipe-facts.json": {
-      "hash": "0b5ed7d75d4c191a1dcfbc562f494ab7f109191504b3cf78cadb3ce90c33d811",
+      "hash": "8952b429be1ea40e306f2a57430edf4a7cf9dd1022534d9a881ac6b04d0bdc2b",
       "bytes": 2682054
     },
     "@compiler:document:defold-component-proxy-contract.json": {
@@ -147,7 +147,7 @@
       "bytes": 13974
     },
     "@compiler:document:defold-script-api-accounting.json": {
-      "hash": "83963628e466cfc6c4970064a6b5b16697ca8f120e7472809dd059003d7f342c",
+      "hash": "0bd2d4015d1359771dbebb8f8887be3be7c965e1cce22cfa0ff88398c6d5309a",
       "bytes": 749503
     },
     "@compiler:document:defold-script-api-ir.json": {
@@ -179,7 +179,7 @@
       "bytes": 7161
     },
     "@compiler:document:defold-script-handle-lowering.json": {
-      "hash": "4e5982d3bbee98fd7d69808b2c5427a28e34a3547bba649a9b4db551fb962a34",
+      "hash": "02774d69c1c73bd9006db0ff0abebf1ecaa8d9bb81d572f62a059c5c86c25a7a",
       "bytes": 839160
     },
     "@compiler:document:defold-script-opaque-record-blockers-recipe-facts.json": {
@@ -199,11 +199,11 @@
       "bytes": 84816
     },
     "@compiler:document:defold-script-route-availability-profiles.json": {
-      "hash": "4a1909f06e46182590c41c73554cb2db8f9ecd38e207358c31ef29aefd74b3b8",
+      "hash": "9c07841d39a0312845f273e88e3b118c13f0142ef595a70a99ed2a7cd048f706",
       "bytes": 1219517
     },
     "@compiler:document:defold-script-scalar-dispatch.json": {
-      "hash": "091cc2b955a63c638c4092e73a6b2512a2504cfc950938cc19cc1b8fcad35fd5",
+      "hash": "bb0e9e923a473fd852668c60141b184a4032e1cb4888128273ded388a5906131",
       "bytes": 50250
     },
     "@compiler:document:defold-script-sdk-documentation.json": {
@@ -211,7 +211,7 @@
       "bytes": 782
     },
     "@compiler:document:defold-script-special-call-verification.json": {
-      "hash": "f42fe9a18a8fe19a78568c8533664eee1beead7d95cc942126b21a354f3ee51f",
+      "hash": "707097aab7c627f20979862138b2d59df1f8144bca4242484206da1c96be1b29",
       "bytes": 8012
     },
     "@compiler:document:defold-script-table-record-recipe-facts.json": {
@@ -219,7 +219,7 @@
       "bytes": 1390
     },
     "@compiler:document:defold-script-universal-value-bindings.json": {
-      "hash": "bef51e180bcca3ad0ca810a0f598ce683b6cd44376fd9ab772717c1bddafe59a",
+      "hash": "77265437175af79fa94917560b177c621930881c43619d5e2db4d0199c2289f5",
       "bytes": 851639
     },
     "@compiler:document:defold-script-url-binding-recipe-facts.json": {
@@ -231,7 +231,7 @@
       "bytes": 27373
     },
     "@compiler:document:defold-script-value-tail-bindings.json": {
-      "hash": "1fa8d86912e5fe78d98d1b25a763e5f52771214f03c53776b148d6ea168e6d08",
+      "hash": "bed16e929355dd6d2234fbd1118b5c572a79c25e7fa50d6d742033fac88188c6",
       "bytes": 33567
     },
     "@compiler:document:defold-script-value-tail-recipe-facts.json": {

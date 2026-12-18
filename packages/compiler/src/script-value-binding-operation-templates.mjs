@@ -1,5 +1,27 @@
 export class SpecializationEvidenceDrift extends Error {}
 
+// Compare preprocessing tokens, not formatting. In particular, never erase
+// whitespace inside literals or join separate identifiers/operators together.
+function cppTokens(source) {
+  const token =
+    /\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?:u8|u|U|L)?R"([^ ()\\\t\r\n]{0,16})\([\s\S]*?\)\1"|(?:u8|u|U|L)?"(?:\\[\s\S]|[^"\\])*"|(?:u8|u|U|L)?'(?:\\[\s\S]|[^'\\])*'|[A-Za-z_][A-Za-z_0-9]*|(?:[0-9]|\.[0-9])(?:[A-Za-z_0-9.]|[eEpP][+-])*|%:%:|<=>|>>=|<<=|->\*|\.\.\.|::|->|\.\*|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|\/=|%=|\+=|-=|&=|\^=|\|=|##|<:|:>|<%|%>|%:|[^\s]/gy;
+  const tokens = [];
+  let match;
+  while ((match = token.exec(source))) {
+    if (!/^\s|^\/\/|^\/\*/u.test(match[0])) tokens.push(match[0]);
+  }
+  return tokens;
+}
+
+export function sourceContainsCppTokens(source, anchor) {
+  const expected = cppTokens(anchor);
+  const actual = cppTokens(source);
+  return (
+    expected.length > 0 &&
+    actual.some((_, offset) => expected.every((value, index) => actual[offset + index] === value))
+  );
+}
+
 export function split(value, delimiter = "|") {
   const result = [];
   let start = 0;
@@ -85,7 +107,7 @@ function expectOperationContract(binding, callShapes, resultCodec) {
 
 function requireSourceAnchors(binding, functionSource, anchors) {
   for (const anchor of anchors) {
-    if (!functionSource.includes(anchor)) {
+    if (!sourceContainsCppTokens(functionSource, anchor)) {
       throw new SpecializationEvidenceDrift(
         `${binding.id}: ${binding.operation.template} source anchor ${JSON.stringify(anchor)} is stale`,
       );

@@ -12,6 +12,25 @@ import {
   parseCanonicalLuaRegistrationSurface,
 } from "../scripts/lib/defold-lua-structural-capabilities.mjs";
 import { stableBindingId } from "../scripts/lib/binding-identity.mjs";
+import { sourceContainsCppTokens } from "../packages/compiler/src/script-value-binding-operation-templates.mjs";
+
+test("C++ operation evidence tolerates formatting but preserves token semantics", () => {
+  const anchor = "Matrix4::rotationX((float) luaL_checknumber(L, 1))";
+  assert.ok(
+    sourceContainsCppTokens("PushResult(L, Matrix4 :: rotationX((float)/* radians */luaL_checknumber(L,1)));", anchor),
+  );
+  for (const [source, expected] of [
+    ["// f(x)", "f(x)"],
+    ['"f(x)"', "f(x)"],
+    ["other_f(x)", "f(x)"],
+    ["foobar", "foo bar"],
+    ["a + +b", "a++b"],
+    ['f("a b")', 'f("ab")'],
+    ['R"tag(f(x))tag"', "f(x)"],
+  ])
+    assert.equal(sourceContainsCppTokens(source, expected), false, source);
+  assert.ok(sourceContainsCppTokens('f("a b")', 'f ( "a b" )'));
+});
 
 const root = new URL("../", import.meta.url);
 
@@ -437,6 +456,23 @@ test("generated value families consume canonical registration identity, not sour
   assert.deepEqual(
     preserved.bindings.find(({ id }) => id === "script:vmath.cross"),
     original.bindings.find(({ id }) => id === "script:vmath.cross"),
+  );
+
+  // Registration discovery and both operation-evidence checks must agree:
+  // Defold's closure conversion also removed whitespace after this cast.
+  const reformatted = structuredClone(fixture.inputs);
+  const before = reformatted[vmathInputIndex].sourceText;
+  reformatted[vmathInputIndex].sourceText = before.replace(
+    "Matrix4::rotationX((float) luaL_checknumber(L, 1))",
+    "Matrix4 :: rotationX((float)/* radians */luaL_checknumber(L,1))",
+  );
+  assert.notEqual(reformatted[vmathInputIndex].sourceText, before);
+  const reformattedReport = JSON.parse(
+    generate(fixture.irText, fixture.scalarDispatchText, fixture.patternsText, reformatted).report,
+  );
+  assert.deepEqual(
+    reformattedReport.bindings.find(({ id }) => id === "script:vmath.matrix4_rotation_x"),
+    original.bindings.find(({ id }) => id === "script:vmath.matrix4_rotation_x"),
   );
 
   const changedRegistration = structuredClone(fixture.inputs);
