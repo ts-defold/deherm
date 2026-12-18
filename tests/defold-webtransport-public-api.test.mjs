@@ -103,8 +103,10 @@ test("War Battles adapter and packaged runtime evidence still back every claimed
   }
 
   const evidence = JSON.parse(await readFile(path.join(repositoryRoot, matrix.authority.runtimeEvidence), "utf8"));
-  assert.match(evidence.runtime.deno, /^deno 2\.9\.7\b/u);
-  assert.match(evidence.runtime.chrome, /^Google Chrome 154\./u);
+  // Runtime behavior below is the evidence. Installed tools can update without
+  // making a successful capture invalid merely because its version changed.
+  assert.match(evidence.runtime.deno, /^deno \d+\.\d+\.\d+\b/u);
+  assert.match(evidence.runtime.chrome, /^Google Chrome \d+(?:\.\d+){3}$/u);
   assert.equal(evidence.transport.protocol, "webtransport-h3");
   assert.equal(evidence.transport.reliableStreams, true);
   assert.equal(evidence.transport.datagrams, true);

@@ -141,3 +141,11 @@ the actual UTF-8 bytes below `build/dmsdk-parse/check-mismatches/` and print the
 digest and bounded first-difference context. A regression checks same-length
 changes, unchanged inputs, and zero snapshot writes on success. This improves
 future diagnosis; it does not claim to explain the original transient mismatch.
+
+After owned policy/golden/cache refreshes, the remaining aggregate stages pass
+in ordered continuations: both clean rooms, semantic tests, the integrated
+properties, headless/component/Static Hermes checks, types, LSP, game/session
+tests, release/docs evidence and OKF. The initial aggregate invocation is still
+recorded as failed, rather than relabelled. A fresh browser capture also exposed
+an exact Chrome/Deno version assertion unrelated to protocol behavior; that
+test now validates version formats while retaining actual transport assertions.

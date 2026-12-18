@@ -54,6 +54,16 @@ original cause remains unproven because that check discarded its actual bytes.
 Added tested mismatch snapshots and bounded diagnostics, preserving exact
 comparison and leaving inventory data untouched. Remaining aggregate gates
 are still in progress.
+All remaining aggregate stages subsequently pass, including dmSDK clean-room
+regeneration (135 byte-identical artifacts), integrated lowering properties,
+headless/component/Static Hermes gates, types, LSP, resource symbols, game
+sessions, release/docs evidence and OKF. This was an ordered continuation after
+owned fingerprint refreshes and the independent exact inventory recapture;
+the initial `pnpm check` invocation itself did not exit successfully.
+The refreshed congestion matrix has identical simulation metrics and only a
+new lockfile fingerprint/source key. Removed stale Chrome/Deno exact-version
+assertions from the public-API evidence test; format and actual transport
+behavior assertions remain. The fresh Chrome 159 capture and focused test pass.
 
 ## 2026-12-18 - Keep optimization drift from becoming an API release blocker
 
