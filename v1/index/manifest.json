@@ -2969,7 +2969,7 @@
     },
     {
       "defoldRevision": "91910c486f53ff3d7bf87d3877c3f4946a5ec894",
-      "policyRoot": "c043a9489e48c8557fd45d4207bf2502dcabbdea1d9da7b18c8568f3c383f7db",
+      "policyRoot": "d6c7a1c33d4aa074253294334455a53d1185717d0d2cae4f9af76589481eeb71",
       "generator": "sha256:dec943a0d5faa5b83c3a89decb454156448c84b201d8d5d91ab2fc7fe2fa7c74",
       "realizer": {
         "minimumPackageVersion": "0.1.0",
