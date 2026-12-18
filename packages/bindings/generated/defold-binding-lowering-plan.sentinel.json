@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "packages/compiler/src/generate-binding-lowering-plan.mjs",
-  "generatorSha256": "08720c52842f74ed6184d63ae19adf70400d86c606157df187b36fd769885e01",
+  "generatorSha256": "97b283ae688624cd7968cc22de02ff30e5319c283c149bae88775bb81353858b",
   "inputPaths": {
     "scriptProjection": "packages/bindings/generated/defold-script-projection-ir.json",
     "scriptScalarDispatch": "packages/bindings/generated/defold-script-scalar-dispatch.json",
@@ -78,7 +78,7 @@
     "luaStack": "5e0d6961c02d98e1c10cb8cb0fd95af02b3d86181be22facce0d824fb5ab2ea6",
     "browserWasmHost": "ef3c9691506f726586c5ffd2c0da2e3ff60915163d1af7bfd24c3f355f8f1836"
   },
-  "cacheKey": "bced2fbc7df4ba31bb0f5aaa419c48522b0e372f7e8fe902330d9ce991516b8c",
+  "cacheKey": "7884066e9c5e0bd399e7de5dbf893ca58d24bdc2c1a1854d336f8175a0af5a4c",
   "output": "packages/bindings/generated/defold-binding-lowering-plan.json",
   "outputBytes": 17749304,
   "outputSha256": "ebe9417e20357a799deb07639da7571029a83e991bd13a86d8eb3f9a27ddba43",

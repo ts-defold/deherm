@@ -3,9 +3,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +23,27 @@ SPEC.loader.exec_module(IMPORTER)
 
 
 class GeneratedPathPortabilityTests(unittest.TestCase):
+    def test_failed_check_retains_actual_bytes_without_changing_generated_input(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.object(IMPORTER, "ROOT", Path(temporary)):
+            root = Path(temporary)
+            output = root / "inventory.json"
+            output.write_text('{"value":"old"}\n', encoding="utf-8")
+            snapshots = root / "mismatches"
+            actual = '{"value":"new"}\n'
+            diagnostic = io.StringIO()
+            with contextlib.redirect_stderr(diagnostic):
+                stale = IMPORTER.check_generated_outputs([(output, actual)], snapshots)
+            self.assertEqual(stale, [output.name])
+            self.assertEqual(output.read_text(encoding="utf-8"), '{"value":"old"}\n')
+            self.assertEqual((snapshots / output.name).read_bytes(), actual.encode("utf-8"))
+            self.assertIn("actual SHA-256", diagnostic.getvalue())
+            self.assertIn("first difference at character", diagnostic.getvalue())
+            self.assertEqual(
+                IMPORTER.check_generated_outputs([(output, output.read_text(encoding="utf-8"))], root / "fresh"),
+                [],
+            )
+            self.assertFalse((root / "fresh").exists())
+
     def test_native_and_posix_windows_paths_have_identical_bytes(self) -> None:
         root = r"D:\a\deherm\deherm"
         native = r"D:\a\deherm\deherm\upstream\defold\engine\render.h:7"

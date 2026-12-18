@@ -128,3 +128,16 @@ now compares authoritative IR and canonical classification, withdraws only that
 review during revision derivation and retains the universal surface. Malformed
 IR/classification joins remain rejected. Dedicated regressions cover all four
 change classes and unchanged pinned output bytes.
+
+## Aggregate replay boundary
+
+The first long SDK-inventory check reported a mismatch but retained no generated
+bytes, so its cause cannot be established from that run. A complete independent
+reparse subsequently matched both canonical inventory and Markdown bytes exactly;
+the inventory SHA-256 remains
+`f7d4ab9849a242746a0acf30b5e277366ad769e9d01097145a6a69cdb79a54bc`.
+No inventory data was refreshed or comparison relaxed. Failed checks now retain
+the actual UTF-8 bytes below `build/dmsdk-parse/check-mismatches/` and print their
+digest and bounded first-difference context. A regression checks same-length
+changes, unchanged inputs, and zero snapshot writes on success. This improves
+future diagnosis; it does not claim to explain the original transient mismatch.

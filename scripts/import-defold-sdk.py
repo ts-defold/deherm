@@ -1076,6 +1076,30 @@ def serialized_outputs() -> tuple[str, str]:
     return inventory_text, report_text
 
 
+def check_generated_outputs(outputs: Iterable[tuple[Path, str]], snapshot_dir: Path) -> list[str]:
+    stale = []
+    for path, text in outputs:
+        current = path.read_text(encoding="utf-8") if path.exists() else ""
+        if current == text:
+            continue
+        stale.append(str(path.relative_to(ROOT)))
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        snapshot = snapshot_dir / path.name
+        snapshot.write_bytes(text.encode("utf-8"))
+        offset = next(
+            (index for index, (left, right) in enumerate(zip(current, text)) if left != right),
+            min(len(current), len(text)),
+        )
+        print(
+            f"SDK mismatch {path.name}: actual SHA-256 {hashlib.sha256(text.encode('utf-8')).hexdigest()}; "
+            f"snapshot {snapshot}; first difference at character {offset}; "
+            f"expected {current[max(0, offset - 80):offset + 120]!r}; "
+            f"actual {text[max(0, offset - 80):offset + 120]!r}",
+            file=sys.stderr,
+        )
+    return stale
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -1092,11 +1116,7 @@ def main() -> int:
     inventory_text, report_text = serialized_outputs()
     outputs = ((INVENTORY, inventory_text), (REPORT, report_text))
     if args.check:
-        stale = [
-            str(path.relative_to(ROOT))
-            for path, text in outputs
-            if not path.exists() or path.read_text(encoding="utf-8") != text
-        ]
+        stale = check_generated_outputs(outputs, ROOT / "build/dmsdk-parse/check-mismatches")
         if stale:
             print("stale generated SDK inventory: " + ", ".join(stale), file=sys.stderr)
             return 1

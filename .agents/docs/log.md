@@ -45,6 +45,15 @@ Refreshed the repository-policy game fixture and its derived Static Hermes
 projection through their owners. The canonical lowering plan and native-root
 digest are unchanged; the lock records the new typed bridge and consequent cache
 identities. The existing packaged gameplay observation remains untouched.
+Script clean-room regeneration reproduces all 113 artifacts; all 82 semantic
+and source-fact tests pass. Refreshed only the lowering sentinel after the
+registry export changed its producer fingerprint; plan bytes remain unchanged.
+The first SDK inventory check reported drift, but a full independent reparse
+matches inventory and report bytes exactly (inventory `f7d4ab9849a2…`). The
+original cause remains unproven because that check discarded its actual bytes.
+Added tested mismatch snapshots and bounded diagnostics, preserving exact
+comparison and leaving inventory data untouched. Remaining aggregate gates
+are still in progress.
 
 ## 2026-12-18 - Keep optimization drift from becoming an API release blocker
 
