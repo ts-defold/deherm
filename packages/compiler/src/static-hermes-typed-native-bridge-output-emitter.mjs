@@ -119,7 +119,9 @@ const __dehermMap: any = __dehermGlobal.Map;
 const __dehermMapPrototype: any = __dehermMap.prototype;
 const __dehermUint8Array: any = __dehermGlobal.Uint8Array;
 const __dehermArrayBuffer: any = __dehermGlobal.ArrayBuffer;
+const __DEHERM_ZERO: any = BigInt(0);
 const __DEHERM_U32: any = BigInt(0xffffffff);
+const __DEHERM_U64: any = BigInt("0xffffffffffffffff");
 const __DEHERM_SHIFT32: any = BigInt(32);
 
 /**
@@ -145,6 +147,10 @@ function __dehermToStatic(value: any, depth: number): DehermStaticValue {
   if (kind === "bigint") {
     // An unsigned 64-bit bigint is exactly how the JSI bridge spells a
     // \`dmhash_t\`, so the two transports agree on the wire value by construction.
+    if (value < __DEHERM_ZERO || value > __DEHERM_U64) {
+      __dehermTypedNativeDeclined = true;
+      return new DehermStaticUndefined();
+    }
     return new DehermStaticHandle(${kHandleKindHash}, 0, 0, __dehermSplitLow(value), __dehermSplitHigh(value));
   }
   if (value instanceof DehermStaticGuiNode) {

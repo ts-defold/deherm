@@ -1,5 +1,37 @@
 # Defold Hermes knowledge log
 
+## 2026-12-18 - Audit fallback coverage and property-test compiler lowering
+
+Added a source-driven all-family audit and fast-check properties over the real
+lowering constructor and emitted Static Hermes bridge. Every registered family
+gets a deterministic example; randomized withdrawals preserve the universal
+route and unrelated fast paths. Emitted bridge execution checks host decline,
+argument identity, no engine-error retry and native-frame release. The default
+property suite passes. All selected dmSDK fallback wrappers materialize
+and compile against the pinned SDK (105) and stable `6e41e89f` SDK (113).
+These are observations, not fixed future censuses or live-engine proof.
+
+Also removed stale callback-review admission gates for source-authoritative
+removal, reclassification and renamed/retyped callback parameters during
+declared derivation. Focused callback/accounting/semantic tests pass (22, one
+optional browser test skipped); the separately enabled real browser callback
+test and native universal runtime previously passed. A fresh browser/QUIC
+loopback capture passes after the development dependency changed the lockfile;
+no runtime evidence was hand-edited. Aggregate verification remains pending.
+See [the audit and evidence boundaries](research/compiler-fallback-property-audit.md).
+
+The broadened properties reproduced silent out-of-domain bigint truncation in
+the Static Hermes transport, shrinking to `-1n`. Fixed its owning emitter to
+decline before native dispatch, regenerated the bridge/report through their
+owner, and verified valid hash endpoints preserve their exact words. Random
+primitive values additionally verify C ABI ID, arity, order and UTF-8 bytes.
+The combined bridge compiles with real `shermes -typed -strict -O -emit-c`,
+retaining direct frame calls. The native generated-family runtime suite passes,
+including reentrancy/teardown and zero-allocation instrumented paths. The alpha
+`4ac4e536` fallback SDK compilation also passes. The first aggregate attempt
+stopped at formatting while this test was being extended; it is not a passed
+aggregate receipt.
+
 ## 2026-12-18 - Keep optimization drift from becoming an API release blocker
 
 The previous parser/type fixes cover structural classes, but inspection found

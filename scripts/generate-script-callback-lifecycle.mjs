@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { stableBindingId } from "./lib/binding-identity.mjs";
 import { declaredDerivation, expectReviewedCount, loadReviewedSources } from "./lib/reviewed-revision.mjs";
 import { VOID, recordAudit } from "./lib/revision-audit.mjs";
+import { classifyScriptBindings } from "./classify-script-bindings.mjs";
 import {
   createScriptCallbackLifecycleRecipeFacts,
   renderScriptCallbackLifecycleOutputs,
@@ -145,11 +146,64 @@ export function generateScriptCallbackLifecycle(inputs) {
 
   // A route whose reviewed evidence is not in this revision is withdrawn here.
   // The remaining routes are the callback lifecycle policy FOR THIS REVISION.
-  const reviewedRoutes = selectReviewedCallbackRoutes(policy, inputs.sourceTexts, withdrawnSources, inputs.env);
-  const withdrawnRoutes = policy.routes.length - reviewedRoutes.length;
-
   const irById = byId(ir.functions, "script API IR");
   const patternsById = byId(patterns.bindings, "script binding patterns");
+  const canonicalById = byId(classifyScriptBindings(ir, inputs.irText).bindings, "canonical script binding patterns");
+  const reviewedRoutes = selectReviewedCallbackRoutes(policy, inputs.sourceTexts, withdrawnSources, inputs.env).filter(
+    (route) => {
+      const fn = irById.get(route.id);
+      const pattern = patternsById.get(route.id);
+      const canonical = canonicalById.get(route.id);
+      assert(Boolean(canonical) === Boolean(pattern), `${route.id}: callback IR/pattern presence differs`);
+      if (pattern) {
+        assert(
+          JSON.stringify(fn.parameters.map(({ rawName, rawType, optional }) => ({ rawName, rawType, optional }))) ===
+            JSON.stringify(
+              pattern.parameterCodecs.map(({ name, rawType, optional }) => ({ rawName: name, rawType, optional })),
+            ),
+          `${route.id}: binding-pattern shape differs from pinned IR`,
+        );
+        assert(
+          JSON.stringify(fn.returns) === JSON.stringify(pattern.returnCodecs.map(({ rawType }) => rawType)),
+          `${route.id}: result shape differs from pinned IR`,
+        );
+        assert(
+          pattern.loweringFamily === canonical.loweringFamily,
+          `${route.id}: binding-pattern family differs from pinned IR`,
+        );
+        const suppliedCallback = pattern.parameterCodecs.find(({ name }) => name === route.callbackParameter);
+        const canonicalCallback = canonical.parameterCodecs.find(({ name }) => name === route.callbackParameter);
+        assert(
+          suppliedCallback?.codecs?.includes("callback") === canonicalCallback?.codecs?.includes("callback"),
+          `${route.id}: generated callback-coded flag differs from pinned IR`,
+        );
+      }
+      let reason = null;
+      if (!fn) reason = "upstream-route-removed";
+      else if (!canonical || canonical.loweringFamily !== "callback-lifecycle") reason = "upstream-route-reclassified";
+      else if (
+        typeof route.callbackParameter === "string" &&
+        !canonical.parameterCodecs.find(({ name }) => name === route.callbackParameter)?.codecs.includes("callback")
+      )
+        reason = "reviewed-callback-parameter-absent";
+      if (!reason) return true;
+      const derived = declaredDerivation(inputs.env);
+      assert(derived, `${route.id}: ${reason}`);
+      recordAudit(
+        {
+          input: "packages/bindings/overrides/script-callback-lifecycle-policies.json",
+          id: route.id,
+          status: VOID,
+          reason: "withdrawn-upstream",
+          detail: reason,
+          derived,
+        },
+        inputs.env,
+      );
+      return false;
+    },
+  );
+  const withdrawnRoutes = policy.routes.length - reviewedRoutes.length;
   const policyById = byId(reviewedRoutes, "callback lifecycle policy");
   const callbackPatterns = patterns.bindings.filter(({ loweringFamily }) => loweringFamily === "callback-lifecycle");
   // The census is evidence at the revision it was counted at, and an observation
@@ -160,13 +214,17 @@ export function generateScriptCallbackLifecycle(inputs) {
     label: "callback-lifecycle pattern census",
     expected: policy.expectedRouteCount - withdrawnRoutes,
     observed: callbackPatterns.length,
+    env: inputs.env,
   });
   for (const pattern of callbackPatterns) {
     if (!policyById.has(pattern.id)) {
       // A classified callback route with no reviewed policy cannot be emitted -
       // its lifetime and ownership are exactly what a review decides. At the
       // reviewed revision that is a gap in this tree and stays fatal.
-      assert(declaredDerivation(), `${pattern.id}: classified callback route is missing reviewed lifecycle policy`);
+      assert(
+        declaredDerivation(inputs.env),
+        `${pattern.id}: classified callback route is missing reviewed lifecycle policy`,
+      );
     }
   }
   for (const id of policyById.keys()) {
@@ -181,17 +239,6 @@ export function generateScriptCallbackLifecycle(inputs) {
       const fn = irById.get(route.id);
       const pattern = patternsById.get(route.id);
       assert(fn && pattern, `${route.id}: route is absent from pinned IR or patterns`);
-      assert(
-        JSON.stringify(fn.parameters.map(({ rawName, rawType, optional }) => ({ rawName, rawType, optional }))) ===
-          JSON.stringify(
-            pattern.parameterCodecs.map(({ name, rawType, optional }) => ({ rawName: name, rawType, optional })),
-          ),
-        `${route.id}: binding-pattern shape differs from pinned IR`,
-      );
-      assert(
-        JSON.stringify(fn.returns) === JSON.stringify(pattern.returnCodecs.map(({ rawType }) => rawType)),
-        `${route.id}: result shape differs from pinned IR`,
-      );
       assert(
         typeof route.callbackParameter === "string" &&
           typeof route.owner === "string" &&

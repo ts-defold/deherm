@@ -12,6 +12,7 @@ import {
 } from "../scripts/generate-script-callback-lifecycle.mjs";
 import { renderScriptCallbackLifecycleOutputs } from "../packages/compiler/src/script-callback-lifecycle-output-emitter.mjs";
 import { stableBindingId } from "../scripts/lib/binding-identity.mjs";
+import { classifyScriptBindings } from "../scripts/classify-script-bindings.mjs";
 
 const root = new URL("../", import.meta.url);
 
@@ -105,6 +106,59 @@ test("callback lifecycle route anchors fail closed normally and withdraw only du
     false,
   );
   assert.equal(historical.length, policy.routes.length - 1);
+});
+
+test("callback reviews follow authoritative API removal, reclassification and parameter names", async (t) => {
+  const inputs = await loadScriptCallbackLifecycleInputs();
+  const original = generateScriptCallbackLifecycle(inputs);
+  const route = original.routes.find(({ id }) => id === "script:collectionproxy.load");
+  const auditRoot = await mkdtemp(join(tmpdir(), "deherm-callback-evolution-"));
+  t.after(() => rm(auditRoot, { recursive: true, force: true }));
+  const env = {
+    DEHERM_DERIVED_REVISION: JSON.parse(inputs.irText).defoldRevision,
+    DEHERM_REVISION_AUDIT: join(auditRoot, "audit.ndjson"),
+  };
+  for (const change of ["removed", "reclassified", "renamed", "retyped"]) {
+    const changed = structuredClone(inputs);
+    const ir = JSON.parse(changed.irText);
+    const fn = ir.functions.find(({ id }) => id === route.id);
+    if (change === "removed") {
+      ir.functions = ir.functions.filter(({ id }) => id !== route.id);
+      ir.counts.functions = ir.functions.length;
+    } else if (change === "reclassified") {
+      fn.parameters.find(({ rawName }) => rawName === route.callbackParameter).rawType = "number";
+    } else if (change === "renamed") {
+      fn.parameters.find(({ rawName }) => rawName === route.callbackParameter).rawName = "renamed_callback";
+    } else {
+      const parameter = fn.parameters.find(({ rawName }) => rawName === route.callbackParameter);
+      fn.parameters.push({ ...parameter, rawName: "new_callback" });
+      parameter.rawType = "number";
+    }
+    changed.irText = JSON.stringify(ir);
+    changed.patternsText = JSON.stringify(classifyScriptBindings(ir, changed.irText));
+    assert.throws(() => generateScriptCallbackLifecycle(changed), /upstream-route-|reviewed-callback-parameter-absent/);
+    changed.env = env;
+    const result = generateScriptCallbackLifecycle(changed);
+    assert.deepEqual(
+      result.routes,
+      original.routes.filter(({ id }) => id !== route.id),
+      change,
+    );
+  }
+  const malformed = structuredClone(inputs);
+  malformed.env = env;
+  const brokenPatterns = JSON.parse(malformed.patternsText);
+  brokenPatterns.bindings = brokenPatterns.bindings.filter(({ id }) => id !== route.id);
+  malformed.patternsText = JSON.stringify(brokenPatterns);
+  assert.throws(() => generateScriptCallbackLifecycle(malformed), /IR\/pattern presence differs/);
+  const inconsistent = structuredClone(inputs);
+  inconsistent.env = env;
+  const inconsistentPatterns = JSON.parse(inconsistent.patternsText);
+  const inconsistentRoute = inconsistentPatterns.bindings.find(({ id }) => id === route.id);
+  inconsistentRoute.loweringFamily = "scalar";
+  inconsistentRoute.parameterCodecs.find(({ name }) => name === route.callbackParameter).rawType = "number";
+  inconsistent.patternsText = JSON.stringify(inconsistentPatterns);
+  assert.throws(() => generateScriptCallbackLifecycle(inconsistent), /shape differs from pinned IR/);
 });
 
 test("generated native route table and TypeScript surface remain metadata-only", async () => {

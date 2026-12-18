@@ -355,7 +355,7 @@ function dmsdkUnit(row, rowIndex) {
   };
 }
 
-const genericImplementationLaneDefinitions = Object.freeze([
+export const genericImplementationLaneDefinitions = Object.freeze([
   Object.freeze({
     input: "scriptScalarDispatch",
     lane: "script-scalar-dispatch",

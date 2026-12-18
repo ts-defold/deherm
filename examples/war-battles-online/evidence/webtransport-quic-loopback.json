@@ -31,16 +31,16 @@
     "protocol": "webtransport-h3",
     "reliableStreams": true,
     "datagrams": true,
-    "maxDatagramBytes": 1024
+    "maxDatagramBytes": 1211
   },
   "rosterSize": 32,
   "playerId": 1,
   "minimumSnapshotsApplied": 3,
   "minimumInputsSent": 3,
   "observedSnapshotsApplied": 3,
-  "observedInputsSent": 8,
-  "lastServerTick": 294,
-  "lastLocalTick": 297,
+  "observedInputsSent": 21,
+  "lastServerTick": 762,
+  "lastLocalTick": 775,
   "input": {
     "moveX": 1,
     "moveY": 0,
@@ -51,21 +51,21 @@
   "inputsDropped": 0,
   "presentation": {
     "localCorrectionMagnitude": 0,
-    "maximumLocalCorrectionMagnitude": 0,
-    "remoteInterpolationRebases": 52,
-    "maximumRemoteInterpolationRebaseDistance": 9,
+    "maximumLocalCorrectionMagnitude": 52,
+    "remoteInterpolationRebases": 59,
+    "maximumRemoteInterpolationRebaseDistance": 159,
     "maximumRemoteInterpolationDiscontinuity": 0,
     "remoteLifecycleHardSnaps": 1
   },
   "prediction": {
-    "inputLeadTicks": 3,
+    "inputLeadTicks": 11,
     "inputLeadDecreases": 0
   },
   "server": {
     "inputsAcceptedAtLeast": 3,
     "markers": [
       "war-battles-server:listening:https://localhost:<port>",
-      "war-battles-server:health:http://localhost:53545",
+      "war-battles-server:health:http://localhost:61898",
       "war-battles-server:roster:32:bots:2:vacancies=server-bot",
       "war-battles-server:incoming:id=1",
       "war-battles-server:quic-accepted:id=1",
@@ -78,7 +78,7 @@
   },
   "runtime": {
     "deno": "deno 2.9.7 (stable, release, aarch64-apple-darwin)",
-    "chrome": "Google Chrome 154.0.8037.99"
+    "chrome": "Google Chrome 159.0.8154.112"
   },
   "sourceInputs": [
     {
@@ -121,8 +121,8 @@
     {
       "path": "pnpm-lock.yaml",
       "kind": "file",
-      "bytes": 105664,
-      "sha256": "82e1a9f9457c5d792528c5eba49574ca24e4e2f6424d877a2941da1ad87255e3"
+      "bytes": 106139,
+      "sha256": "5e219ba0af9df14db156f9324517df3ff0e95d40cfdde6c4b87aec9f695232a1"
     },
     {
       "path": "packages/cli/src/dev/browser-host.mjs",
@@ -131,11 +131,6 @@
       "sha256": "31fdeff053927fb67441d9dc9435af6a0cb60d279e3113dd8f6399962290143c"
     }
   ],
-  "sourceKey": "3389417ff7e7628217b7ddd604994b7d871f9987c5b67f426fe84be13d4971fe",
-  "evidenceBoundary": "Real loopback Chrome-to-Deno HTTP/3/WebTransport transport, authoritative welcome/snapshot/input and scalar client-presentation telemetry; server input acceptance is observed from MatchServer stats; the telemetry describes this bounded loopback trace and is not a visual-quality, WAN, ingress, native Defold, allocation, or reliable-lane-persistence claim.",
-  "sourceMetadataRekey": {
-    "baseCommit": "6151f80ba7faabc5603ebeb1cb6d828954200b38",
-    "previousKey": "6a920156d778d485795f01968af7f02217dfb07a9c22a4b63e0efd1f4bedae5a",
-    "scope": "provenance-only: root task scripts removed; browser/server observations unchanged"
-  }
+  "sourceKey": "6e74ccaa50d1375fa0d014d35b7ce73a3c595e4cf1966c652e8fd43281591126",
+  "evidenceBoundary": "Real loopback Chrome-to-Deno HTTP/3/WebTransport transport, authoritative welcome/snapshot/input and scalar client-presentation telemetry; server input acceptance is observed from MatchServer stats; the telemetry describes this bounded loopback trace and is not a visual-quality, WAN, ingress, native Defold, allocation, or reliable-lane-persistence claim."
 }
