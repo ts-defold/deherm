@@ -512,10 +512,10 @@
     "staticHermesInputs": {
       "outputs": {
         "script-universal-value.ts": "ab38b4ba983b480a22d1bbe56ed44ea0a55dbb2270dcf757f0415b1d371faf90",
-        "script-typed-native-bridge.ts": "9bb322f341469d6c5f3926f478325d34ac5f822051387ae3837964fade630916"
+        "script-typed-native-bridge.ts": "8a538821437a3f8512c324f6d0b0655d8eff599f5bc43df2404d38ac43d5a3f9"
       }
     },
-    "cacheKey": "02462b566286b19cbc523470b4b6af312de337708e9ef3698fbab065dc0e58ca"
+    "cacheKey": "1e903dc1942c599cb70cdd57078bd3c3b393dd5b9a7c2c36aad3b4ff0c65c5c1"
   },
   "defoldResolution": {
     "schemaVersion": 1,
@@ -535,9 +535,9 @@
   },
   "generationMerkle": {
     "schemaVersion": 1,
-    "engineRoot": "841cba37f24f67ee9656f0d390acd6b8bec80ace97e6e282f2530a99f2e6558a",
+    "engineRoot": "09e834b304c9e02f52ed6727862f60fb26f280b1457e964c76faef1f0aee2610",
     "nativeRoot": "ece4919f47d946e3499304d9a706fb626e97d7f85dfad41a07b2f3c76959725a",
-    "root": "236e0cf924fe167595a1c27574ab563de6469eafd62b7a3e668a672420c323b4"
+    "root": "1669e710934bcff913ec72b633e6af0e64a0649fd2613b70326e4666a32b5585"
   },
   "inputs": {
     "valueLayoutsSha256": "a70876547c5c36d0dde6d6a3bf2e51c46dc0d00de6e46918eb01f82b149c7de3",
@@ -559,18 +559,18 @@
     "resourceNamespacesSha256": "9893e932b1e41d3064e95c12812884b62456857c27e16274fba3671941e2b728",
     "toolchainSha256": "589ef36b86889b849de798c841ca64230c1729c64252ed040d8df272c2c549a9",
     "sdkSourceSha256": "67203b2deab6a529c3e646ea836aa71802f56ea6d0d423fd3dc1fe4313012a4c",
-    "repositorySourceSha256": "166f6dfc741b1ac4225d2c7dddd28361366f7d26d1f08f08a1d0c83e75e91f80"
+    "repositorySourceSha256": "e80742095860926e08b46e83994995ced2179c622c332e01c710019f7b79e5c1"
   },
   "generatedOutputs": {
     "output": {
       "script-contexts.json": "96c480e6299156addcc66f0bce17158f55937ab94806cc99d9a8d21ffd7e09bc",
-      "generated/native-extensions/index.json": "3b32bb93bc0681c6947ccb74f1b6e58c3c9b0e0ed661900d631e0934fe2230be",
+      "generated/native-extensions/index.json": "d6c14a1e28adf9e31ab5071a4c239cc542ddc8b4909d76c5d78707321e187557",
       "sdk/contexts/shared.ts": "e0b43727cad1a334e6d175868002d3338ef2b2c2942884c7a3d754d4c888a928",
       "sdk/contexts/game-object.ts": "ca052dc88c29c0a88aaa168d3ea5eb62c0d00d00f86454f045ee03dd421d5d58",
       "sdk/contexts/gui.ts": "3f2d965cb4eb3f0d8625d7edcb92c8b552b2a68db74a80d78178c91723f262b1",
       "sdk/contexts/render.ts": "2c1edda77cd85f97769cdf3b9e8d093237275a80e1ba96f1eae62dd2cab58cd7",
       "static-hermes/generated/script-universal-value.ts": "ab38b4ba983b480a22d1bbe56ed44ea0a55dbb2270dcf757f0415b1d371faf90",
-      "static-hermes/generated/script-typed-native-bridge.ts": "9bb322f341469d6c5f3926f478325d34ac5f822051387ae3837964fade630916"
+      "static-hermes/generated/script-typed-native-bridge.ts": "8a538821437a3f8512c324f6d0b0655d8eff599f5bc43df2404d38ac43d5a3f9"
     },
     "project": {
       "tsconfig.deherm.base.json": "0c877d4615c6356293850c647d0f603d348803b80030dace8bf8f887c7c26b36",
@@ -588,8 +588,8 @@
     "headerCount": 0,
     "generatedRouteCount": 0,
     "blockedRouteCount": 0,
-    "keyedOutput": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05/02462b566286b19cbc523470b4b6af312de337708e9ef3698fbab065dc0e58ca",
-    "treeSha256": "9b2d6ee0796e5eac10488a56938fa8b1027f229390bb940444f781d93560a13a"
+    "keyedOutput": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05/1e903dc1942c599cb70cdd57078bd3c3b393dd5b9a7c2c36aad3b4ff0c65c5c1",
+    "treeSha256": "430078c88b663f6efd7f00ac1e1b0efbd6750cbc588be53a4a65a76becf5199e"
   },
   "engineProfiles": {
     "source": "defold-default",

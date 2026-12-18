@@ -41,6 +41,10 @@ legacy policies and source-free reconstruction. The final five properties pass
 with 60 randomized runs each plus their mandatory examples. Aggregate checks
 have passed signed history, style, preflight, suite ownership, plugin tests and
 their initial integration stages; SDK and subsequent gates remain in progress.
+Refreshed the repository-policy game fixture and its derived Static Hermes
+projection through their owners. The canonical lowering plan and native-root
+digest are unchanged; the lock records the new typed bridge and consequent cache
+identities. The existing packaged gameplay observation remains untouched.
 
 ## 2026-12-18 - Keep optimization drift from becoming an API release blocker
 
