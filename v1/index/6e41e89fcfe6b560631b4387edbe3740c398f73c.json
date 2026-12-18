@@ -2,7 +2,7 @@
   "defoldRevision": "6e41e89fcfe6b560631b4387edbe3740c398f73c",
   "generator": "sha256:dec943a0d5faa5b83c3a89decb454156448c84b201d8d5d91ab2fc7fe2fa7c74",
   "kind": "deherm.policy.index-entry",
-  "policyRoot": "85a91f8f62aa42a4aff8ec8e5b642857abb328dd1cec99c134c2effe7480b5a8",
+  "policyRoot": "154f0ad9020f0575e1f9c54512353dc5e238f70b43fcfff89d0289b659ce3864",
   "realizer": {
     "minimumPackageVersion": "0.1.0",
     "requiredCapabilities": [
