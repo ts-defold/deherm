@@ -32,6 +32,16 @@ including reentrancy/teardown and zero-allocation instrumented paths. The alpha
 stopped at formatting while this test was being extended; it is not a passed
 aggregate receipt.
 
+Refreshed the bridge golden and content-addressed policy through their owning
+generators. A structural comparison of the old/new compiler policy objects
+finds exactly one changed leaf: the typed bridge's expected output SHA-256;
+no Defold facts or other generated output contracts changed. All 32 policy
+materialization tests pass again, including offline/idempotent realization,
+legacy policies and source-free reconstruction. The final five properties pass
+with 60 randomized runs each plus their mandatory examples. Aggregate checks
+have passed signed history, style, preflight, suite ownership, plugin tests and
+their initial integration stages; SDK and subsequent gates remain in progress.
+
 ## 2026-12-18 - Keep optimization drift from becoming an API release blocker
 
 The previous parser/type fixes cover structural classes, but inspection found

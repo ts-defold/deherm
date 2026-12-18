@@ -560,8 +560,8 @@
       "sha256": "911b238248abee3e57d8b56aad84d40f2e725014c015fdae8de67e4627a975c9"
     },
     "packages/static-hermes/src/generated/script-typed-native-bridge.ts": {
-      "bytes": 23271,
-      "sha256": "9bb322f341469d6c5f3926f478325d34ac5f822051387ae3837964fade630916"
+      "bytes": 23512,
+      "sha256": "8a538821437a3f8512c324f6d0b0655d8eff599f5bc43df2404d38ac43d5a3f9"
     },
     "packages/static-hermes/src/generated/script-universal-value.ts": {
       "bytes": 21246,
