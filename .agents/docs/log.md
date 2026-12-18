@@ -21,7 +21,14 @@ shapes. Stable `6e41e89f` generation/revision verification and concrete enum
 compilation against its SDK pass. The original complete derivation commands
 reported baseline-fixture drift during concurrent fixture refresh; those commands
 are not counted as successful clean-room derivations. Focused tests pass (36).
-Aggregate checks and hosted refresh of indexed stable/beta remain pending.
+Hosted release readiness exposed a separate fixture authority mismatch: a fresh
+SDK from the older public policy was checked against the new source-policy lock.
+Release fixtures now materialize the checked-in policy in a disposable cache,
+then use the normal generators; public consumer verification stays independent.
+The exact formerly failing preflight passes locally, with a direct isolated
+surface-resolution regression. Aggregate verification also found stale route
+verification provenance; regenerated it through its owner. Aggregate checks and
+hosted refresh of indexed stable/beta remain pending.
 No native engine run or all-target Bob success is claimed yet.
 
 ## 2026-12-05 - Handle upstream overloads and bound historical policy resolution

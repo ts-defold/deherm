@@ -4,7 +4,8 @@
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
   "evidence": {
     "runtime": "Observed contracts executed inside a real headless Defold engine driven one tick at a time through dmEngineUpdate. This report claims runtime behaviour only; it never promotes generation, compilation or linkage evidence, and it claims nothing for contracts recorded as unreachable or blocked.",
-    "runtimeCurrent": true,
+    "runtimeCurrent": false,
+    "runtimeNotApplied": "report revision/plan digest/inputs/target/profile do not match the current generated plan",
     "planTarget": "arm64-macos",
     "runtimeTarget": "arm64-macos",
     "runtimeProfile": "default-legacy-bullet",
@@ -28,9 +29,9 @@
     "registration-form-not-traced": 5
   },
   "harnessCoverageGaps": {
+    "not-in-conformance-plan": 365,
     "context-fixture-missing": 355,
     "route-unavailable-in-runtime-profile": 110,
-    "runtime-blocked-producer-raised": 40,
     "multi-result-shape-unmodelled": 22,
     "execution-policy-destructive": 21,
     "unsynthesizable-parameter-type": 16,
@@ -50,8 +51,8 @@
       "id": "script:b2d.body.apply_angular_impulse",
       "luaName": "b2d.body.apply_angular_impulse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -59,8 +60,8 @@
       "id": "script:b2d.body.apply_force",
       "luaName": "b2d.body.apply_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -68,8 +69,8 @@
       "id": "script:b2d.body.apply_force_to_center",
       "luaName": "b2d.body.apply_force_to_center",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -77,8 +78,8 @@
       "id": "script:b2d.body.apply_linear_impulse",
       "luaName": "b2d.body.apply_linear_impulse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -96,8 +97,8 @@
       "id": "script:b2d.body.apply_torque",
       "luaName": "b2d.body.apply_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -145,8 +146,8 @@
       "id": "script:b2d.body.destroy_fixture",
       "luaName": "b2d.body.destroy_fixture",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:373",
       "source": "doc/b2d.lua"
@@ -235,8 +236,8 @@
       "id": "script:b2d.body.get_angle",
       "luaName": "b2d.body.get_angle",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -244,8 +245,8 @@
       "id": "script:b2d.body.get_angular_damping",
       "luaName": "b2d.body.get_angular_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -253,8 +254,8 @@
       "id": "script:b2d.body.get_angular_velocity",
       "luaName": "b2d.body.get_angular_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -272,8 +273,8 @@
       "id": "script:b2d.body.get_fixtures",
       "luaName": "b2d.body.get_fixtures",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:446",
       "source": "doc/b2d.lua"
@@ -282,8 +283,8 @@
       "id": "script:b2d.body.get_force",
       "luaName": "b2d.body.get_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -291,8 +292,8 @@
       "id": "script:b2d.body.get_gravity_scale",
       "luaName": "b2d.body.get_gravity_scale",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -300,8 +301,8 @@
       "id": "script:b2d.body.get_inertia",
       "luaName": "b2d.body.get_inertia",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -309,8 +310,8 @@
       "id": "script:b2d.body.get_joints",
       "luaName": "b2d.body.get_joints",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -318,8 +319,8 @@
       "id": "script:b2d.body.get_linear_damping",
       "luaName": "b2d.body.get_linear_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -327,8 +328,8 @@
       "id": "script:b2d.body.get_linear_velocity",
       "luaName": "b2d.body.get_linear_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -336,8 +337,8 @@
       "id": "script:b2d.body.get_linear_velocity_from_local_point",
       "luaName": "b2d.body.get_linear_velocity_from_local_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -355,8 +356,8 @@
       "id": "script:b2d.body.get_linear_velocity_from_world_point",
       "luaName": "b2d.body.get_linear_velocity_from_world_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -374,8 +375,8 @@
       "id": "script:b2d.body.get_local_center",
       "luaName": "b2d.body.get_local_center",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -393,8 +394,8 @@
       "id": "script:b2d.body.get_local_point",
       "luaName": "b2d.body.get_local_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -412,8 +413,8 @@
       "id": "script:b2d.body.get_local_vector",
       "luaName": "b2d.body.get_local_vector",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -431,8 +432,8 @@
       "id": "script:b2d.body.get_mass",
       "luaName": "b2d.body.get_mass",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -440,8 +441,8 @@
       "id": "script:b2d.body.get_mass_data",
       "luaName": "b2d.body.get_mass_data",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -459,8 +460,8 @@
       "id": "script:b2d.body.get_next",
       "luaName": "b2d.body.get_next",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:562",
       "source": "doc/b2d.lua"
@@ -469,8 +470,8 @@
       "id": "script:b2d.body.get_position",
       "luaName": "b2d.body.get_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -508,8 +509,8 @@
       "id": "script:b2d.body.get_transform",
       "luaName": "b2d.body.get_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -517,8 +518,8 @@
       "id": "script:b2d.body.get_type",
       "luaName": "b2d.body.get_type",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -538,8 +539,8 @@
       "id": "script:b2d.body.get_world",
       "luaName": "b2d.body.get_world",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -547,8 +548,8 @@
       "id": "script:b2d.body.get_world_center",
       "luaName": "b2d.body.get_world_center",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -566,8 +567,8 @@
       "id": "script:b2d.body.get_world_point",
       "luaName": "b2d.body.get_world_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -585,8 +586,8 @@
       "id": "script:b2d.body.get_world_vector",
       "luaName": "b2d.body.get_world_vector",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -604,8 +605,8 @@
       "id": "script:b2d.body.is_active",
       "luaName": "b2d.body.is_active",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -613,8 +614,8 @@
       "id": "script:b2d.body.is_awake",
       "luaName": "b2d.body.is_awake",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -622,8 +623,8 @@
       "id": "script:b2d.body.is_bullet",
       "luaName": "b2d.body.is_bullet",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -631,8 +632,8 @@
       "id": "script:b2d.body.is_fixed_rotation",
       "luaName": "b2d.body.is_fixed_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -640,8 +641,8 @@
       "id": "script:b2d.body.is_sleeping_allowed",
       "luaName": "b2d.body.is_sleeping_allowed",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -678,8 +679,8 @@
       "id": "script:b2d.body.set_active",
       "luaName": "b2d.body.set_active",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -697,8 +698,8 @@
       "id": "script:b2d.body.set_angular_damping",
       "luaName": "b2d.body.set_angular_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -706,8 +707,8 @@
       "id": "script:b2d.body.set_angular_velocity",
       "luaName": "b2d.body.set_angular_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -715,8 +716,8 @@
       "id": "script:b2d.body.set_awake",
       "luaName": "b2d.body.set_awake",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -734,8 +735,8 @@
       "id": "script:b2d.body.set_bullet",
       "luaName": "b2d.body.set_bullet",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -753,8 +754,8 @@
       "id": "script:b2d.body.set_fixed_rotation",
       "luaName": "b2d.body.set_fixed_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -772,8 +773,8 @@
       "id": "script:b2d.body.set_gravity_scale",
       "luaName": "b2d.body.set_gravity_scale",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -781,8 +782,8 @@
       "id": "script:b2d.body.set_linear_damping",
       "luaName": "b2d.body.set_linear_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -790,8 +791,8 @@
       "id": "script:b2d.body.set_linear_velocity",
       "luaName": "b2d.body.set_linear_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -799,8 +800,8 @@
       "id": "script:b2d.body.set_mass_data",
       "luaName": "b2d.body.set_mass_data",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -828,8 +829,8 @@
       "id": "script:b2d.body.set_sleeping_allowed",
       "luaName": "b2d.body.set_sleeping_allowed",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -857,8 +858,8 @@
       "id": "script:b2d.body.set_transform",
       "luaName": "b2d.body.set_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1030,8 +1031,8 @@
       "id": "script:b2d.fixture.get_aabb",
       "luaName": "b2d.fixture.get_aabb",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:940",
       "parserBlocker": "declared-module-never-registered",
@@ -1041,8 +1042,8 @@
       "id": "script:b2d.fixture.get_density",
       "luaName": "b2d.fixture.get_density",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:948",
       "parserBlocker": "declared-module-never-registered",
@@ -1052,8 +1053,8 @@
       "id": "script:b2d.fixture.get_filter_data",
       "luaName": "b2d.fixture.get_filter_data",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:957",
       "parserBlocker": "declared-module-never-registered",
@@ -1063,8 +1064,8 @@
       "id": "script:b2d.fixture.get_friction",
       "luaName": "b2d.fixture.get_friction",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:965",
       "parserBlocker": "declared-module-never-registered",
@@ -1074,8 +1075,8 @@
       "id": "script:b2d.fixture.get_restitution",
       "luaName": "b2d.fixture.get_restitution",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:973",
       "parserBlocker": "declared-module-never-registered",
@@ -1085,8 +1086,8 @@
       "id": "script:b2d.fixture.get_shape",
       "luaName": "b2d.fixture.get_shape",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:981",
       "parserBlocker": "declared-module-never-registered",
@@ -1096,8 +1097,8 @@
       "id": "script:b2d.fixture.get_type",
       "luaName": "b2d.fixture.get_type",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:989",
       "parserBlocker": "declared-module-never-registered",
@@ -1107,8 +1108,8 @@
       "id": "script:b2d.fixture.is_sensor",
       "luaName": "b2d.fixture.is_sensor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:997",
       "parserBlocker": "declared-module-never-registered",
@@ -1118,8 +1119,8 @@
       "id": "script:b2d.fixture.refilter",
       "luaName": "b2d.fixture.refilter",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -1139,8 +1140,8 @@
       "id": "script:b2d.fixture.set_density",
       "luaName": "b2d.fixture.set_density",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           4,
@@ -1160,8 +1161,8 @@
       "id": "script:b2d.fixture.set_filter_data",
       "luaName": "b2d.fixture.set_filter_data",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1023",
       "parserBlocker": "declared-module-never-registered",
@@ -1171,8 +1172,8 @@
       "id": "script:b2d.fixture.set_friction",
       "luaName": "b2d.fixture.set_friction",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1031",
       "parserBlocker": "declared-module-never-registered",
@@ -1182,8 +1183,8 @@
       "id": "script:b2d.fixture.set_restitution",
       "luaName": "b2d.fixture.set_restitution",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1039",
       "parserBlocker": "declared-module-never-registered",
@@ -1193,8 +1194,8 @@
       "id": "script:b2d.fixture.set_sensor",
       "luaName": "b2d.fixture.set_sensor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -1235,8 +1236,8 @@
       "id": "script:b2d.fixture.test_point",
       "luaName": "b2d.fixture.test_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1097",
       "parserBlocker": "declared-module-never-registered",
@@ -1246,8 +1247,8 @@
       "id": "script:b2d.get_body",
       "luaName": "b2d.get_body",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -1265,8 +1266,8 @@
       "id": "script:b2d.get_version",
       "luaName": "b2d.get_version",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1274,8 +1275,8 @@
       "id": "script:b2d.get_world",
       "luaName": "b2d.get_world",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1283,8 +1284,8 @@
       "id": "script:b2d.joint.create_distance",
       "luaName": "b2d.joint.create_distance",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1312,8 +1313,8 @@
       "id": "script:b2d.joint.create_friction",
       "luaName": "b2d.joint.create_friction",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1143",
       "source": "doc/b2d.lua"
@@ -1322,8 +1323,8 @@
       "id": "script:b2d.joint.create_gear",
       "luaName": "b2d.joint.create_gear",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1152",
       "source": "doc/b2d.lua"
@@ -1342,8 +1343,8 @@
       "id": "script:b2d.joint.create_mouse",
       "luaName": "b2d.joint.create_mouse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1351,8 +1352,8 @@
       "id": "script:b2d.joint.create_prismatic",
       "luaName": "b2d.joint.create_prismatic",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1360,8 +1361,8 @@
       "id": "script:b2d.joint.create_pulley",
       "luaName": "b2d.joint.create_pulley",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1188",
       "source": "doc/b2d.lua"
@@ -1370,8 +1371,8 @@
       "id": "script:b2d.joint.create_revolute",
       "luaName": "b2d.joint.create_revolute",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1379,8 +1380,8 @@
       "id": "script:b2d.joint.create_rope",
       "luaName": "b2d.joint.create_rope",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1206",
       "source": "doc/b2d.lua"
@@ -1389,8 +1390,8 @@
       "id": "script:b2d.joint.create_weld",
       "luaName": "b2d.joint.create_weld",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1398,8 +1399,8 @@
       "id": "script:b2d.joint.create_wheel",
       "luaName": "b2d.joint.create_wheel",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1407,8 +1408,8 @@
       "id": "script:b2d.joint.destroy",
       "luaName": "b2d.joint.destroy",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1416,8 +1417,8 @@
       "id": "script:b2d.joint.enable_limit",
       "luaName": "b2d.joint.enable_limit",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -1435,8 +1436,8 @@
       "id": "script:b2d.joint.enable_motor",
       "luaName": "b2d.joint.enable_motor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -1474,8 +1475,8 @@
       "id": "script:b2d.joint.get_anchor_a",
       "luaName": "b2d.joint.get_anchor_a",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1483,8 +1484,8 @@
       "id": "script:b2d.joint.get_anchor_b",
       "luaName": "b2d.joint.get_anchor_b",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1522,8 +1523,8 @@
       "id": "script:b2d.joint.get_body_a",
       "luaName": "b2d.joint.get_body_a",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1531,8 +1532,8 @@
       "id": "script:b2d.joint.get_body_b",
       "luaName": "b2d.joint.get_body_b",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1540,8 +1541,8 @@
       "id": "script:b2d.joint.get_collide_connected",
       "luaName": "b2d.joint.get_collide_connected",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1569,8 +1570,8 @@
       "id": "script:b2d.joint.get_damping_ratio",
       "luaName": "b2d.joint.get_damping_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1578,8 +1579,8 @@
       "id": "script:b2d.joint.get_frequency",
       "luaName": "b2d.joint.get_frequency",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1587,8 +1588,8 @@
       "id": "script:b2d.joint.get_ground_anchor_a",
       "luaName": "b2d.joint.get_ground_anchor_a",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1342",
       "source": "doc/b2d.lua"
@@ -1597,8 +1598,8 @@
       "id": "script:b2d.joint.get_ground_anchor_b",
       "luaName": "b2d.joint.get_ground_anchor_b",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1349",
       "source": "doc/b2d.lua"
@@ -1607,8 +1608,8 @@
       "id": "script:b2d.joint.get_hertz",
       "luaName": "b2d.joint.get_hertz",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1616,8 +1617,8 @@
       "id": "script:b2d.joint.get_joint1",
       "luaName": "b2d.joint.get_joint1",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1363",
       "source": "doc/b2d.lua"
@@ -1626,8 +1627,8 @@
       "id": "script:b2d.joint.get_joint2",
       "luaName": "b2d.joint.get_joint2",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1370",
       "source": "doc/b2d.lua"
@@ -1636,8 +1637,8 @@
       "id": "script:b2d.joint.get_joint_angle",
       "luaName": "b2d.joint.get_joint_angle",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1645,8 +1646,8 @@
       "id": "script:b2d.joint.get_joint_speed",
       "luaName": "b2d.joint.get_joint_speed",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1654,8 +1655,8 @@
       "id": "script:b2d.joint.get_joint_translation",
       "luaName": "b2d.joint.get_joint_translation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1663,8 +1664,8 @@
       "id": "script:b2d.joint.get_length",
       "luaName": "b2d.joint.get_length",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1672,8 +1673,8 @@
       "id": "script:b2d.joint.get_length_a",
       "luaName": "b2d.joint.get_length_a",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1405",
       "source": "doc/b2d.lua"
@@ -1682,8 +1683,8 @@
       "id": "script:b2d.joint.get_length_b",
       "luaName": "b2d.joint.get_length_b",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1412",
       "source": "doc/b2d.lua"
@@ -1692,8 +1693,8 @@
       "id": "script:b2d.joint.get_limit_state",
       "luaName": "b2d.joint.get_limit_state",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1419",
       "source": "doc/b2d.lua"
@@ -1732,8 +1733,8 @@
       "id": "script:b2d.joint.get_local_anchor_a",
       "luaName": "b2d.joint.get_local_anchor_a",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1741,8 +1742,8 @@
       "id": "script:b2d.joint.get_local_anchor_b",
       "luaName": "b2d.joint.get_local_anchor_b",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1750,8 +1751,8 @@
       "id": "script:b2d.joint.get_local_axis_a",
       "luaName": "b2d.joint.get_local_axis_a",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1461",
       "source": "doc/b2d.lua"
@@ -1760,8 +1761,8 @@
       "id": "script:b2d.joint.get_lower_limit",
       "luaName": "b2d.joint.get_lower_limit",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1769,8 +1770,8 @@
       "id": "script:b2d.joint.get_max_force",
       "luaName": "b2d.joint.get_max_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1778,8 +1779,8 @@
       "id": "script:b2d.joint.get_max_length",
       "luaName": "b2d.joint.get_max_length",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1787,8 +1788,8 @@
       "id": "script:b2d.joint.get_max_motor_force",
       "luaName": "b2d.joint.get_max_motor_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1796,8 +1797,8 @@
       "id": "script:b2d.joint.get_max_motor_torque",
       "luaName": "b2d.joint.get_max_motor_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1805,8 +1806,8 @@
       "id": "script:b2d.joint.get_max_torque",
       "luaName": "b2d.joint.get_max_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1824,8 +1825,8 @@
       "id": "script:b2d.joint.get_motor_force",
       "luaName": "b2d.joint.get_motor_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -1843,8 +1844,8 @@
       "id": "script:b2d.joint.get_motor_speed",
       "luaName": "b2d.joint.get_motor_speed",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1852,8 +1853,8 @@
       "id": "script:b2d.joint.get_motor_torque",
       "luaName": "b2d.joint.get_motor_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -1871,8 +1872,8 @@
       "id": "script:b2d.joint.get_mouse_target",
       "luaName": "b2d.joint.get_mouse_target",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1880,8 +1881,8 @@
       "id": "script:b2d.joint.get_ratio",
       "luaName": "b2d.joint.get_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1549",
       "source": "doc/b2d.lua"
@@ -1890,8 +1891,8 @@
       "id": "script:b2d.joint.get_reaction_force",
       "luaName": "b2d.joint.get_reaction_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -1909,8 +1910,8 @@
       "id": "script:b2d.joint.get_reaction_torque",
       "luaName": "b2d.joint.get_reaction_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -1928,8 +1929,8 @@
       "id": "script:b2d.joint.get_reference_angle",
       "luaName": "b2d.joint.get_reference_angle",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1937,8 +1938,8 @@
       "id": "script:b2d.joint.get_spring_damping_ratio",
       "luaName": "b2d.joint.get_spring_damping_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1956,8 +1957,8 @@
       "id": "script:b2d.joint.get_type",
       "luaName": "b2d.joint.get_type",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1965,8 +1966,8 @@
       "id": "script:b2d.joint.get_upper_limit",
       "luaName": "b2d.joint.get_upper_limit",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -1984,8 +1985,8 @@
       "id": "script:b2d.joint.is_active",
       "luaName": "b2d.joint.is_active",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1616",
       "source": "doc/b2d.lua"
@@ -1994,8 +1995,8 @@
       "id": "script:b2d.joint.is_limit_enabled",
       "luaName": "b2d.joint.is_limit_enabled",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2003,8 +2004,8 @@
       "id": "script:b2d.joint.is_motor_enabled",
       "luaName": "b2d.joint.is_motor_enabled",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2092,8 +2093,8 @@
       "id": "script:b2d.joint.set_damping_ratio",
       "luaName": "b2d.joint.set_damping_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2101,8 +2102,8 @@
       "id": "script:b2d.joint.set_frequency",
       "luaName": "b2d.joint.set_frequency",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2110,8 +2111,8 @@
       "id": "script:b2d.joint.set_hertz",
       "luaName": "b2d.joint.set_hertz",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2119,8 +2120,8 @@
       "id": "script:b2d.joint.set_length",
       "luaName": "b2d.joint.set_length",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2138,8 +2139,8 @@
       "id": "script:b2d.joint.set_limits",
       "luaName": "b2d.joint.set_limits",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2177,8 +2178,8 @@
       "id": "script:b2d.joint.set_max_force",
       "luaName": "b2d.joint.set_max_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2186,8 +2187,8 @@
       "id": "script:b2d.joint.set_max_length",
       "luaName": "b2d.joint.set_max_length",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2195,8 +2196,8 @@
       "id": "script:b2d.joint.set_max_motor_force",
       "luaName": "b2d.joint.set_max_motor_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2204,8 +2205,8 @@
       "id": "script:b2d.joint.set_max_motor_torque",
       "luaName": "b2d.joint.set_max_motor_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2213,8 +2214,8 @@
       "id": "script:b2d.joint.set_max_torque",
       "luaName": "b2d.joint.set_max_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2232,8 +2233,8 @@
       "id": "script:b2d.joint.set_motor_speed",
       "luaName": "b2d.joint.set_motor_speed",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2241,8 +2242,8 @@
       "id": "script:b2d.joint.set_mouse_target",
       "luaName": "b2d.joint.set_mouse_target",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2250,8 +2251,8 @@
       "id": "script:b2d.joint.set_ratio",
       "luaName": "b2d.joint.set_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "declaredAt": "doc/b2d.lua:1807",
       "source": "doc/b2d.lua"
@@ -2270,8 +2271,8 @@
       "id": "script:b2d.joint.set_spring_damping_ratio",
       "luaName": "b2d.joint.set_spring_damping_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
     },
@@ -2580,8 +2581,7 @@
       "id": "script:b2d.world.cast_ray_closest",
       "luaName": "b2d.world.cast_ray_closest",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:box2d-world: handle route is unavailable in the active runtime profile",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/b2d.lua"
@@ -3102,8 +3102,8 @@
       "id": "script:bullet3d.collision_object.activate",
       "luaName": "bullet3d.collision_object.activate",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3120,8 +3120,8 @@
       "id": "script:bullet3d.collision_object.get_activation_state",
       "luaName": "bullet3d.collision_object.get_activation_state",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3129,8 +3129,8 @@
       "id": "script:bullet3d.collision_object.get_ccd_motion_threshold",
       "luaName": "bullet3d.collision_object.get_ccd_motion_threshold",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3138,8 +3138,8 @@
       "id": "script:bullet3d.collision_object.get_ccd_swept_sphere_radius",
       "luaName": "bullet3d.collision_object.get_ccd_swept_sphere_radius",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3147,8 +3147,8 @@
       "id": "script:bullet3d.collision_object.get_collision_filter_group",
       "luaName": "bullet3d.collision_object.get_collision_filter_group",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3156,8 +3156,8 @@
       "id": "script:bullet3d.collision_object.get_collision_filter_mask",
       "luaName": "bullet3d.collision_object.get_collision_filter_mask",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3165,8 +3165,8 @@
       "id": "script:bullet3d.collision_object.get_collision_flags",
       "luaName": "bullet3d.collision_object.get_collision_flags",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3174,8 +3174,8 @@
       "id": "script:bullet3d.collision_object.get_contact_processing_threshold",
       "luaName": "bullet3d.collision_object.get_contact_processing_threshold",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3183,8 +3183,8 @@
       "id": "script:bullet3d.collision_object.get_deactivation_time",
       "luaName": "bullet3d.collision_object.get_deactivation_time",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3192,8 +3192,8 @@
       "id": "script:bullet3d.collision_object.get_friction",
       "luaName": "bullet3d.collision_object.get_friction",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3201,8 +3201,8 @@
       "id": "script:bullet3d.collision_object.get_internal_type",
       "luaName": "bullet3d.collision_object.get_internal_type",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3210,8 +3210,8 @@
       "id": "script:bullet3d.collision_object.get_position",
       "luaName": "bullet3d.collision_object.get_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3219,8 +3219,8 @@
       "id": "script:bullet3d.collision_object.get_restitution",
       "luaName": "bullet3d.collision_object.get_restitution",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3228,8 +3228,8 @@
       "id": "script:bullet3d.collision_object.get_rotation",
       "luaName": "bullet3d.collision_object.get_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3237,8 +3237,8 @@
       "id": "script:bullet3d.collision_object.get_shape",
       "luaName": "bullet3d.collision_object.get_shape",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3246,8 +3246,8 @@
       "id": "script:bullet3d.collision_object.get_shape_count",
       "luaName": "bullet3d.collision_object.get_shape_count",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3273,8 +3273,8 @@
       "id": "script:bullet3d.collision_object.has_collision_flag",
       "luaName": "bullet3d.collision_object.has_collision_flag",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3282,8 +3282,8 @@
       "id": "script:bullet3d.collision_object.has_contact_response",
       "luaName": "bullet3d.collision_object.has_contact_response",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3291,8 +3291,8 @@
       "id": "script:bullet3d.collision_object.is_active",
       "luaName": "bullet3d.collision_object.is_active",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3300,8 +3300,8 @@
       "id": "script:bullet3d.collision_object.is_awake",
       "luaName": "bullet3d.collision_object.is_awake",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3309,8 +3309,8 @@
       "id": "script:bullet3d.collision_object.is_ghost_object",
       "luaName": "bullet3d.collision_object.is_ghost_object",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3318,8 +3318,8 @@
       "id": "script:bullet3d.collision_object.is_kinematic",
       "luaName": "bullet3d.collision_object.is_kinematic",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3327,8 +3327,8 @@
       "id": "script:bullet3d.collision_object.is_rigid_body",
       "luaName": "bullet3d.collision_object.is_rigid_body",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3336,8 +3336,8 @@
       "id": "script:bullet3d.collision_object.is_static",
       "luaName": "bullet3d.collision_object.is_static",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3345,8 +3345,8 @@
       "id": "script:bullet3d.collision_object.is_static_or_kinematic",
       "luaName": "bullet3d.collision_object.is_static_or_kinematic",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3354,8 +3354,8 @@
       "id": "script:bullet3d.collision_object.is_valid",
       "luaName": "bullet3d.collision_object.is_valid",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -3382,8 +3382,8 @@
       "id": "script:bullet3d.collision_object.set_awake",
       "luaName": "bullet3d.collision_object.set_awake",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -3401,8 +3401,8 @@
       "id": "script:bullet3d.collision_object.set_ccd_motion_threshold",
       "luaName": "bullet3d.collision_object.set_ccd_motion_threshold",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3410,8 +3410,8 @@
       "id": "script:bullet3d.collision_object.set_ccd_swept_sphere_radius",
       "luaName": "bullet3d.collision_object.set_ccd_swept_sphere_radius",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3419,8 +3419,8 @@
       "id": "script:bullet3d.collision_object.set_contact_processing_threshold",
       "luaName": "bullet3d.collision_object.set_contact_processing_threshold",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3428,8 +3428,8 @@
       "id": "script:bullet3d.collision_object.set_deactivation_time",
       "luaName": "bullet3d.collision_object.set_deactivation_time",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3437,8 +3437,8 @@
       "id": "script:bullet3d.collision_object.set_friction",
       "luaName": "bullet3d.collision_object.set_friction",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3446,8 +3446,8 @@
       "id": "script:bullet3d.collision_object.set_position",
       "luaName": "bullet3d.collision_object.set_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3455,8 +3455,8 @@
       "id": "script:bullet3d.collision_object.set_restitution",
       "luaName": "bullet3d.collision_object.set_restitution",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3464,8 +3464,8 @@
       "id": "script:bullet3d.collision_object.set_rotation",
       "luaName": "bullet3d.collision_object.set_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3473,8 +3473,8 @@
       "id": "script:bullet3d.collision_object.set_world_transform",
       "luaName": "bullet3d.collision_object.set_world_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -3482,8 +3482,8 @@
       "id": "script:bullet3d.constraint.create_cone_twist",
       "luaName": "bullet3d.constraint.create_cone_twist",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -3502,8 +3502,8 @@
       "id": "script:bullet3d.constraint.create_generic_6dof",
       "luaName": "bullet3d.constraint.create_generic_6dof",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -3522,8 +3522,8 @@
       "id": "script:bullet3d.constraint.create_generic_6dof_spring",
       "luaName": "bullet3d.constraint.create_generic_6dof_spring",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -3542,8 +3542,8 @@
       "id": "script:bullet3d.constraint.create_hinge",
       "luaName": "bullet3d.constraint.create_hinge",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -3562,8 +3562,8 @@
       "id": "script:bullet3d.constraint.create_hinge2",
       "luaName": "bullet3d.constraint.create_hinge2",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -3582,8 +3582,8 @@
       "id": "script:bullet3d.constraint.create_point_to_point",
       "luaName": "bullet3d.constraint.create_point_to_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -3602,8 +3602,8 @@
       "id": "script:bullet3d.constraint.create_slider",
       "luaName": "bullet3d.constraint.create_slider",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -3622,8 +3622,8 @@
       "id": "script:bullet3d.constraint.create_universal",
       "luaName": "bullet3d.constraint.create_universal",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -3642,8 +3642,7 @@
       "id": "script:bullet3d.constraint.destroy",
       "luaName": "bullet3d.constraint.destroy",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3652,8 +3651,7 @@
       "id": "script:bullet3d.constraint.enable_cone_twist_motor",
       "luaName": "bullet3d.constraint.enable_cone_twist_motor",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -3672,8 +3670,7 @@
       "id": "script:bullet3d.constraint.enable_spring",
       "luaName": "bullet3d.constraint.enable_spring",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -3692,8 +3689,7 @@
       "id": "script:bullet3d.constraint.get_6dof_angle",
       "luaName": "bullet3d.constraint.get_6dof_angle",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3702,8 +3698,7 @@
       "id": "script:bullet3d.constraint.get_6dof_axis",
       "luaName": "bullet3d.constraint.get_6dof_axis",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3721,8 +3716,7 @@
       "id": "script:bullet3d.constraint.get_6dof_position",
       "luaName": "bullet3d.constraint.get_6dof_position",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3758,8 +3752,7 @@
       "id": "script:bullet3d.constraint.get_body_a",
       "luaName": "bullet3d.constraint.get_body_a",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3768,8 +3761,7 @@
       "id": "script:bullet3d.constraint.get_body_b",
       "luaName": "bullet3d.constraint.get_body_b",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3778,8 +3770,7 @@
       "id": "script:bullet3d.constraint.get_collide_connected",
       "luaName": "bullet3d.constraint.get_collide_connected",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3837,8 +3828,7 @@
       "id": "script:bullet3d.constraint.get_hinge_angle",
       "luaName": "bullet3d.constraint.get_hinge_angle",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3901,8 +3891,7 @@
       "id": "script:bullet3d.constraint.get_slider_position",
       "luaName": "bullet3d.constraint.get_slider_position",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3911,8 +3900,7 @@
       "id": "script:bullet3d.constraint.get_twist_angle",
       "luaName": "bullet3d.constraint.get_twist_angle",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3921,8 +3909,7 @@
       "id": "script:bullet3d.constraint.get_type",
       "luaName": "bullet3d.constraint.get_type",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3931,8 +3918,7 @@
       "id": "script:bullet3d.constraint.get_type_name",
       "luaName": "bullet3d.constraint.get_type_name",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3941,8 +3927,7 @@
       "id": "script:bullet3d.constraint.get_use_linear_reference_frame_a",
       "luaName": "bullet3d.constraint.get_use_linear_reference_frame_a",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3951,8 +3936,7 @@
       "id": "script:bullet3d.constraint.get_world",
       "luaName": "bullet3d.constraint.get_world",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3961,8 +3945,7 @@
       "id": "script:bullet3d.constraint.is_active",
       "luaName": "bullet3d.constraint.is_active",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3971,8 +3954,7 @@
       "id": "script:bullet3d.constraint.is_angular_only",
       "luaName": "bullet3d.constraint.is_angular_only",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3981,8 +3963,7 @@
       "id": "script:bullet3d.constraint.is_limited",
       "luaName": "bullet3d.constraint.is_limited",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -3991,8 +3972,7 @@
       "id": "script:bullet3d.constraint.is_past_swing_limit",
       "luaName": "bullet3d.constraint.is_past_swing_limit",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4001,8 +3981,7 @@
       "id": "script:bullet3d.constraint.is_valid",
       "luaName": "bullet3d.constraint.is_valid",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -4021,8 +4000,7 @@
       "id": "script:bullet3d.constraint.set_6dof_motor",
       "luaName": "bullet3d.constraint.set_6dof_motor",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4031,8 +4009,7 @@
       "id": "script:bullet3d.constraint.set_angular_only",
       "luaName": "bullet3d.constraint.set_angular_only",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -4051,8 +4028,7 @@
       "id": "script:bullet3d.constraint.set_cone_twist_limits",
       "luaName": "bullet3d.constraint.set_cone_twist_limits",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4061,8 +4037,7 @@
       "id": "script:bullet3d.constraint.set_cone_twist_motor_target",
       "luaName": "bullet3d.constraint.set_cone_twist_motor_target",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4071,8 +4046,7 @@
       "id": "script:bullet3d.constraint.set_frame_a",
       "luaName": "bullet3d.constraint.set_frame_a",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -4092,8 +4066,7 @@
       "id": "script:bullet3d.constraint.set_frame_b",
       "luaName": "bullet3d.constraint.set_frame_b",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -4113,8 +4086,7 @@
       "id": "script:bullet3d.constraint.set_hinge_axis",
       "luaName": "bullet3d.constraint.set_hinge_axis",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4123,8 +4095,7 @@
       "id": "script:bullet3d.constraint.set_hinge_limits",
       "luaName": "bullet3d.constraint.set_hinge_limits",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4133,8 +4104,7 @@
       "id": "script:bullet3d.constraint.set_hinge_motor",
       "luaName": "bullet3d.constraint.set_hinge_motor",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4143,8 +4113,7 @@
       "id": "script:bullet3d.constraint.set_hinge_motor_target",
       "luaName": "bullet3d.constraint.set_hinge_motor_target",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4153,8 +4122,7 @@
       "id": "script:bullet3d.constraint.set_limit",
       "luaName": "bullet3d.constraint.set_limit",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4163,8 +4131,7 @@
       "id": "script:bullet3d.constraint.set_pivots",
       "luaName": "bullet3d.constraint.set_pivots",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4173,8 +4140,7 @@
       "id": "script:bullet3d.constraint.set_slider_limits",
       "luaName": "bullet3d.constraint.set_slider_limits",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4183,8 +4149,7 @@
       "id": "script:bullet3d.constraint.set_slider_motor",
       "luaName": "bullet3d.constraint.set_slider_motor",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4193,8 +4158,7 @@
       "id": "script:bullet3d.constraint.set_spring_damping",
       "luaName": "bullet3d.constraint.set_spring_damping",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4203,8 +4167,7 @@
       "id": "script:bullet3d.constraint.set_spring_equilibrium_point",
       "luaName": "bullet3d.constraint.set_spring_equilibrium_point",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4213,8 +4176,7 @@
       "id": "script:bullet3d.constraint.set_spring_stiffness",
       "luaName": "bullet3d.constraint.set_spring_stiffness",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:bullet-constraint: bad argument #5 to '?' (vector3 expected, got table)",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
@@ -4223,8 +4185,8 @@
       "id": "script:bullet3d.get_collision_object",
       "luaName": "bullet3d.get_collision_object",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -4242,8 +4204,8 @@
       "id": "script:bullet3d.get_rigid_body",
       "luaName": "bullet3d.get_rigid_body",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -4261,8 +4223,8 @@
       "id": "script:bullet3d.get_version",
       "luaName": "bullet3d.get_version",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4270,8 +4232,8 @@
       "id": "script:bullet3d.get_world",
       "luaName": "bullet3d.get_world",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4279,8 +4241,8 @@
       "id": "script:bullet3d.rigid_body.apply_central_force",
       "luaName": "bullet3d.rigid_body.apply_central_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4288,8 +4250,8 @@
       "id": "script:bullet3d.rigid_body.apply_central_impulse",
       "luaName": "bullet3d.rigid_body.apply_central_impulse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4297,8 +4259,8 @@
       "id": "script:bullet3d.rigid_body.apply_force",
       "luaName": "bullet3d.rigid_body.apply_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4306,8 +4268,8 @@
       "id": "script:bullet3d.rigid_body.apply_force_at_relative_position",
       "luaName": "bullet3d.rigid_body.apply_force_at_relative_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4315,8 +4277,8 @@
       "id": "script:bullet3d.rigid_body.apply_impulse",
       "luaName": "bullet3d.rigid_body.apply_impulse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4324,8 +4286,8 @@
       "id": "script:bullet3d.rigid_body.apply_linear_impulse",
       "luaName": "bullet3d.rigid_body.apply_linear_impulse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4333,8 +4295,8 @@
       "id": "script:bullet3d.rigid_body.apply_torque",
       "luaName": "bullet3d.rigid_body.apply_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4342,8 +4304,8 @@
       "id": "script:bullet3d.rigid_body.apply_torque_impulse",
       "luaName": "bullet3d.rigid_body.apply_torque_impulse",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4369,8 +4331,8 @@
       "id": "script:bullet3d.rigid_body.get_angular_damping",
       "luaName": "bullet3d.rigid_body.get_angular_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4378,8 +4340,8 @@
       "id": "script:bullet3d.rigid_body.get_angular_factor",
       "luaName": "bullet3d.rigid_body.get_angular_factor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4387,8 +4349,8 @@
       "id": "script:bullet3d.rigid_body.get_angular_sleeping_threshold",
       "luaName": "bullet3d.rigid_body.get_angular_sleeping_threshold",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4396,8 +4358,8 @@
       "id": "script:bullet3d.rigid_body.get_angular_velocity",
       "luaName": "bullet3d.rigid_body.get_angular_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4405,8 +4367,8 @@
       "id": "script:bullet3d.rigid_body.get_center_of_mass_position",
       "luaName": "bullet3d.rigid_body.get_center_of_mass_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4423,8 +4385,8 @@
       "id": "script:bullet3d.rigid_body.get_flags",
       "luaName": "bullet3d.rigid_body.get_flags",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4432,8 +4394,8 @@
       "id": "script:bullet3d.rigid_body.get_gravity",
       "luaName": "bullet3d.rigid_body.get_gravity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4441,8 +4403,8 @@
       "id": "script:bullet3d.rigid_body.get_inverse_mass",
       "luaName": "bullet3d.rigid_body.get_inverse_mass",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4450,8 +4412,8 @@
       "id": "script:bullet3d.rigid_body.get_linear_damping",
       "luaName": "bullet3d.rigid_body.get_linear_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4459,8 +4421,8 @@
       "id": "script:bullet3d.rigid_body.get_linear_factor",
       "luaName": "bullet3d.rigid_body.get_linear_factor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4468,8 +4430,8 @@
       "id": "script:bullet3d.rigid_body.get_linear_sleeping_threshold",
       "luaName": "bullet3d.rigid_body.get_linear_sleeping_threshold",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4477,8 +4439,8 @@
       "id": "script:bullet3d.rigid_body.get_linear_velocity",
       "luaName": "bullet3d.rigid_body.get_linear_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4486,8 +4448,8 @@
       "id": "script:bullet3d.rigid_body.get_linear_velocity_from_local_point",
       "luaName": "bullet3d.rigid_body.get_linear_velocity_from_local_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4495,8 +4457,8 @@
       "id": "script:bullet3d.rigid_body.get_linear_velocity_from_world_point",
       "luaName": "bullet3d.rigid_body.get_linear_velocity_from_world_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4504,8 +4466,8 @@
       "id": "script:bullet3d.rigid_body.get_local_inertia",
       "luaName": "bullet3d.rigid_body.get_local_inertia",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4513,8 +4475,8 @@
       "id": "script:bullet3d.rigid_body.get_mass",
       "luaName": "bullet3d.rigid_body.get_mass",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4522,8 +4484,8 @@
       "id": "script:bullet3d.rigid_body.get_total_force",
       "luaName": "bullet3d.rigid_body.get_total_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4531,8 +4493,8 @@
       "id": "script:bullet3d.rigid_body.get_total_torque",
       "luaName": "bullet3d.rigid_body.get_total_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4540,8 +4502,8 @@
       "id": "script:bullet3d.rigid_body.get_velocity_in_local_point",
       "luaName": "bullet3d.rigid_body.get_velocity_in_local_point",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4549,8 +4511,8 @@
       "id": "script:bullet3d.rigid_body.get_world",
       "luaName": "bullet3d.rigid_body.get_world",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4558,8 +4520,8 @@
       "id": "script:bullet3d.rigid_body.has_flag",
       "luaName": "bullet3d.rigid_body.has_flag",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4567,8 +4529,8 @@
       "id": "script:bullet3d.rigid_body.is_valid",
       "luaName": "bullet3d.rigid_body.is_valid",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -4586,8 +4548,8 @@
       "id": "script:bullet3d.rigid_body.set_angular_damping",
       "luaName": "bullet3d.rigid_body.set_angular_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4595,8 +4557,8 @@
       "id": "script:bullet3d.rigid_body.set_angular_factor",
       "luaName": "bullet3d.rigid_body.set_angular_factor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4604,8 +4566,8 @@
       "id": "script:bullet3d.rigid_body.set_angular_velocity",
       "luaName": "bullet3d.rigid_body.set_angular_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4613,8 +4575,8 @@
       "id": "script:bullet3d.rigid_body.set_damping",
       "luaName": "bullet3d.rigid_body.set_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4622,8 +4584,8 @@
       "id": "script:bullet3d.rigid_body.set_flags",
       "luaName": "bullet3d.rigid_body.set_flags",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4631,8 +4593,8 @@
       "id": "script:bullet3d.rigid_body.set_gravity",
       "luaName": "bullet3d.rigid_body.set_gravity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4640,8 +4602,8 @@
       "id": "script:bullet3d.rigid_body.set_linear_damping",
       "luaName": "bullet3d.rigid_body.set_linear_damping",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4649,8 +4611,8 @@
       "id": "script:bullet3d.rigid_body.set_linear_factor",
       "luaName": "bullet3d.rigid_body.set_linear_factor",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4658,8 +4620,8 @@
       "id": "script:bullet3d.rigid_body.set_linear_velocity",
       "luaName": "bullet3d.rigid_body.set_linear_velocity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4667,8 +4629,8 @@
       "id": "script:bullet3d.rigid_body.set_mass",
       "luaName": "bullet3d.rigid_body.set_mass",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4676,8 +4638,8 @@
       "id": "script:bullet3d.rigid_body.set_mass_properties",
       "luaName": "bullet3d.rigid_body.set_mass_properties",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4685,8 +4647,8 @@
       "id": "script:bullet3d.rigid_body.set_sleeping_thresholds",
       "luaName": "bullet3d.rigid_body.set_sleeping_thresholds",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4694,8 +4656,8 @@
       "id": "script:bullet3d.shape.get_collision_object",
       "luaName": "bullet3d.shape.get_collision_object",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4703,8 +4665,8 @@
       "id": "script:bullet3d.shape.get_index",
       "luaName": "bullet3d.shape.get_index",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4730,8 +4692,8 @@
       "id": "script:bullet3d.shape.get_type",
       "luaName": "bullet3d.shape.get_type",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4739,8 +4701,8 @@
       "id": "script:bullet3d.shape.is_valid",
       "luaName": "bullet3d.shape.is_valid",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -4758,8 +4720,8 @@
       "id": "script:bullet3d.shape.set_local_transform",
       "luaName": "bullet3d.shape.set_local_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4893,8 +4855,8 @@
       "id": "script:bullet3d.world.get_collision_object_count",
       "luaName": "bullet3d.world.get_collision_object_count",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4911,8 +4873,8 @@
       "id": "script:bullet3d.world.get_gravity",
       "luaName": "bullet3d.world.get_gravity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4920,8 +4882,8 @@
       "id": "script:bullet3d.world.is_valid",
       "luaName": "bullet3d.world.is_valid",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -4966,8 +4928,8 @@
       "id": "script:bullet3d.world.set_gravity",
       "luaName": "bullet3d.world.set_gravity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/bullet3d.lua"
     },
@@ -4975,8 +4937,8 @@
       "id": "script:camera.get_aspect_ratio",
       "luaName": "camera.get_aspect_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -4984,8 +4946,8 @@
       "id": "script:camera.get_auto_aspect_ratio",
       "luaName": "camera.get_auto_aspect_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -4993,8 +4955,8 @@
       "id": "script:camera.get_cameras",
       "luaName": "camera.get_cameras",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5002,8 +4964,8 @@
       "id": "script:camera.get_enabled",
       "luaName": "camera.get_enabled",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5011,8 +4973,8 @@
       "id": "script:camera.get_far_z",
       "luaName": "camera.get_far_z",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5020,8 +4982,8 @@
       "id": "script:camera.get_fov",
       "luaName": "camera.get_fov",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5029,8 +4991,8 @@
       "id": "script:camera.get_near_z",
       "luaName": "camera.get_near_z",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5038,8 +5000,8 @@
       "id": "script:camera.get_orthographic_auto_zoom",
       "luaName": "camera.get_orthographic_auto_zoom",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5047,8 +5009,8 @@
       "id": "script:camera.get_orthographic_mode",
       "luaName": "camera.get_orthographic_mode",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5056,8 +5018,8 @@
       "id": "script:camera.get_orthographic_zoom",
       "luaName": "camera.get_orthographic_zoom",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5065,8 +5027,8 @@
       "id": "script:camera.get_projection",
       "luaName": "camera.get_projection",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5074,8 +5036,8 @@
       "id": "script:camera.get_view",
       "luaName": "camera.get_view",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5083,8 +5045,8 @@
       "id": "script:camera.screen_to_world",
       "luaName": "camera.screen_to_world",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5092,8 +5054,8 @@
       "id": "script:camera.screen_xy_to_world",
       "luaName": "camera.screen_xy_to_world",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5101,8 +5063,8 @@
       "id": "script:camera.set_aspect_ratio",
       "luaName": "camera.set_aspect_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5120,8 +5082,8 @@
       "id": "script:camera.set_auto_aspect_ratio",
       "luaName": "camera.set_auto_aspect_ratio",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5139,8 +5101,8 @@
       "id": "script:camera.set_far_z",
       "luaName": "camera.set_far_z",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5158,8 +5120,8 @@
       "id": "script:camera.set_fov",
       "luaName": "camera.set_fov",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5177,8 +5139,8 @@
       "id": "script:camera.set_near_z",
       "luaName": "camera.set_near_z",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5215,8 +5177,8 @@
       "id": "script:camera.set_orthographic_zoom",
       "luaName": "camera.set_orthographic_zoom",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5234,8 +5196,8 @@
       "id": "script:camera.world_to_screen",
       "luaName": "camera.world_to_screen",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/camera.lua"
     },
@@ -5243,8 +5205,8 @@
       "id": "script:collectionfactory.create",
       "luaName": "collectionfactory.create",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/collectionfactory.lua"
     },
@@ -5252,8 +5214,8 @@
       "id": "script:collectionfactory.get_status",
       "luaName": "collectionfactory.get_status",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/collectionfactory.lua"
     },
@@ -5261,8 +5223,8 @@
       "id": "script:collectionfactory.load",
       "luaName": "collectionfactory.load",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/collectionfactory.lua"
     },
@@ -5270,8 +5232,8 @@
       "id": "script:collectionfactory.set_prototype",
       "luaName": "collectionfactory.set_prototype",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           0,
@@ -5289,8 +5251,8 @@
       "id": "script:collectionfactory.unload",
       "luaName": "collectionfactory.unload",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/collectionfactory.lua"
     },
@@ -5298,8 +5260,8 @@
       "id": "script:collectionproxy.get_resources",
       "luaName": "collectionproxy.get_resources",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5513,8 +5475,8 @@
       "id": "script:factory.create",
       "luaName": "factory.create",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/factory.lua"
     },
@@ -5522,8 +5484,8 @@
       "id": "script:factory.get_status",
       "luaName": "factory.get_status",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/factory.lua"
     },
@@ -5531,8 +5493,8 @@
       "id": "script:factory.load",
       "luaName": "factory.load",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/factory.lua"
     },
@@ -5540,8 +5502,8 @@
       "id": "script:factory.set_prototype",
       "luaName": "factory.set_prototype",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           0,
@@ -5559,8 +5521,8 @@
       "id": "script:factory.unload",
       "luaName": "factory.unload",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/factory.lua"
     },
@@ -5622,8 +5584,8 @@
       "id": "script:go.cancel_animations",
       "luaName": "go.cancel_animations",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5641,8 +5603,8 @@
       "id": "script:go.exists",
       "luaName": "go.exists",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -5660,8 +5622,8 @@
       "id": "script:go.get",
       "luaName": "go.get",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -5680,8 +5642,8 @@
       "id": "script:go.get_id",
       "luaName": "go.get_id",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           0,
@@ -5699,8 +5661,8 @@
       "id": "script:go.get_parent",
       "luaName": "go.get_parent",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5708,8 +5670,8 @@
       "id": "script:go.get_position",
       "luaName": "go.get_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5717,8 +5679,8 @@
       "id": "script:go.get_rotation",
       "luaName": "go.get_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5726,8 +5688,8 @@
       "id": "script:go.get_scale",
       "luaName": "go.get_scale",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5735,8 +5697,8 @@
       "id": "script:go.get_scale_uniform",
       "luaName": "go.get_scale_uniform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5744,8 +5706,8 @@
       "id": "script:go.get_world_position",
       "luaName": "go.get_world_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5753,8 +5715,8 @@
       "id": "script:go.get_world_rotation",
       "luaName": "go.get_world_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5762,8 +5724,8 @@
       "id": "script:go.get_world_scale",
       "luaName": "go.get_world_scale",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5771,8 +5733,8 @@
       "id": "script:go.get_world_scale_uniform",
       "luaName": "go.get_world_scale_uniform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5780,8 +5742,8 @@
       "id": "script:go.get_world_transform",
       "luaName": "go.get_world_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5808,8 +5770,7 @@
       "id": "script:go.set",
       "luaName": "go.set",
       "status": "verified",
-      "disposition": "blocked",
-      "notExecutedHere": "runtime-blocked-producer-raised:resource-declaration: Could not find any instance with id '/deherm_conformance'.",
+      "notExecutedHere": "not-in-conformance-plan",
       "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
@@ -5829,8 +5790,8 @@
       "id": "script:go.set_parent",
       "luaName": "go.set_parent",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5838,8 +5799,8 @@
       "id": "script:go.set_position",
       "luaName": "go.set_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5847,8 +5808,8 @@
       "id": "script:go.set_rotation",
       "luaName": "go.set_rotation",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5856,8 +5817,8 @@
       "id": "script:go.set_scale",
       "luaName": "go.set_scale",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5865,8 +5826,8 @@
       "id": "script:go.set_scale_xy",
       "luaName": "go.set_scale_xy",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5874,8 +5835,8 @@
       "id": "script:go.update_world_transform",
       "luaName": "go.update_world_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/go.lua"
     },
@@ -5883,8 +5844,8 @@
       "id": "script:go.world_to_local_position",
       "luaName": "go.world_to_local_position",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -5902,8 +5863,8 @@
       "id": "script:go.world_to_local_transform",
       "luaName": "go.world_to_local_transform",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -7277,8 +7238,8 @@
       "id": "script:label.get_layout_objects",
       "luaName": "label.get_layout_objects",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7296,8 +7257,8 @@
       "id": "script:label.get_text",
       "luaName": "label.get_text",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7315,8 +7276,8 @@
       "id": "script:label.set_text",
       "luaName": "label.set_text",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/label.lua"
     },
@@ -7436,8 +7397,8 @@
       "id": "script:model.cancel",
       "luaName": "model.cancel",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7455,8 +7416,8 @@
       "id": "script:model.get_aabb",
       "luaName": "model.get_aabb",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7474,8 +7435,8 @@
       "id": "script:model.get_blend_weights",
       "luaName": "model.get_blend_weights",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7493,8 +7454,8 @@
       "id": "script:model.get_go",
       "luaName": "model.get_go",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/model.lua"
     },
@@ -7502,8 +7463,8 @@
       "id": "script:model.get_mesh_aabb",
       "luaName": "model.get_mesh_aabb",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7521,8 +7482,8 @@
       "id": "script:model.get_mesh_enabled",
       "luaName": "model.get_mesh_enabled",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -7577,8 +7538,8 @@
       "id": "script:model.set_mesh_enabled",
       "luaName": "model.set_mesh_enabled",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -7624,8 +7585,8 @@
       "id": "script:particlefx.play",
       "luaName": "particlefx.play",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/particlefx.lua"
     },
@@ -7642,8 +7603,8 @@
       "id": "script:particlefx.set_constant",
       "luaName": "particlefx.set_constant",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/particlefx.lua"
     },
@@ -7651,8 +7612,8 @@
       "id": "script:particlefx.stop",
       "luaName": "particlefx.stop",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7688,8 +7649,8 @@
       "id": "script:physics.get_gravity",
       "luaName": "physics.get_gravity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7697,8 +7658,8 @@
       "id": "script:physics.get_group",
       "luaName": "physics.get_group",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -7716,8 +7677,8 @@
       "id": "script:physics.get_joint_properties",
       "luaName": "physics.get_joint_properties",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "parserBlocker": "undecided-result-arity",
       "source": "doc/physics.lua"
@@ -7726,8 +7687,8 @@
       "id": "script:physics.get_joint_reaction_force",
       "luaName": "physics.get_joint_reaction_force",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7735,8 +7696,8 @@
       "id": "script:physics.get_joint_reaction_torque",
       "luaName": "physics.get_joint_reaction_torque",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7744,8 +7705,8 @@
       "id": "script:physics.get_maskbit",
       "luaName": "physics.get_maskbit",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7753,8 +7714,8 @@
       "id": "script:physics.get_shape",
       "luaName": "physics.get_shape",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7780,8 +7741,8 @@
       "id": "script:physics.set_event_listener",
       "luaName": "physics.set_event_listener",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           0,
@@ -7799,8 +7760,8 @@
       "id": "script:physics.set_gravity",
       "luaName": "physics.set_gravity",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7808,8 +7769,8 @@
       "id": "script:physics.set_group",
       "luaName": "physics.set_group",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7817,8 +7778,8 @@
       "id": "script:physics.set_hflip",
       "luaName": "physics.set_hflip",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -7837,8 +7798,8 @@
       "id": "script:physics.set_joint_properties",
       "luaName": "physics.set_joint_properties",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -7856,8 +7817,8 @@
       "id": "script:physics.set_maskbit",
       "luaName": "physics.set_maskbit",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,
@@ -7884,8 +7845,8 @@
       "id": "script:physics.set_vflip",
       "luaName": "physics.set_vflip",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -7904,8 +7865,8 @@
       "id": "script:physics.update_mass",
       "luaName": "physics.update_mass",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/physics.lua"
     },
@@ -7913,8 +7874,8 @@
       "id": "script:physics.wakeup",
       "luaName": "physics.wakeup",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           1,
@@ -9148,8 +9109,8 @@
       "id": "script:sprite.play_flipbook",
       "luaName": "sprite.play_flipbook",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/sprite.lua"
     },
@@ -9166,8 +9127,8 @@
       "id": "script:sprite.set_hflip",
       "luaName": "sprite.set_hflip",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -9185,8 +9146,8 @@
       "id": "script:sprite.set_vflip",
       "luaName": "sprite.set_vflip",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           2,
@@ -9500,8 +9461,8 @@
       "id": "script:tilemap.get_tile",
       "luaName": "tilemap.get_tile",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           4,
@@ -9520,8 +9481,8 @@
       "id": "script:tilemap.get_tile_info",
       "luaName": "tilemap.get_tile_info",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           4,
@@ -9540,8 +9501,8 @@
       "id": "script:tilemap.get_tiles",
       "luaName": "tilemap.get_tiles",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "registration": "registered",
       "source": "doc/tilemap.lua"
     },
@@ -9558,8 +9519,8 @@
       "id": "script:tilemap.set_tile",
       "luaName": "tilemap.set_tile",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           5,
@@ -9577,8 +9538,8 @@
       "id": "script:tilemap.set_visible",
       "luaName": "tilemap.set_visible",
       "status": "verified",
-      "disposition": "observed",
-      "runtimeObserved": true,
+      "notExecutedHere": "not-in-conformance-plan",
+      "runtimeObserved": false,
       "arityDisagreement": {
         "documented": [
           3,

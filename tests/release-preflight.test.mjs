@@ -7,8 +7,27 @@ import test from "node:test";
 import YAML from "yaml";
 
 import { compileNativeComponentFixture, runReleasePreflight } from "../scripts/check-release-preflight.mjs";
+import { prepareFixtureSurface } from "../scripts/prepare-release-project-fixture.mjs";
+import { resolveDefoldSurface } from "../packages/cli/src/defold-surface.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
+
+test("release fixtures resolve the source policy without following the published cache", async (context) => {
+  const cacheHome = await mkdtemp(path.join(tmpdir(), "deherm-fixture-policy-test-"));
+  context.after(() => rm(cacheHome, { recursive: true, force: true }));
+  const projectRoot = path.join(root, "examples/war-battles-online/defold");
+  const { surface, env } = await prepareFixtureSurface(projectRoot, cacheHome);
+  const manifest = JSON.parse(
+    await readFile(path.join(root, "packages/bindings/generated/defold-api-policy.json"), "utf8"),
+  );
+  const resolved = await resolveDefoldSurface(manifest.defoldRevision, { packageRoot: root, projectRoot, env });
+  assert.equal(resolved.blocker, null);
+  assert.equal(resolved.layer, "user-cache");
+  assert.equal(resolved.descriptor.policyRoot, manifest.policyRoot);
+  assert.equal(surface.descriptor.policyRoot, manifest.policyRoot);
+  assert.equal(env.DEHERM_OFFLINE, "1");
+  assert.equal(env.DEHERM_CACHE_HOME, cacheHome);
+});
 
 test("release preflight fails at the first stale package input", async () => {
   const calls = [];
@@ -44,10 +63,7 @@ test("release and policy workflows gate expensive work on the preflight", async 
   const lockedApplicationPreflight = portabilitySteps.find(
     (step) => step.name === "Preflight locked Static Hermes application sources",
   );
-  assert.equal(
-    cleanProjectGeneration.run,
-    "node bin/deherm.mjs generate --project examples/war-battles-online/defold --force",
-  );
+  assert.equal(cleanProjectGeneration.run, "node scripts/prepare-release-project-fixture.mjs");
   assert.ok(
     portabilitySteps.indexOf(cleanProjectGeneration) < portabilitySteps.indexOf(lockedApplicationPreflight),
     "the application lock preflight must follow forced clean project generation so ignored warm outputs cannot mask stale locks",

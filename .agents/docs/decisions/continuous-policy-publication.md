@@ -172,6 +172,13 @@ Correcting the producer does not repair an already published policy containing
 the bad spelling: refresh that indexed revision from source through the normal
 policy workflow, preserving immutable old objects and publishing a new root.
 
+Repository release contract fixtures materialize the checked-in policy in a
+disposable cache before generating the project. They must not fetch an older
+published surface and compare it to a newly committed source lock: that creates
+a circular dependency on publishing the very change being tested. Native
+artifact coordinates remain the project's locked references. The independent
+published-policy consumer lanes continue to validate the public distribution.
+
 An upstream overload is ordinary revision data, not a reason to reject SDK
 generation. The December 4 derivations failed because enum bindings collapsed
 two `dmGraphics::InstallAdapter` signatures to one TypeScript identifier. Shared

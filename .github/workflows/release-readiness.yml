@@ -93,12 +93,13 @@ jobs:
         run: pnpm check:host-compiler-release-pins
       - run: pnpm check:release-readiness
       # The real compiler fixtures import the revision-selected project SDK.
-      # Generate it from the same published policy a clean consumer uses;
-      # never let an ignored contributor .deherm tree satisfy this lane.
+      # Materialize the checked-in policy in an isolated cache. This contract
+      # must pass before its new policy is published; published-policy consumer
+      # coverage belongs to the separate consumer lanes.
       - name: Generate clean project SDK
         env:
           DEHERM_WEBTRANSPORT_ARTIFACT_TARGET: web
-        run: node bin/deherm.mjs generate --project examples/war-battles-online/defold --force
+        run: node scripts/prepare-release-project-fixture.mjs
       - name: Preflight locked Static Hermes application sources
         if: runner.os == 'Linux'
         run: node --test --test-name-pattern 'project lock application sources match' tests/war-battles-static-hermes-build-gate.test.mjs
