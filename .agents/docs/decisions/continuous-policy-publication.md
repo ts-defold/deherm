@@ -4,8 +4,12 @@ title: Continuous policy generation, engine evidence, and publication
 description: One nightly policy workflow derives every tracked Defold revision, emits every mechanically representable API, records verification without gating publication, and publishes the accumulated policy store directly to the website.
 tags: [decision, generator, policy, ci, conformance, pages]
 status: accepted
-generated: { by: codex/gpt-6, at: 2026-12-18T06:42:05Z }
+generated: { by: codex/gpt-6, at: 2026-12-18T13:19:09Z }
 sources:
+  - resource: ../../../tests/script-api-accounting.test.mjs
+    title: Changed operation evidence retains the route and unrelated optimizations
+  - resource: ../../../tests/script-callback-fallback.test.mjs
+    title: Forward-version callback fixtures use derivation semantics
   - resource: ../../../scripts/lib/lua-c-registration.mjs
     title: Source-derived finite closure-registration table interpretation
   - resource: ../../../scripts/generate-dmsdk-enum-value-bindings.mjs
@@ -154,6 +158,24 @@ Regression fixtures rename/reorder fields, use named and anonymous structs,
 preserve the surrounding module stack, and reject runtime-dependent bounds.
 The actual `044e9d02` source now exposes the moved matrix routes; expected
 matrix call-shape counts are not reduced.
+
+Reviewed optimization counts are observations, not API acceptance criteria for
+a new revision. If source evidence no longer supports a specialization, generation
+withdraws only that fast path, accounting retains the callable universal route,
+and the revision audit names both the withdrawal and changed census. The same
+`expectReviewedCount` rule applies to route and call-shape censuses: strict for
+reproducing the pinned fixture, non-blocking during an explicitly identified
+revision derivation. Per-row ABI contracts, artifact hashes, revision joins,
+duplicate detection and generated count self-consistency remain strict.
+
+Regression evidence must cross the stage boundary that previously failed. A
+changed C++ operation is passed through value generation and accounting, requiring
+the same API IDs/categories, fallback for only the affected optimization, and
+the same implementation families for every other route. Corrupting the generated
+report still fails. Callback forward-version tests likewise run in derivation
+mode from the outset; strict historical-anchor failures are tested separately
+with controlled fixtures. They must not require an unrelated upstream anchor to
+remain present merely to reach their intended negative assertion.
 
 Operation anchors compare contiguous C++ tokens rather than raw formatting.
 Whitespace and comments outside literals do not withdraw a supported fast path;

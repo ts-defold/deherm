@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 
 import { generateScriptApiAccounting } from "../scripts/generate-script-api-accounting.mjs";
 import { generateScriptUrlAddressClassification } from "../scripts/generate-script-url-address-classification.mjs";
+import { generate as generateValues, loadGenerationInputs } from "../scripts/generate-script-value-bindings.mjs";
 
 const root = new URL("../", import.meta.url);
 
@@ -76,6 +79,16 @@ function replaceJson(input, mutate) {
   const value = JSON.parse(input);
   mutate(value);
   return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+function refreshValueInputDigests(inputs) {
+  const digest = createHash("sha256").update(inputs.valueText).digest("hex");
+  inputs.valueTailText = replaceJson(inputs.valueTailText, (report) => {
+    report.inputEvidence.valueBindingsSha256 = digest;
+  });
+  inputs.overloadText = replaceJson(inputs.overloadText, (report) => {
+    report.inputEvidence.alreadyOwnedReportSha256 = digest;
+  });
 }
 
 test("accounts for all 926 APIs in one and only one category", () => {
@@ -152,6 +165,62 @@ test("is invariant to harmless generated-family row ordering", () => {
   assert.deepEqual(result.categoryCounts, generated.categoryCounts);
 });
 
+test("changed source operations retain callable routes through generation and accounting", async () => {
+  const fixture = await loadGenerationInputs();
+  const changedSource = (source) => source.replace("Matrix4::rotationX(", "Matrix4::rotationY(");
+  const changedInputs = (inputs) =>
+    inputs.map((input) => ({
+      ...input,
+      sourceText: changedSource(input.sourceText),
+      additionalSources: input.additionalSources.map((additional) => ({
+        ...additional,
+        sourceText: changedSource(additional.sourceText),
+      })),
+    }));
+  const accountingInputs = structuredClone(sourceInputs);
+  accountingInputs.valueDefinitions = changedInputs(accountingInputs.valueDefinitions);
+  const auditRoot = await mkdtemp(path.join(tmpdir(), "deherm-accounting-fallback-"));
+  const previous = { derived: process.env.DEHERM_DERIVED_REVISION, audit: process.env.DEHERM_REVISION_AUDIT };
+  process.env.DEHERM_DERIVED_REVISION = JSON.parse(fixture.irText).defoldRevision;
+  process.env.DEHERM_REVISION_AUDIT = path.join(auditRoot, "audit.ndjson");
+  try {
+    accountingInputs.valueText = generateValues(
+      fixture.irText,
+      fixture.scalarDispatchText,
+      fixture.patternsText,
+      changedInputs(fixture.inputs),
+    ).report;
+    refreshValueInputDigests(accountingInputs);
+    const result = generateScriptApiAccounting(accountingInputs);
+    const before = new Map(generated.rows.map((row) => [row.id, row]));
+    assert.equal(result.functionCount, generated.functionCount);
+    assert.deepEqual(result.categoryCounts, generated.categoryCounts);
+    for (const row of result.rows) {
+      if (row.id === "script:vmath.matrix4_rotation_x") {
+        assert.equal(row.evidence.generator, "universal-value-fallback");
+      } else {
+        assert.equal(row.evidence?.generator, before.get(row.id).evidence?.generator, row.id);
+      }
+    }
+    const audit = (await readFile(process.env.DEHERM_REVISION_AUDIT, "utf8")).trim().split("\n").map(JSON.parse);
+    assert.ok(audit.some((row) => row.reason === "census" && row.expected === 16 && row.observed === 15));
+    assert.ok(audit.some((row) => row.id === "script:vmath.matrix4_rotation_x" && row.status === "void"));
+    const malformed = structuredClone(accountingInputs);
+    malformed.valueText = replaceJson(malformed.valueText, (report) => report.bindingCount++);
+    refreshValueInputDigests(malformed);
+    assert.throws(() => generateScriptApiAccounting(malformed), /bindingCount is stale/);
+  } finally {
+    for (const [key, value] of [
+      ["DEHERM_DERIVED_REVISION", previous.derived],
+      ["DEHERM_REVISION_AUDIT", previous.audit],
+    ]) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await rm(auditRoot, { recursive: true, force: true });
+  }
+});
+
 test("consumes structural registrations and retains universal fallback when optimization proof is withdrawn", () => {
   for (const [inputName, collection, field] of [
     ["valueText", "bindings", "structuralCapabilities"],
@@ -168,13 +237,7 @@ test("consumes structural registrations and retains universal fallback when opti
       delete row[field];
     });
     if (inputName === "valueText") {
-      const valueHash = createHash("sha256").update(missing.valueText).digest("hex");
-      const tail = JSON.parse(missing.valueTailText);
-      tail.inputEvidence.valueBindingsSha256 = valueHash;
-      missing.valueTailText = `${JSON.stringify(tail, null, 2)}\n`;
-      const overload = JSON.parse(missing.overloadText);
-      overload.inputEvidence.alreadyOwnedReportSha256 = valueHash;
-      missing.overloadText = `${JSON.stringify(overload, null, 2)}\n`;
+      refreshValueInputDigests(missing);
     }
     assert.throws(() => generateScriptApiAccounting(missing), /lacks structural registration evidence/, inputName);
   }

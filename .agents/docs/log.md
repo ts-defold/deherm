@@ -1,5 +1,27 @@
 # Defold Hermes knowledge log
 
+## 2026-12-18 - Keep optimization drift from becoming an API release blocker
+
+The previous parser/type fixes cover structural classes, but inspection found
+one remaining hard call-shape census assertion after valid specialization
+withdrawal. Reproduced it by changing a Matrix4 operation while preserving its
+registration and signature: generation withdrew the fast path, then accounting
+aborted. Accounting now uses the existing revision-aware census rule, retaining
+the universal callable and reporting the optimization opportunity. The regression
+requires every other route to retain its implementation family and still rejects
+internally inconsistent generated metadata. Pinned outputs remain unchanged.
+
+Completed hosted policy runs published their policies, passed public consumer
+checks and triggered passing E2Es, but their engine lane failed a forward-version
+test's unrelated pinned-anchor assertion (`sound.play` lifecycle source changed).
+Removed that mixed responsibility rather than widening its expected error regex;
+strict lifecycle-anchor checks remain in their dedicated fixture tests. The test
+passes against the real `4ac4e536` source-derived workspace. Focused tests and
+native universal C ABI execution pass, including recursive/reentrant behavior,
+cleanup and zero warmed allocations. The real browser/Wasm nested callback test
+passes in the host environment; its sandboxed run timed out waiting for Chrome's
+debugging endpoint. Aggregate and hosted rollout verification remain pending.
+
 ## 2026-12-18 - Recover loop-registered closures and emit qualified native enums
 
 Validated policy run 49897170054 and Bob run 50067104374. Added finite record-loop

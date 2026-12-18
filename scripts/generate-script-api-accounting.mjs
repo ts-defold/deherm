@@ -341,10 +341,12 @@ function validateValueDefinitions(valueReport, definitionInputs, irFunctions, pa
             ),
           "vmath-matrix4 contains duplicate or reordered terminal IDs",
         );
-        assert(
-          rows.reduce((count, row) => count + row.implementedCallShapes.length, 0) === selector.expectedCallShapeCount,
-          "vmath-matrix4 generated call-shape count is stale",
-        );
+        expectReviewedCount({
+          input: input.path,
+          label: `${family.id} generated call-shape census`,
+          expected: selector.expectedCallShapeCount,
+          observed: rows.reduce((count, row) => count + row.implementedCallShapes.length, 0),
+        });
         for (const row of rows) {
           const fn = irFunctions.find(({ id }) => id === row.id);
           const terminal = terminals.get(row.id);

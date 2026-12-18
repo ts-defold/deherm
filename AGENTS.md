@@ -41,7 +41,12 @@ and Hermes runtime integration for Defold.
 - Defold and Hermes ground truth is pinned by `upstream.lock`; preserve exact
   identities, revisions, and clean-room reproducibility.
 - Prefer structural value-shape/effect rules over symbol or route allowlists.
-  Unsupported cases must fail closed with machine-readable blockers.
+  Missing optimization evidence declines that fast path, retains the callable
+  universal path, and reports machine-readable optimization work. A changed
+  historical census or an unproven optimization must not block publication of
+  a new Defold revision. Keep unaffected fast paths intact. Reject corrupt
+  artifacts, mixed-revision joins and invalid generated ABI contracts; those
+  are generator/integrity defects, not ordinary upstream evolution.
 - Product examples and game-specific probes consume generated bindings; they
   must not be inputs to the core binding generator or its clean-room graph.
 
