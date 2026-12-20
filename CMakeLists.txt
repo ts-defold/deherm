@@ -122,6 +122,23 @@ target_compile_features(defold-dmsdk-profile-null PUBLIC cxx_std_17)
 target_include_directories(defold-dmsdk-profile-null PUBLIC
   upstream/defold/engine/dlib/src)
 
+find_program(DEFOLD_HERMES_NODE_EXECUTABLE node REQUIRED)
+set(DEHERM_ENUM_RUNTIME_STUBS "${CMAKE_CURRENT_BINARY_DIR}/generated/enum-runtime-link-stubs.cpp")
+add_custom_command(
+  OUTPUT "${DEHERM_ENUM_RUNTIME_STUBS}"
+  COMMAND "${DEFOLD_HERMES_NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/build-enum-runtime-link-stubs.mjs"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packages/bindings/generated/defold-dmsdk-enum-value-recipe-facts.json"
+    "${DEHERM_ENUM_RUNTIME_STUBS}"
+  DEPENDS
+    scripts/build-enum-runtime-link-stubs.mjs
+    packages/compiler/src/dmsdk-enum-value-output-emitter.mjs
+    packages/compiler/src/names.mjs
+    packages/bindings/generated/defold-dmsdk-enum-value-recipe-facts.json
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  VERBATIM
+)
+
 add_library(defold-hermes-runtime STATIC
   defold/defold_hermes/src/capi.cpp
   defold/defold_hermes/src/callback_registry.cpp
@@ -147,7 +164,7 @@ add_library(defold-hermes-runtime STATIC
   defold/defold_hermes/src/runtime.cpp
   defold/defold_hermes/src/script_bridge_capi.cpp
   defold/defold_hermes/src/script_jsi_bridge.cpp
-  native/dmsdk_enum_runtime_stubs.cpp
+  "${DEHERM_ENUM_RUNTIME_STUBS}"
   upstream/defold/engine/dlib/src/dlib/trig_lookup.cpp
   ${DEFOLD_DMSDK_TIME_SOURCE}
 )
@@ -204,7 +221,6 @@ target_include_directories(defold-hermes-native-webtransport-jsi-e2e PRIVATE
   extensions/defold-webtransport/defold_webtransport/include)
 target_link_libraries(defold-hermes-native-webtransport-jsi-e2e PRIVATE defold-hermes-runtime)
 
-find_program(DEFOLD_HERMES_NODE_EXECUTABLE node REQUIRED)
 set(DEFOLD_HERMES_STATIC_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/static-hermes")
 set(DEFOLD_HERMES_STATIC_FFI_C "${DEFOLD_HERMES_STATIC_OUTPUT_DIR}/static-ffi.c")
 set(DEFOLD_HERMES_STATIC_APP_C "${DEFOLD_HERMES_STATIC_OUTPUT_DIR}/static-app.c")

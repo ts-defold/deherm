@@ -1,5 +1,29 @@
 # Defold Hermes knowledge log
 
+## 2026-12-19 - Generate standalone link support from the current ABI
+
+The core policy wave passed store generation, discovery coverage and Linux,
+Windows and macOS parity. Publication proceeded. Engine job `156044608728`
+then failed while linking a standalone Static Hermes test: the runtime's
+handwritten enum stand-ins omitted new profile/graphics functions. This is a
+harness inventory defect, not an upstream API defect. Replaced the closed list
+with a CMake-generated source driven by the current enum recipe facts and the
+same ABI signature machinery as wrapper generation. Unexpected calls abort;
+stand-ins cannot pretend to execute Defold. Production extensions still use
+real per-module wrappers. Eleven enum tests pass, including eight successive
+source additions compiled/linked/executed through descriptor-count checks.
+The actual fresh-alpha enum runtime also compiles and links against all emitted
+stand-ins; no engine invocation is claimed. The Static Hermes special-call, Lua/Hermes and script-API/Hermes runners
+execute successfully after a real CMake rebuild (the script runner requires its
+bundled fixture argument). The renewed unchanged-policy sweep again passes all
+70 entries. Style, knowledge and the focused 24 materializer/enum tests pass.
+
+Latest consumer smoke `50571713237` passes actual hosted Bob builds for both
+wasm-web and x86_64-linux after resolving current stable. No archived alpha is
+used as a permanent hosted-server fixture. The later release/engine rollout is
+not yet claimed green.
+
+
 ## 2026-12-19 - Follow the current supported engine in hosted consumer smoke
 
 Run `50570985483` reached Bob and Extender on both targets after the freshness

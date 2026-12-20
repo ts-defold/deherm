@@ -6,7 +6,7 @@ tags: [decision, generator, policy, compiler, sdk, distribution]
 status: accepted
 generated:
   by: process:codex
-  at: 2026-12-20T02:39:50Z
+  at: 2026-12-20T02:57:58Z
 ---
 
 # Decision
@@ -546,3 +546,17 @@ alpha is not a permanent hosted-server fixture: staging can retire it. Historica
 policy compatibility is checked by the independent unchanged-policy sweep,
 without assuming a public service retains every historical toolchain. Explicit
 caller SDK selections are never silently replaced.
+
+## Standalone link closure follows generated ABI facts
+
+CMake's standalone Hermes/Lua runtime has no complete Defold engine. Its enum
+link stand-ins are generated in the build directory from the selected enum ABI
+recipe facts, using the same signature renderer as the native wrapper header.
+No handwritten symbol list is authoritative. A new source-derived enum entry,
+overload, namespace or group therefore receives a corresponding link definition
+automatically. The source file depends on its producer and recipe inputs.
+
+These stand-ins abort if invoked: linking an unrelated standalone script test
+is not evidence that the engine function executed. Generated exact-call twins
+and real Defold builds provide their own execution evidence. The library shipped
+inside Defold continues to compile the real generated per-module wrappers.

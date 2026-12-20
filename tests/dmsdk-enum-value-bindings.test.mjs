@@ -10,7 +10,10 @@ import {
   createEnumValueTypeResolver,
   inferEnumValueSemantics,
 } from "../scripts/generate-dmsdk-enum-value-bindings.mjs";
-import { renderDmSdkEnumValueOutputs } from "../packages/compiler/src/dmsdk-enum-value-output-emitter.mjs";
+import {
+  renderDmSdkEnumRuntimeLinkStubs,
+  renderDmSdkEnumValueOutputs,
+} from "../packages/compiler/src/dmsdk-enum-value-output-emitter.mjs";
 import { uniqueBindingIdentifiers } from "../packages/compiler/src/names.mjs";
 import { compileEnumValueTranslationUnits } from "../scripts/check-defold-revision-matrix.mjs";
 
@@ -371,5 +374,52 @@ test("generated glue contains no heap ownership primitive", async () => {
   for (const source of report.artifacts.filter((path) => path.endsWith(".cpp"))) {
     const content = await readFile(join(repositoryRoot, source), "utf8");
     assert.doesNotMatch(content, /\b(?:new|delete|malloc|calloc|realloc|free)\b/, source);
+  }
+});
+
+test("standalone enum linking follows evolving recipe entries without a handwritten symbol inventory", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "deherm-enum-stub-evolution-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const facts = JSON.parse(
+    await readFile(
+      new URL("../packages/bindings/generated/defold-dmsdk-enum-value-recipe-facts.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  await mkdir(join(directory, "defold_hermes"));
+  for (let revision = 0; revision < 8; revision += 1) {
+    facts.entries.push({
+      id: facts.entries.length,
+      declaration: { id: `fixture:${revision}`, name: `Fixture::Added${revision}` },
+      group: { name: `fixture_${revision}` },
+      wrapper: `deherm_dmsdk_enum_fixture_${revision}`,
+      result: { kind: revision % 2 ? "u32" : "void" },
+      parameters: [],
+    });
+    const generated = renderDmSdkEnumValueOutputs(facts);
+    await writeFile(join(directory, "defold_hermes/generated_dmsdk_enum_value.h"), generated.header);
+    await writeFile(join(directory, "defold_hermes/generated_dmsdk_enum_value_runtime.h"), generated.runtimeHeader);
+    await writeFile(join(directory, "runtime.cpp"), generated.runtime);
+    await writeFile(join(directory, "stubs.cpp"), renderDmSdkEnumRuntimeLinkStubs(facts));
+    await writeFile(
+      join(directory, "main.cpp"),
+      `#include <defold_hermes/generated_dmsdk_enum_value_runtime.h>\nint main(){return deherm_dmsdk_enum_count()==${facts.entries.length}?0:1;}\n`,
+    );
+    const binary = join(directory, `enum-${revision}${process.platform === "win32" ? ".exe" : ""}`);
+    execFileSync(
+      process.env.CXX || "clang++",
+      [
+        "-std=c++17",
+        "-I",
+        directory,
+        join(directory, "runtime.cpp"),
+        join(directory, "stubs.cpp"),
+        join(directory, "main.cpp"),
+        "-o",
+        binary,
+      ],
+      { stdio: "pipe" },
+    );
+    execFileSync(binary, [], { stdio: "pipe" });
   }
 });

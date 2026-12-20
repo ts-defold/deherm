@@ -261,3 +261,15 @@ export function renderDmSdkEnumValueOutputs(facts) {
 export const DMSDK_ENUM_VALUE_STABLE_OUTPUTS = Object.freeze({
   ["defold/defold_hermes/include/defold_hermes/generated_dmsdk_enum_value_jsi.hpp"]: JSI_HEADER,
 });
+
+// Standalone host runners have no Defold engine. Link every current ABI entry,
+// but never mistake these stand-ins for successful engine execution.
+export function renderDmSdkEnumRuntimeLinkStubs(facts) {
+  const definitions = entriesFrom(facts).map((entry) => {
+    const result = cType(entry.result.kind);
+    const parameters = entry.parameters.map(({ abi }) => cType(abi.kind));
+    if (!result || parameters.some((type) => !type)) throw new Error("Invalid enum stub ABI kind");
+    return `${result} ${entry.wrapper}(${parameters.join(", ") || "void"}) { std::abort(); }`;
+  });
+  return `// Generated standalone link stubs; never ship in Defold extensions.\n#include <defold_hermes/generated_dmsdk_enum_value.h>\n#include <cstdlib>\nextern "C" {\n${definitions.join("\n")}\n}\n`;
+}
