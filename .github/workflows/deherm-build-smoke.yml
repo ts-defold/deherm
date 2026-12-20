@@ -34,13 +34,34 @@ permissions:
   contents: read
 
 jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.channel.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '22', cache: pnpm }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - id: channel
+        name: Resolve the current authoritative stable engine once
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFile } from "node:fs/promises";
+          import { resolveDefoldChannelRevision } from "./packages/cli/src/policy-client.mjs";
+          const { revision } = await resolveDefoldChannelRevision("stable");
+          await appendFile(process.env.GITHUB_OUTPUT, `revision=${revision}\n`);
+          console.log(`Defold stable: ${revision}`);
+          JS
   war-battles:
+    needs: resolve
     uses: ./.github/workflows/deherm-build.yml
     with:
       action-ref: ${{ github.sha }}
-      # This revision has a digest-verified Bob mirror. War Battles' checked-in
-      # engine fixture stays pinned separately for its native evidence tests.
-      defold-sdk: 4019b8f249383f281c03463fca74b13afe4828b1
+      # Hosted Extender serves current channels, not an indefinitely retained
+      # alpha fixture. Every target receives the same resolved immutable SHA.
+      defold-sdk: ${{ needs.resolve.outputs.revision }}
       mode: ${{ inputs.mode || 'defold' }}
       targets: ${{ inputs.targets || '["wasm-web","x86_64-linux"]' }}
       project: examples/war-battles-online/defold

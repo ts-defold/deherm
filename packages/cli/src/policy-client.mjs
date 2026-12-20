@@ -67,9 +67,7 @@ export async function resolveDefoldChannelRevision(channel = "stable", options =
   }
   const url = locator.channelInfoUrl.replace("{channel}", channel);
   const fetchImpl = options.fetchImpl ?? ((value) => fetch(value, { signal: AbortSignal.timeout(30_000) }));
-  const response = await fetchImpl(url);
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  const info = await response.json();
+  const info = parseJson(await fetchBytes(url, fetchImpl, options), url);
   const revision = String(info?.sha1 ?? "").toLowerCase();
   if (!DEFOLD_REVISION_PATTERN.test(revision)) {
     throw new Error(`${url}: sha1 is not a Defold revision: ${JSON.stringify(info?.sha1)}`);

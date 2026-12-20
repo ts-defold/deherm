@@ -1,5 +1,20 @@
 # Defold Hermes knowledge log
 
+## 2026-12-19 - Follow the current supported engine in hosted consumer smoke
+
+Run `50570985483` reached Bob and Extender on both targets after the freshness
+fix. Defold staging rejected the smoke workflow's historical alpha `4019b8f2`
+as no longer supported. This was not a C++ compile error. Removed the smoke's
+archived-engine pin: it resolves Defold's authoritative stable channel once and
+passes that exact SHA to the existing reusable generator/build matrix. Caller-
+requested exact revisions remain supported and unchanged. Channel reads use the
+existing bounded transient-network retry mechanism; pointer changes are not
+cached as a permanent engine choice. Regression coverage verifies workflow
+wiring, changing channel pointers, transient retry and rejection of malformed
+revision data. Hosted-server coverage must use a currently supported engine;
+compiler compatibility with historical policies remains independently tested.
+
+
 ## 2026-12-19 - Verify the rollout and refresh generated build inputs automatically
 
 Signed commits `f51e6294` and `c5fea1ae` were pushed after aggregate checks and

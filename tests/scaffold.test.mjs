@@ -40,7 +40,7 @@ test("scaffold resolves its default from Defold's moving stable channel, not a p
     policyLocator: locator,
     fetchImpl: async (url) => {
       requests.push(url);
-      return { ok: true, json: async () => ({ sha1: revision, version: "1.11.0" }) };
+      return new Response(JSON.stringify({ sha1: revision, version: "1.11.0" }));
     },
   });
 
@@ -95,10 +95,7 @@ test("channel checks do not edit a project until an update is accepted", async (
   await createDefoldProject({
     directory: projectRoot,
     policyLocator: locator,
-    fetchImpl: async () => ({
-      ok: true,
-      json: async () => ({ sha1: revision }),
-    }),
+    fetchImpl: async () => new Response(JSON.stringify({ sha1: revision })),
   });
   const file = path.join(projectRoot, "game.project");
   const before = await readFile(file, "utf8");
@@ -106,7 +103,7 @@ test("channel checks do not edit a project until an update is accepted", async (
   const update = await checkDefoldUpdate({
     projectRoot,
     locator,
-    fetchImpl: async () => ({ ok: true, json: async () => ({ sha1: next, version: "1.14.0" }) }),
+    fetchImpl: async () => new Response(JSON.stringify({ sha1: next, version: "1.14.0" })),
     env: {},
   });
   assert.equal(update.updateAvailable, true);
@@ -121,14 +118,11 @@ test("supplied Bob and on-disk Editor evidence take precedence over an ahead cha
   await createDefoldProject({
     directory: projectRoot,
     policyLocator: locator,
-    fetchImpl: async () => ({
-      ok: true,
-      json: async () => ({ sha1: revision }),
-    }),
+    fetchImpl: async () => new Response(JSON.stringify({ sha1: revision })),
   });
   const jar = path.join(projectRoot, "bob.jar");
   await writeFile(jar, "fixture");
-  const latest = async () => ({ ok: true, json: async () => ({ sha1: "b".repeat(40) }) });
+  const latest = async () => new Response(JSON.stringify({ sha1: "b".repeat(40) }));
   const bob = await checkDefoldUpdate({
     projectRoot,
     bob: jar,

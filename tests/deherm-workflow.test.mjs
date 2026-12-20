@@ -112,7 +112,13 @@ test("reusable workflow has an explicit immutable action ref and runner-owned lo
 test("War Battles dogfood invokes the public workflow at its own commit", () => {
   assert.equal(smoke.jobs["war-battles"].uses, "./.github/workflows/deherm-build.yml");
   assert.equal(smoke.jobs["war-battles"].with["action-ref"], "${{ github.sha }}");
-  assert.equal(smoke.jobs["war-battles"].with["defold-sdk"], "4019b8f249383f281c03463fca74b13afe4828b1");
+  assert.equal(smoke.jobs["war-battles"].needs, "resolve");
+  assert.equal(smoke.jobs["war-battles"].with["defold-sdk"], "${{ needs.resolve.outputs.revision }}");
+  assert.equal(smoke.jobs.resolve.outputs.revision, "${{ steps.channel.outputs.revision }}");
+  const resolution = smoke.jobs.resolve.steps.find((step) => step.id === "channel");
+  assert.match(resolution.run, /resolveDefoldChannelRevision\("stable"\)/u);
+  assert.match(resolution.run, /appendFile\(process\.env\.GITHUB_OUTPUT/u);
+  assert.ok(smoke.jobs.resolve.steps.some((step) => step.run === "pnpm install --frozen-lockfile --ignore-scripts"));
   assert.equal(smoke.jobs["war-battles"].with.project, "examples/war-battles-online/defold");
   assert.equal(smoke.jobs["war-battles"].with.entry, "main/player.script.ts");
   assert.ok(smoke.on.push.paths.includes("action.yml"));

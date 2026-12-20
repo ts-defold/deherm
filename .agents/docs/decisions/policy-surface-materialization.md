@@ -6,7 +6,7 @@ tags: [decision, generator, policy, compiler, sdk, distribution]
 status: accepted
 generated:
   by: process:codex
-  at: 2026-12-20T02:32:07Z
+  at: 2026-12-20T02:39:50Z
 ---
 
 # Decision
@@ -539,3 +539,10 @@ fails to regenerate or verify still fails with the full artifact diagnostic;
 the system does not relabel stale code as current. The regression changes source,
 changes target, checks unchanged reuse, checks web exclusion and checks that
 explicit verification continues to detect the stale native unit.
+
+Hosted consumer smoke resolves the current authoritative stable channel once,
+then generates and builds that exact revision on every matrix target. An old
+alpha is not a permanent hosted-server fixture: staging can retire it. Historical
+policy compatibility is checked by the independent unchanged-policy sweep,
+without assuming a public service retains every historical toolchain. Explicit
+caller SDK selections are never silently replaced.

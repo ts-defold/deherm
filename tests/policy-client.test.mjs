@@ -9,6 +9,7 @@ import {
   policySurfaceRealizationIdentity,
   publishPolicySurface,
   resolvePublishedPolicy,
+  resolveDefoldChannelRevision,
 } from "../packages/cli/src/policy-client.mjs";
 
 const revision = "1".repeat(40);
@@ -547,4 +548,35 @@ test("the authenticated root must repeat the index realizer contract exactly", a
   );
   assert.equal(source.requests.length, 2);
   assert.match(source.requests[1], /\/policy\//u);
+});
+
+test("live channel resolution follows changing authoritative revisions and reuses transient retry policy", async () => {
+  const locator = { channels: ["stable"], channelInfoUrl: "https://channels.invalid/{channel}/info.json" };
+  let calls = 0;
+  let current = "a".repeat(40);
+  const options = {
+    locator,
+    fetchRetryDelaysMs: [0],
+    sleepImpl: async () => {},
+    fetchImpl: async (url) => {
+      assert.equal(url, "https://channels.invalid/stable/info.json");
+      calls += 1;
+      if (calls === 1) return new Response("temporarily unavailable", { status: 503 });
+      return new Response(JSON.stringify({ sha1: current, version: "1.14.0" }));
+    },
+  };
+  assert.equal((await resolveDefoldChannelRevision("stable", options)).revision, current);
+  assert.equal(calls, 2);
+  current = "b".repeat(40);
+  assert.equal((await resolveDefoldChannelRevision("stable", options)).revision, current);
+  assert.equal(calls, 3, "the last observation cannot pin a moving channel");
+  await assert.rejects(
+    resolveDefoldChannelRevision("stable", {
+      ...options,
+      fetchImpl: async () => new Response("missing", { status: 404 }),
+    }),
+    /HTTP 404/u,
+  );
+  current = "invalid";
+  await assert.rejects(resolveDefoldChannelRevision("stable", options), /sha1 is not a Defold revision/u);
 });
