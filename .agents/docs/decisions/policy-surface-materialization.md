@@ -6,7 +6,7 @@ tags: [decision, generator, policy, compiler, sdk, distribution]
 status: accepted
 generated:
   by: process:codex
-  at: 2026-12-20T02:13:23Z
+  at: 2026-12-20T02:32:07Z
 ---
 
 # Decision
@@ -523,3 +523,19 @@ source-evolution compile/exact-call corpus. Constant templates are independently
 renderable without unrelated family recipe facts, including for historical policy
 layouts. A genuinely new input-schema/ABI capability still requires an explicit
 package upgrade; ordinary declaration or output-code changes do not.
+
+## Build refresh after materialization
+
+A compiler update can legitimately change the Static Hermes bridge while a
+project still holds a compiled unit from its previous bridge. `deherm bundle`
+refreshes selected generated native inputs before enforcing the Bob-input
+freshness check. A changed unit source or target triggers the existing assembler;
+an unchanged selected unit is reused. Native fast paths remain enabled.
+
+The check uses the actual build projection. An absent or browser-excluded native
+unit is not a required build artifact for that request. Explicit verification
+without projection exclusions still reports stale copies. A selected unit that
+fails to regenerate or verify still fails with the full artifact diagnostic;
+the system does not relabel stale code as current. The regression changes source,
+changes target, checks unchanged reuse, checks web exclusion and checks that
+explicit verification continues to detect the stale native unit.

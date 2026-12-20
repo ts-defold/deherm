@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { bundleProject, planBobBundle, runBobProcess, validateBundleRequest } from "../packages/cli/src/ci-bundle.mjs";
+import {
+  bundleProject,
+  planBobBundle,
+  prepareBundleArtifacts,
+  runBobProcess,
+  validateBundleRequest,
+} from "../packages/cli/src/ci-bundle.mjs";
+import { recordBuildArtifact, verifyProjectBuildArtifacts } from "../packages/cli/src/build-artifacts.mjs";
 import { parseArguments } from "../packages/cli/src/cli.mjs";
 import { resolveJava } from "../packages/cli/src/dev/defold-builder.mjs";
 
@@ -174,9 +181,9 @@ test("one-shot bundle orders compilation, freshness, target projection, and Bob;
       "compile",
       "dispose",
       "record",
-      "verify",
       "artifact",
       "reconcile",
+      "verify",
       "project",
       "bob-cache",
       "bob-run",
@@ -198,4 +205,57 @@ test("static mode refuses before claiming a bundle because the authored app unit
     ),
     /static-application-unavailable/,
   );
+});
+
+test("selected generated units refresh on source or target evolution; excluded units do not gate Bob", async (t) => {
+  const projectRoot = await mkdtemp(path.join(tmpdir(), "deherm-ci-generated-"));
+  t.after(() => rm(projectRoot, { recursive: true, force: true }));
+  const nativeRoot = path.join(projectRoot, "defold_hermes_typed_native");
+  await mkdir(nativeRoot);
+  const source = path.join(projectRoot, "bridge.ts");
+  const output = path.join(nativeRoot, "ext.manifest");
+  const manifest = path.join(nativeRoot, "manifest.json");
+  await writeFile(path.join(projectRoot, "deherm.lock"), "{}");
+  await writeFile(source, "old source");
+  const record = async (target) => {
+    await writeFile(output, "name: typed_native");
+    await writeFile(manifest, JSON.stringify({ assembledForTarget: target, profile: false }));
+    await recordBuildArtifact({
+      projectRoot,
+      kind: "generated-sources",
+      artifacts: [output, manifest],
+      sources: [source],
+      build: {},
+    });
+  };
+  await record("arm64-macos");
+  await writeFile(source, "new source");
+  assert.equal((await verifyProjectBuildArtifacts(projectRoot)).ok, false);
+  let assemblies = 0;
+  const services = {
+    ensureNativeArtifact: async () => {},
+    reconcileTypedNative: async () => ({ eligible: false, ignored: true, materialised: true }),
+    assembleTypedNative: async ({ target }) => {
+      assemblies += 1;
+      await record(target);
+    },
+  };
+  const web = await prepareBundleArtifacts({ projectRoot, target: "wasm-web", variant: "release" }, services);
+  assert.equal(web.ok, true);
+  assert.equal(web.excludedEntries.length, 1);
+  assert.equal(assemblies, 0);
+  assert.equal(
+    (await verifyProjectBuildArtifacts(projectRoot)).ok,
+    false,
+    "explicit verification still checks excluded artifacts",
+  );
+  services.reconcileTypedNative = async () => ({ eligible: true, ignored: false, materialised: true });
+  const options = { projectRoot, target: "x86_64-linux", variant: "release" };
+  assert.equal((await prepareBundleArtifacts(options, services)).ok, true);
+  assert.equal(assemblies, 1);
+  assert.equal((await prepareBundleArtifacts(options, services)).ok, true);
+  assert.equal(assemblies, 1, "unchanged build reuses its generated unit");
+  await prepareBundleArtifacts({ ...options, target: "arm64-macos" }, services);
+  assert.equal(assemblies, 2, "changing target reassembles against the target's config");
+  assert.equal(JSON.parse(await readFile(manifest, "utf8")).assembledForTarget, "arm64-macos");
 });

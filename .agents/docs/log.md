@@ -1,5 +1,30 @@
 # Defold Hermes knowledge log
 
+## 2026-12-19 - Verify the rollout and refresh generated build inputs automatically
+
+Signed commits `f51e6294` and `c5fea1ae` were pushed after aggregate checks and
+567-commit signed provenance passed. The aggregate was resumed after fixing
+formatting; every configured stage passed, including both clean-room pipelines,
+SDK/type checks, exact-call tests, lowering properties, War Battles, docs and OKF.
+Fresh derivation of alpha `3869b5a3` from the committed tree succeeds with policy
+`4b1e75579e81`, without revision-specific edits. Earlier diagnostic attempts
+were invalidated by concurrent local generation/commit activity and are not
+counted as derivation successes.
+
+Push E2E, native-artifact planning and provenance passed. Consumer War Battles
+builds exposed a distinct pre-Bob order/scope bug: the newly emitted bridge
+invalidated the example's earlier compiled Static Hermes unit, but the bundle
+command checked it without refreshing it. It also checked that unit for web,
+even though Bob excludes it. Reproduced the stale source relation in a separate
+project copy. The builder now refreshes selected units with the existing assembler,
+reuses current ones, and scopes verification to the actual upload projection.
+Explicit verification still catches stale excluded artifacts. Seventeen focused
+freshness/build tests and style pass. Actual War Battles JS bundling, native-unit
+assembly, projection and freshness checks reach the Bob invocation for both
+wasm-web and x86_64-linux; the diagnostic stub stops at Bob and is not evidence
+that Bob compiled, linked or ran the game. CI rollout is still being checked.
+
+
 ## 2026-12-19 - Separate Defold facts from compiler output and audit release drift
 
 Reproduced the consumer failure with unchanged published stable policy

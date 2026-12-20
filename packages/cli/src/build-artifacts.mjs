@@ -214,6 +214,18 @@ export async function verifyProjectBuildArtifacts(projectRoot, options = {}) {
     expected,
     toolchain: await installedToolchain(),
   });
+  // Verify the build projection, not artifacts excluded from Bob's input tree.
+  // Explicit verification supplies no exclusions and still checks every record.
+  const ignoredRoots = options.ignoredOutputRoots ?? [];
+  if (ignoredRoots.length) {
+    const excluded = (entry) =>
+      entry.outputs.length > 0 &&
+      entry.outputs.every(({ path: file }) =>
+        ignoredRoots.some((prefix) => file === prefix || file.startsWith(`${prefix}/`)),
+      );
+    result.excludedEntries = result.entries.filter(excluded);
+    result.entries = result.entries.filter((entry) => !excluded(entry));
+  }
   if (!lock) {
     result.entries.unshift({
       name: "deherm.lock",

@@ -2,14 +2,19 @@ import { spawn as spawnProcess } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { expectedBundleArtifact, recordBundleBuild, verifyProjectBuildArtifacts } from "./build-artifacts.mjs";
+import {
+  expectedBundleArtifact,
+  formatBuildArtifactReport,
+  recordBundleBuild,
+  verifyProjectBuildArtifacts,
+} from "./build-artifacts.mjs";
 import { prepareBobBundleProjection } from "./bob-bundle-projection.mjs";
 import { createIncrementalCompiler } from "./dev/compiler.mjs";
 import { defaultDefoldBundleOutput, ensureBob, resolveJava } from "./dev/defold-builder.mjs";
 import { entryTsconfig, resolveEntry } from "./dev/session.mjs";
 import { normalizeResourcePaths } from "./dev/protocol.mjs";
 import { ensureProjectNativeArtifact, resolveDefoldPlatform } from "./toolchains.mjs";
-import { reconcileTypedNativeUpload } from "./typed-native.mjs";
+import { TYPED_NATIVE_EXTENSION, reconcileTypedNativeUpload } from "./typed-native.mjs";
 
 async function exists(file) {
   return access(file).then(
@@ -90,6 +95,42 @@ export async function runBobProcess(plan, options = {}) {
   });
 }
 
+/** Refresh selected generated inputs before checking the exact Bob projection. */
+export async function prepareBundleArtifacts({ projectRoot, target, variant }, services = {}) {
+  await (services.ensureNativeArtifact ?? ensureProjectNativeArtifact)(projectRoot, target, {
+    variant,
+  });
+  const native = await (services.reconcileTypedNative ?? reconcileTypedNativeUpload)({ projectRoot, platform: target });
+  const verifyOptions = {
+    requireBinding: true,
+    requireTransforms: true,
+    ignoredOutputRoots: native && (native.ignored || !native.materialised) ? [TYPED_NATIVE_EXTENSION] : [],
+  };
+  const verify = () => (services.verifyBundle ?? verifyProjectBuildArtifacts)(projectRoot, verifyOptions);
+  let verification = await verify();
+  if (native?.eligible && native.materialised) {
+    const manifest = await readFile(path.join(projectRoot, TYPED_NATIVE_EXTENSION, "manifest.json"), "utf8")
+      .then(JSON.parse)
+      .catch((error) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
+      });
+    const entry = verification.entries.find(({ name }) => name === `${TYPED_NATIVE_EXTENSION}/ext.manifest`);
+    if (entry?.status !== "fresh" || manifest?.assembledForTarget !== (native.platform ?? target)) {
+      const assemble =
+        services.assembleTypedNative ?? (await import("../../../scripts/assemble-typed-native-extension.mjs")).assemble;
+      await assemble({ project: projectRoot, target, profile: manifest?.profile === true });
+      verification = await verify();
+    }
+  }
+  if (!verification.ok)
+    throw new Error(
+      `The TypeScript bundle failed the pre-Bob freshness gate: ${verification.status}\n${formatBuildArtifactReport(verification).join("\n")}`,
+    );
+
+  return verification;
+}
+
 /** One target, one project, one Bob invocation. Every build input is refreshed first. */
 export async function bundleProject(options, services = {}) {
   validateBundleRequest(options);
@@ -132,17 +173,8 @@ export async function bundleProject(options, services = {}) {
   }
   const recorded = await (services.recordBundle ?? recordBundleBuild)({ projectRoot, build });
   if (!recorded.record) throw new Error(`The TypeScript bundle was not recorded: ${recorded.reason}`);
-  const verification = await (services.verifyBundle ?? verifyProjectBuildArtifacts)(projectRoot, {
-    requireBinding: true,
-    requireTransforms: true,
-  });
-  if (!verification.ok)
-    throw new Error(`The TypeScript bundle failed the pre-Bob freshness gate: ${verification.status}`);
+  await prepareBundleArtifacts({ projectRoot, target, variant: options.variant }, services);
 
-  await (services.ensureNativeArtifact ?? ensureProjectNativeArtifact)(projectRoot, target, {
-    variant: options.variant,
-  });
-  await (services.reconcileTypedNative ?? reconcileTypedNativeUpload)({ projectRoot, platform: target });
   const projection = await (services.prepareProjection ?? prepareBobBundleProjection)({
     projectRoot,
     platform: target,
