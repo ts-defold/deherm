@@ -10679,3 +10679,15 @@ helper and added a parser-based import-closure regression, rather than another
 symbol inventory. The corrected clean-room runtime regeneration and resumed
 remaining aggregate phases passed; core SDK outputs were byte-identical. The
 original aggregate exit was a failure, not retrospectively a clean full run.
+
+Final fresh-package replay passed from clean producer `b5da1f67`, archive
+`208e518ee06ab9da6d3c5bdbbffec0df4c6d2b5771000bbe471e2a8ba907c113`.
+The isolated installed consumer generated and typechecked the game, prepared both
+release resource projections, built/launched native debug Snake, and generated
+its controller payloads from the actual resolved source. Invocation
+`cc34e0f5-2b0a-4d69-b67a-e68e032842a5` passed all six gameplay phases, live schema
+validation and both rendered-pixel checks. Original generated declarations and
+the separate documentation report are retained with the run. Source diagnostics
+were empty; the bounded docs report had no unresolved fields or discrepancies.
+The final six-test dmSDK clean-room file passed in full, including its new import
+closure regression. No browser gameplay or release-native execution is claimed.

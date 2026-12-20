@@ -274,3 +274,10 @@ reason and candidate facts; they do not impose a speculative validator on live
 responses. Arbitrary JSON property names are preserved as data through the IR,
 generated declarations and runtime descriptor. Documentation checks distinguish
 unresolved extraction from an actual disagreement with source facts.
+
+The hardened emitter/fallback replay used clean producer `b5da1f67` and archive
+`208e518ee06ab9da6d3c5bdbbffec0df4c6d2b5771000bbe471e2a8ba907c113`.
+Installed-package run `cc34e0f5-2b0a-4d69-b67a-e68e032842a5` passed all six
+native gameplay phases and both pixel checks with live source-generated payload
+validation. The harness directly retained the generated declarations and docs
+report; no repository generator supplied the installed controller's API.
