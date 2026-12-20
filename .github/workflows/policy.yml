@@ -435,6 +435,14 @@ jobs:
           path: upstream/defoldsdk.zip
           key: defold-sdk-${{ steps.defold-sdk.outputs.digest }}
       - run: bash scripts/bootstrap-upstreams.sh defold hermes extender ref-doc defold-sdk
+      - name: Exercise synthetic source evolution and fallback properties
+        env:
+          FC_SEED: ${{ github.run_number }}
+          FC_RUNS: "100"
+        run: |
+          printf 'Property replay: FC_SEED=%s FC_RUNS=%s\n' "$FC_SEED" "$FC_RUNS"
+          node --test --test-name-pattern='randomized|oracle' tests/native-extension-generator.test.mjs tests/lua-registration-surface.test.mjs
+          pnpm test:compiler-lowering-properties
       - name: Generate headless plan for selected policy surface
         run: pnpm generate:headless-conformance
       - name: Wait for the content-addressed Linux archive

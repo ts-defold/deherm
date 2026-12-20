@@ -1424,6 +1424,13 @@ export function interpretRegistrations(project) {
         stack.push(child);
         continue;
       }
+      if (call.name === "lua_getglobal") {
+        // The value is unknown, but the Lua ABI guarantees exactly one push.
+        // In particular a closure may capture it without consuming the module
+        // table beneath it. Do not guess its type or drop its stack effect.
+        stack.push(pushedValue(null, (args[1] ?? "").trim()));
+        continue;
+      }
       if (call.name === "luaL_getmetatable") {
         stack.push(pushedValue("table", (args[1] ?? "").trim()));
         continue;

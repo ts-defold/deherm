@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+import * as fc from "fast-check";
+
 import {
   ingestNativeExtensionHeader,
   renderNativeExtensionBindings,
@@ -504,5 +506,185 @@ test("CLI exposes header-to-IR generation and reports layout blockers", async ()
     );
   } finally {
     await rm(output, { recursive: true, force: true });
+  }
+});
+
+// This oracle is authored from the source specification, not the generator's
+// verificationSource/verificationDriver: a shared emitter bug must not bless itself.
+const sourcePropertyOptions = {
+  seed: Number(process.env.FC_SEED ?? 0xdeca20),
+  numRuns: Number(process.env.FC_RUNS ?? 20),
+  ...(process.env.FC_PATH ? { path: process.env.FC_PATH } : {}),
+};
+const scalarKinds = {
+  u32: { cpp: "uint32_t", tag: "U64", value: (n) => n + 1 },
+  i32: { cpp: "int32_t", tag: "I64", value: (n) => -n - 1 },
+  f64: { cpp: "double", tag: "F64", value: (n) => n + 0.25 },
+  bool: { cpp: "bool", tag: "BOOL", value: (n) => n % 2 },
+};
+const sourceRoute = fc.record({
+  parameters: fc.array(fc.constantFrom(...Object.keys(scalarKinds)), { maxLength: 6 }),
+  result: fc.constantFrom(...Object.keys(scalarKinds)),
+});
+
+async function sourceCallOracle(directory, spec) {
+  const namespace = `sdk_${spec.revision}`;
+  const header = path.join(directory, "evolving.h");
+  const routeName = (i) => `added_${spec.revision}_${i}`;
+  const declaration = (route, i) =>
+    `${scalarKinds[route.result].cpp} ${routeName(i)}(${route.parameters.map((k, j) => `${scalarKinds[k].cpp} renamed_${j}`).join(",")});`;
+  const declarations = spec.routes.map(declaration);
+  await writeFile(
+    header,
+    `#pragma once\n#include <stdint.h>\nnamespace ${namespace} {\n${declarations.join("\n")}\n}\n`,
+  );
+  const ir = ingestNativeExtensionHeader({ header, moduleName: "evolving", language: "c++" });
+  const generated = renderNativeExtensionBindings(ir);
+  assert.equal(generated.generatedRouteCount, spec.routes.length);
+  assert.equal(generated.blockedRouteCount, 0);
+  // Reordering declarations, adding whitespace and duplicate declarations must
+  // not change identity. Expected identities come from the same source names.
+  await writeFile(
+    header,
+    `#pragma once\n#include <stdint.h>\n\nnamespace ${namespace} {\n${[...declarations].reverse().join("\n\n")}\n${declarations[0]}\n}\n`,
+  );
+  const reordered = ingestNativeExtensionHeader({ header, moduleName: "evolving", language: "c++" });
+  const identities = (value) =>
+    value.routes
+      .map(({ symbol, stableId, numericId }) => ({ symbol, stableId, numericId }))
+      .sort((a, b) => a.symbol.localeCompare(b.symbol));
+  assert.deepEqual(identities(reordered), identities(ir));
+  const encode = (kind, expression, cell) =>
+    kind === "f64"
+      ? `double bits_${cell}=${expression};memcpy(&args[${cell}].payload,&bits_${cell},8);args[${cell}].tag=DEHERM_DMSDK_UNIVERSAL_F64;`
+      : `args[${cell}]={static_cast<uint64_t>(${expression}),0,DEHERM_DMSDK_UNIVERSAL_${scalarKinds[kind].tag},0};`;
+  const definitions = [];
+  const checks = [];
+  for (const [i, route] of spec.routes.entries()) {
+    const values = route.parameters.map((kind, j) => scalarKinds[kind].value(spec.revision + j * 7));
+    const result = scalarKinds[route.result].value(spec.revision + i * 11);
+    definitions.push(
+      `${scalarKinds[route.result].cpp} ${namespace}::${routeName(i)}(${route.parameters.map((kind, j) => `${scalarKinds[kind].cpp} a${j}`).join(",")}){++calls;seen=${i};${values.map((v, j) => `if(a${j}!=${v})bad=true;`).join("")}return ${result};}`,
+    );
+    const id = ir.routes.find(({ symbol }) => symbol === `${namespace}::${routeName(i)}`)?.numericId;
+    assert.ok(Number.isInteger(id), `new source symbol ${routeName(i)} must be discovered`);
+    checks.push(`{
+      DehermDmSdkUniversalValue args[7]={},out={};
+      ${route.parameters.map((kind, j) => encode(kind, values[j], j)).join("\n")}
+      calls=0;bad=false;seen=-1;
+      if(deherm_ext_evolving_dispatch(UINT32_C(${id}),args,${values.length},&out)!=DEHERM_DMSDK_UNIVERSAL_OK)return 10;
+      if(calls!=1||seen!=${i}||bad)return 11;
+      if(out.tag!=DEHERM_DMSDK_UNIVERSAL_${scalarKinds[route.result].tag})return 12;
+      ${route.result === "f64" ? `double returned;memcpy(&returned,&out.payload,8);if(returned!=${result})return 13;` : `if(out.payload!=static_cast<uint64_t>(${result}))return 13;`}
+      calls=0;
+      if(deherm_ext_evolving_dispatch(UINT32_C(${id}),args,${values.length + 1},&out)==DEHERM_DMSDK_UNIVERSAL_OK||calls)return 14;
+      ${values.length ? `args[0].tag=DEHERM_DMSDK_UNIVERSAL_ADDRESS;if(deherm_ext_evolving_dispatch(UINT32_C(${id}),args,${values.length},&out)==DEHERM_DMSDK_UNIVERSAL_OK||calls)return 15;` : ""}
+    }`);
+  }
+  const harness = path.join(directory, "oracle.cpp");
+  await writeFile(
+    harness,
+    `#include <evolving.h>
+#include <defold_hermes/generated_dmsdk_universal.h>
+#include <stdint.h>
+#include <string.h>
+static int calls=0,seen=-1;static bool bad=false;
+${definitions.join("\n")}
+extern "C" DehermDmSdkUniversalStatus deherm_ext_evolving_dispatch(uint32_t,const DehermDmSdkUniversalValue*,uint32_t,DehermDmSdkUniversalValue*);
+int main(){${checks.join("\n")}return 0;}
+`,
+  );
+  return {
+    generated,
+    namespace,
+    ir,
+    run: async (source) => {
+      const glue = path.join(directory, "production.cpp");
+      const executable = path.join(directory, "oracle");
+      await writeFile(glue, source);
+      execFileSync(
+        process.env.CXX ?? "clang++",
+        [
+          "-std=c++17",
+          "-I",
+          directory,
+          "-I",
+          path.join(root, "defold/defold_hermes/include"),
+          glue,
+          harness,
+          "-o",
+          executable,
+        ],
+        { encoding: "utf8", stdio: "pipe" },
+      );
+      return spawnSync(executable, [], { encoding: "utf8" });
+    },
+  };
+}
+
+test("new randomized source APIs compile and call the exact independent callee with ordered ABI values", async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), "deherm-source-property-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await fc.assert(
+    fc.asyncProperty(
+      fc.record({
+        revision: fc.integer({ min: 1, max: 100000 }),
+        routes: fc.array(sourceRoute, { minLength: 1, maxLength: 8 }),
+      }),
+      async (spec) => {
+        const oracle = await sourceCallOracle(directory, spec);
+        const execution = await oracle.run(oracle.generated.source);
+        assert.equal(execution.status, 0, execution.stderr);
+      },
+    ),
+    {
+      ...sourcePropertyOptions,
+      examples: [
+        [
+          {
+            revision: 17,
+            routes: [
+              { parameters: [], result: "bool" },
+              { parameters: ["u32", "i32", "f64", "bool", "u32", "i32"], result: "f64" },
+              { parameters: ["f64"], result: "i32" },
+              { parameters: ["bool"], result: "u32" },
+            ],
+          },
+        ],
+      ],
+    },
+  );
+});
+
+test("independent source oracle kills wrong-symbol, argument-order, result-tag and missing-route mutants", async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), "deherm-source-mutation-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const oracle = await sourceCallOracle(directory, {
+    revision: 31,
+    routes: [
+      { parameters: ["u32", "u32"], result: "u32" },
+      { parameters: ["u32", "u32"], result: "u32" },
+    ],
+  });
+  const source = oracle.generated.source;
+  assert.equal((await oracle.run(source)).status, 0);
+  const symbol = `${oracle.namespace}::added_31_0(`;
+  const firstRoute = source.split("\n").find((line) => line.includes(symbol));
+  assert.ok(firstRoute);
+  const firstId = oracle.ir.routes.find(({ symbol: name }) => name === `${oracle.namespace}::added_31_0`).numericId;
+  const mutants = {
+    "wrong-symbol": source.replace(symbol, `${oracle.namespace}::added_31_1(`),
+    "argument-order": source.replace(
+      firstRoute,
+      firstRoute.replaceAll(/arguments\[([01])\]/gu, (_, n) => `arguments[${1 - Number(n)}]`),
+    ),
+    "result-tag": source.replace("result->tag=DEHERM_DMSDK_UNIVERSAL_U64", "result->tag=DEHERM_DMSDK_UNIVERSAL_I64"),
+    "missing-route": source.replace(`case UINT32_C(${firstId}):`, "case UINT32_C(0):"),
+  };
+  for (const [name, mutated] of Object.entries(mutants)) {
+    assert.notEqual(mutated, source, `${name} must change the production glue`);
+    const execution = await oracle.run(mutated);
+    assert.equal(execution.signal, null, `${name} must report a mismatch, not crash`);
+    assert.ok(Number.isInteger(execution.status) && execution.status > 0, `${name} survived the independent oracle`);
   }
 });

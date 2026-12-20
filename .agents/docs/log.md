@@ -10493,3 +10493,28 @@ adapter now falls through to the universal Lua route only for the reserved
 GUI-node semantic-handle kind after a value-route call-shape mismatch; all
 other value errors still fail closed. A native regression exercises accepted
 GUI-node dispatch and wrong-kind rejection, with zero counted allocations.
+
+## 2026-12-20 — Synthetic API evolution and mutation oracles
+
+Added replayable source-generating properties to the existing native extension
+and Lua registration suites. Production C++ glue is compiled and executed
+against an independent source-specification oracle; Lua registration and body
+facts are compared across four registration/capture forms. Nine deliberately
+wrong bindings/contracts are detected. The Lua property found and shrank a real
+missing `lua_getglobal` stack push; modeled that ABI effect without assuming a
+value type. The focused suites pass 24 tests. These tests distinguish native
+compile/link/execution from Lua parser-fact evidence and retain the existing
+Static Hermes fallback properties. See
+[the property audit](research/compiler-fallback-property-audit.md).
+
+Extended validation: seed `20261220`, 200 native specifications and 200 Lua
+specifications across four registration forms passed; all nine targeted mutants
+were caught. The existing five lowering properties and 174 compiler-contract
+tests passed. Policy CI runs 100 cases per property with a changing, logged
+workflow-run seed; reruns reproduce that seed.
+
+Final aggregate `pnpm check`, style and knowledge checks passed. Script and
+dmSDK clean-room regeneration remained byte-identical; no generated bindings
+were hand-edited or refreshed for this parser change. The preceding commit
+`3527b390` completed policy, release-readiness, end-to-end and provenance CI
+successfully. New CI results must be recorded separately after this change.

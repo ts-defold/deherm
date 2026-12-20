@@ -108,6 +108,19 @@ test("headless conformance freshness is gated and regenerated for selected polic
   const steps = policy.jobs["engine-conformance"].steps;
   const surfaceInstall = steps.findIndex((step) => step.run?.includes("policy-surface.mjs install --archive"));
   const dependenciesInstall = steps.findIndex((step) => step.run === "pnpm install --frozen-lockfile --ignore-scripts");
+  const properties = steps.findIndex((step) => step.run?.includes("--test-name-pattern='randomized|oracle'"));
+  assert.ok(properties > dependenciesInstall, "synthetic source properties need the installed compiler dependencies");
+  assert.equal(
+    steps[properties].env.FC_SEED,
+    "${{ github.run_number }}",
+    "new policy runs explore new replayable seeds",
+  );
+  assert.ok(Number(steps[properties].env.FC_RUNS) >= 100);
+  assert.match(
+    steps[properties].run,
+    /tests\/native-extension-generator\.test\.mjs tests\/lua-registration-surface\.test\.mjs/u,
+  );
+  assert.match(steps[properties].run, /pnpm test:compiler-lowering-properties/u);
   const generatePlan = steps.findIndex((step) => step.run === "pnpm generate:headless-conformance");
   const conformanceTest = steps.findIndex((step) => step.run === "pnpm test:headless-conformance");
   assert.ok(surfaceInstall >= 0 && dependenciesInstall > surfaceInstall);

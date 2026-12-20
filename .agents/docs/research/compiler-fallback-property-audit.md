@@ -1,7 +1,7 @@
 ---
 type: research
 title: Binding fallback coverage and lowering properties
-description: Source-driven fallback inventory, real SDK compilation and shrinking properties for specialization withdrawal and Static Hermes routing.
+description: Source-driven fallback inventory, real SDK compilation and shrinking properties for new APIs, registration discovery, specialization withdrawal and Static Hermes routing.
 status: active
 sources:
   - id: audit
@@ -18,7 +18,7 @@ sources:
     title: Bombadil browser and terminal exploration
 generated:
   by: process:codex
-  at: 2026-12-20T02:13:23Z
+  at: 2026-12-20T05:28:03Z
 ---
 
 # Binding fallback coverage and lowering properties
@@ -47,6 +47,56 @@ adapter stops on execution errors; its GUI semantic-handle exception accepts onl
 the pre-invocation call-shape rejection. The typed Static Hermes bridge declines
 unclaimed IDs, oversized argument lists and unsupported value graphs to its
 captured JSI host before invoking its native frame.
+
+## Synthetic upstream evolution and independent mutation oracles
+
+`tests/native-extension-generator.test.mjs` now generates new C++ source APIs
+with randomized namespaces, names, zero to six parameters, one to eight routes,
+and signed integer, unsigned integer, floating-point and boolean ABI values.
+It feeds real headers through the production parser and emitter, compiles the
+production glue, links it to independent callees, and executes it. The oracle
+is authored from the source specification, not the emitter's generated
+verification twins. It checks exact callee identity, argument values/order,
+result type/value and rejection before invocation for invalid arity/type.
+Reordering declarations, adding whitespace and duplicate declarations must
+preserve identities. Mandatory examples cover each scalar kind and both arity
+endpoints; random cases vary the source surface without an inventory allowlist.
+
+Four deliberate production-glue mutants must compile and exit with a detected
+mismatch: wrong callee, swapped arguments, wrong result tag and missing dispatch
+route. Compilation failure or a crash does not count as killing a mutant.
+These are targeted fault-injection checks, not a claimed whole-program mutation
+score.
+
+`tests/lua-registration-surface.test.mjs` generates new modules and callbacks,
+required/defaulted parameter slots and result types. Each specification is
+interpreted through table, direct and finite closure-loop registrations with
+both metatable and global-value captures. The expected names, callbacks, arity,
+types and optionality come from the independent specification. Five source
+mutants must be detected: missing registration, wrong callback, changed argument
+type, changed requiredness and changed result type. This is parser/body-fact
+evidence, not a claim of executing these synthetic Lua callbacks in Defold.
+
+The initial property run shrank a real discovery defect to one zero-argument
+callback capturing a global value. The interpreter omitted `lua_getglobal`'s
+one-value push, so the closure incorrectly consumed the module table. Its
+known Lua ABI stack effect is now modeled without guessing the pushed value's
+type. Both global and metatable capture forms remain in every generated case.
+
+Local validation passed the complete 24-test native/discovery suites, a second
+seed (`20261220`) with 200 cases per source property, all nine targeted mutants,
+the existing five lowering properties and 174 compiler-contract tests. The
+pinned Lua registration check remains byte-identical.
+
+The existing lowering properties remain responsible for withdrawing fast paths,
+retaining universal routes and preserving unrelated optimized implementations.
+The new source properties complement those checks; they do not replace them.
+Both files already belong to the repository aggregate test groups. The policy
+engine lane additionally runs 100 cases per property, using its workflow run
+number as a changing seed and printing the replay settings. Rerunning the same
+workflow preserves the seed. Use
+`FC_SEED`, `FC_RUNS` and `FC_PATH` with a single selected property to replay or
+expand a run; fast-check reports and shrinks the counterexample.
 
 ## Audit matrix
 

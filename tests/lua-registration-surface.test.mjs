@@ -7,6 +7,8 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
+import * as fc from "fast-check";
+
 import {
   analyzeFunctionBody,
   buildProject,
@@ -702,4 +704,126 @@ test("the gate carries only findings with positive source evidence in every engi
     unexplained.map((row) => row.name).filter((name) => name !== "sys.set_render_enable"),
     [],
   );
+});
+
+const luaPropertyOptions = {
+  seed: Number(process.env.FC_SEED ?? 0x1a20),
+  numRuns: Number(process.env.FC_RUNS ?? 30),
+  ...(process.env.FC_PATH ? { path: process.env.FC_PATH } : {}),
+};
+const luaKinds = {
+  number: { required: "luaL_checknumber", optional: "luaL_optnumber", fallback: "0", push: "lua_pushnumber(L, 7);" },
+  string: {
+    required: "luaL_checkstring",
+    optional: "luaL_optstring",
+    fallback: '"default"',
+    push: 'lua_pushstring(L, "ok");',
+  },
+  boolean: {
+    required: "luaL_checkboolean",
+    optional: "luaL_optboolean",
+    fallback: "0",
+    push: "lua_pushboolean(L, 1);",
+  },
+};
+function evolvingLuaSource(spec, mode) {
+  const names = spec.routes.map((_, i) => `added_${spec.revision}_${i}`);
+  const callbacks = names.map((name) => `Callback_${name}`);
+  const definitions = spec.routes.map(
+    (route, i) => `static int ${callbacks[i]}(lua_State* L){
+    ${route.parameters.map((kind, j) => `${luaKinds[kind][j < route.required ? "required" : "optional"]}(L, ${j + 1}${j < route.required ? "" : `, ${luaKinds[kind].fallback}`});`).join("\n")}
+    ${luaKinds[route.result].push}return 1;}`,
+  );
+  const rows = names.map((name, i) => `{"${name}", ${callbacks[i]}}`);
+  const module = `module_${spec.revision}`;
+  const register =
+    mode === "table"
+      ? `luaL_register(L, "${module}", Methods);`
+      : mode === "direct"
+        ? `luaL_register(L, "${module}", Empty);${names.map((name, i) => `lua_pushcfunction(L, ${callbacks[i]});lua_setfield(L,-2,"${name}");`).join("\n")}`
+        : `luaL_register(L,"${module}",Empty);
+         for(uint32_t i=0;i<sizeof(Entries)/sizeof(Entries[0]);++i){
+           ${mode === "loop-global" ? "lua_getglobal" : "luaL_getmetatable"}(L,"capture");lua_pushcclosure(L,Entries[i].callback,1);lua_setfield(L,-2,Entries[i].key);
+         }`;
+  return `// New source revision ${spec.revision}; no documentation inventory.
+    ${definitions.join("\n\n")}
+    static const luaL_reg Methods[]={${rows.join(",")},{0,0}};
+    static const luaL_reg Empty[]={{0,0}};
+    static const struct {lua_CFunction callback;const char* key;} Entries[]={${names.map((name, i) => `{${callbacks[i]},"${name}"}`).join(",")}};
+    static void Initialize(lua_State* L){${register}lua_pop(L,1);}`;
+}
+function assertLuaSourceOracle(spec, source) {
+  const { project, helpers, interpretation } = analyze([{ path: "engine/evolving.cpp", text: source }]);
+  const functions = interpretation.modules.get(`module_${spec.revision}`)?.functions ?? [];
+  assert.deepEqual(
+    functions.map(({ name, cFunction }) => [name, cFunction]).sort(),
+    spec.routes.map((_, i) => [`added_${spec.revision}_${i}`, `Callback_added_${spec.revision}_${i}`]).sort(),
+  );
+  assert.deepEqual(interpretation.blockers, []);
+  for (const [i, route] of spec.routes.entries()) {
+    const body = analyzeFunctionBody(
+      project.functionsByName.get(`Callback_added_${spec.revision}_${i}`)[0],
+      helpers,
+      project,
+    );
+    assert.equal(body.arity.min, route.required);
+    assert.equal(body.arity.max, route.parameters.length);
+    assert.deepEqual(
+      body.parameters.map(({ index, types, optional }) => ({ index, types, optional })),
+      route.parameters.map((kind, j) => ({ index: j + 1, types: [kind], optional: j >= route.required })),
+    );
+    assert.deepEqual(body.results.resultTypes, [route.result]);
+  }
+}
+
+test("randomized new Lua APIs preserve source names and stack shapes across table, direct and closure-loop registration", async () => {
+  const route = fc
+    .record({
+      parameters: fc.array(fc.constantFrom(...Object.keys(luaKinds)), { maxLength: 6 }),
+      result: fc.constantFrom(...Object.keys(luaKinds)),
+      required: fc.nat({ max: 6 }),
+    })
+    .map((value) => ({ ...value, required: Math.min(value.required, value.parameters.length) }));
+  await fc.assert(
+    fc.property(
+      fc.record({
+        revision: fc.integer({ min: 1, max: 100000 }),
+        routes: fc.array(route, { minLength: 1, maxLength: 8 }),
+      }),
+      (spec) => {
+        for (const mode of ["table", "direct", "loop", "loop-global"]) {
+          try {
+            assertLuaSourceOracle(spec, evolvingLuaSource(spec, mode));
+          } catch (error) {
+            error.message = `${mode}: ${error.message}`;
+            throw error;
+          }
+        }
+      },
+    ),
+    luaPropertyOptions,
+  );
+});
+
+test("Lua discovery oracle rejects missing registrations, wrong callbacks and changed stack contracts", () => {
+  const spec = {
+    revision: 23,
+    routes: [
+      { parameters: ["number", "string"], required: 1, result: "boolean" },
+      { parameters: [], required: 0, result: "number" },
+    ],
+  };
+  const source = evolvingLuaSource(spec, "table");
+  assertLuaSourceOracle(spec, source);
+  const mutants = {
+    "missing-registration": source.replace('{"added_23_0", Callback_added_23_0},', ""),
+    "wrong-callback": source.replace('{"added_23_0", Callback_added_23_0}', '{"added_23_0", Callback_added_23_1}'),
+    "parameter-type": source.replace("luaL_checknumber(L, 1)", "luaL_checkstring(L, 1)"),
+    requiredness: source.replace('luaL_optstring(L, 2, "default")', "luaL_checkstring(L, 2)"),
+    "result-type": source.replace("lua_pushboolean(L, 1)", "lua_pushnumber(L, 1)"),
+  };
+  for (const [name, mutated] of Object.entries(mutants)) {
+    assert.notEqual(mutated, source, `${name} must alter the source`);
+    assert.throws(() => assertLuaSourceOracle(spec, mutated), { name: "AssertionError" }, `${name} must be detected`);
+  }
 });
