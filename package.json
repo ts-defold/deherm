@@ -132,6 +132,8 @@
     "deherm-language-server": "bin/deherm-language-server.mjs"
   },
   "scripts": {
+    "audit:health": "npm exec --yes --package=fallow@3.13.0 -- fallow health --root . --config .fallowrc.json --production --max-cyclomatic 21 --max-cognitive 21 --complexity --file-scores --top 500 --format json --pretty --quiet --no-cache --output-file .deherm/reports/code-health.json",
+    "audit:duplication": "npm exec --yes --package=fallow@3.13.0 -- fallow dupes --root . --config .fallowrc.json --production --min-tokens 100 --format json --pretty --quiet --no-cache --output-file .deherm/reports/code-duplication.json",
     "lint": "oxlint scripts packages/generator packages/compiler packages/cli packages/sdk editors/vscode tests --deny-warnings && pnpm --dir examples/war-battles-online lint",
     "check:release-readiness": "node scripts/check-release-readiness.mjs",
     "check:release-preflight": "node scripts/check-release-preflight.mjs",

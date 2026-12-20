@@ -1,0 +1,25 @@
+{
+  "ignorePatterns": [
+    "upstream/**",
+    "vendor/**",
+    "build/**",
+    "**/node_modules/**",
+    "**/generated/**",
+    "**/*.generated.*",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.deherm/**",
+    ".agents/**",
+    ".codex/**",
+    "**/assets/**",
+    "tests/fixtures/**",
+    "examples/**/defold_hermes/**",
+    "examples/**/defold_hermes_typed_native/**",
+    "examples/**/defold_webtransport/**",
+    "examples/**/deherm_project_native_modules/**",
+    "**/.internal/**",
+    "**/out/**",
+    "defold/deherm/**",
+    "defold/defold_hermes/lib/web/generated_*.js"
+  ]
+}

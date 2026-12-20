@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, readdir, symlink, utimes, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+
+import * as fc from "fast-check";
 
 import {
   materializePolicySurface,
@@ -1029,4 +1031,46 @@ test("revision-independent templates do not require revision-family recipe data"
     assert.equal(generateRevisionOutput(relative, STABLE_OUTPUT_RECIPE, {}), expected, relative);
     assert.equal(expected, await readFile(path.join(repositoryRoot, relative), "utf8"), relative);
   }
+});
+
+test("explicit verification rejects same-length output edits and materialization repairs only the edited file", async (t) => {
+  const policy = await currentResolvedPolicy();
+  const outputRoot = await mkdtemp(path.join(tmpdir(), "deherm-materializer-property-"));
+  t.after(() => rm(outputRoot, { recursive: true, force: true }));
+  const initial = await materializePolicySurface(policy, { outputRoot });
+  const files = [
+    ...Object.keys(initial.descriptor.sdk).map((name) => `sdk/generated/${name}`),
+    ...Object.keys(initial.descriptor.outputs).map((name) => `repository/${name}`),
+  ];
+  const firstRepository = files.findIndex((file) => file.startsWith("repository/"));
+  assert.ok(firstRepository > 0);
+  await fc.assert(
+    fc.asyncProperty(fc.integer({ min: 0, max: files.length - 1 }), fc.nat(), async (index, position) => {
+      const relative = files[index];
+      const file = path.join(outputRoot, relative);
+      const original = await readFile(file);
+      assert.ok(original.length > 0);
+      const changed = Buffer.from(original);
+      changed[position % changed.length] ^= 1;
+      await writeFile(file, changed);
+      const rejected = await verifyMaterializedSurfaceRoot(outputRoot, policy.revision);
+      assert.equal(rejected.ok, false, `${relative}: explicit verification must not fall back to size-only reuse`);
+      const repaired = await materializePolicySurface(policy, { outputRoot });
+      assert.deepEqual(repaired.written, [relative], `${relative}: unchanged files must retain their existing bytes`);
+      assert.deepEqual(await readFile(file), original);
+      assert.deepEqual(repaired.descriptor, initial.descriptor);
+      const verified = await verifyMaterializedSurfaceRoot(outputRoot, policy.revision);
+      assert.ok(verified.ok, verified.error);
+      assert.deepEqual((await materializePolicySurface(policy, { outputRoot })).written, []);
+    }),
+    {
+      seed: Number(process.env.FC_SEED ?? 0xca20),
+      numRuns: Number(process.env.FC_RUNS ?? 10),
+      ...(process.env.FC_PATH ? { path: process.env.FC_PATH } : {}),
+      examples: [
+        [0, 0],
+        [firstRepository, 0],
+      ],
+    },
+  );
 });

@@ -10518,3 +10518,20 @@ dmSDK clean-room regeneration remained byte-identical; no generated bindings
 were hand-edited or refreshed for this parser change. The preceding commit
 `3527b390` completed policy, release-readiness, end-to-end and provenance CI
 successfully. New CI results must be recorded separately after this change.
+
+## 2026-12-20 — Code health audit and materializer cleanup
+
+Ran exact-pinned Fallow health and duplication audits, corrected discovery to
+exclude generated browser glue and staged extension copies, and added repeatable
+contributor commands. Kept audits advisory; static coverage estimates are not
+runtime evidence. Reduced materializer entry complexity from 99/89 to 11/7 by
+co-locating SDK renderers/recipes and giving emission phases named owners. New
+phases stay below 22 in both measured metrics.
+
+Before/after per-file identity snapshots match for all 70 unchanged published
+policies across SDK, native outputs, IR, toolchain and policy roots. The
+14-test materializer suite (including same-length edit rejection, exact repair
+and idempotence) and 62 policy/client/public-boundary tests pass. No generated
+golden or policy refresh was used. Broader existing hotspots remain visible and
+tracked in [issue 153](https://github.com/ts-defold/deherm/issues/153); see
+[the audit](research/compiler-code-health.md) for scope, measurements and limits.

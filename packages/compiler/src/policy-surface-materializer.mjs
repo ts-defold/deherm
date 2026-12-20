@@ -81,6 +81,98 @@ const DOCUMENT_RECIPES = new Set([
   DMSDK_UNIVERSAL_RECIPE_FACTS_CAPABILITY,
 ]);
 const OUTPUT_RECIPE = "output.compatibility-source.copy.v1";
+const SDK_RENDERERS = Object.freeze({
+  "script/handle-lowering.ts": {
+    recipe: "sdk.script.handle-lowering.render.v1",
+    render: (documents) => generateScriptHandleLowering(documents[HANDLE_LOWERING]),
+  },
+  "script/universal-value-bindings.ts": {
+    recipe: "sdk.script.universal-value.render.v1",
+    render: (documents) => generateScriptUniversalValue(documents["defold-script-universal-value-bindings.json"]),
+  },
+  "script/browser-target-support.ts": {
+    recipe: "sdk.script.browser-target-support.render.v1",
+    render: (documents) => generateScriptBrowserTargetSupport(documents["defold-script-universal-value-bindings.json"]),
+  },
+  "script/callback-lifecycle.ts": {
+    recipe: "sdk.script.callback-lifecycle.render.v1",
+    render: (documents) =>
+      renderScriptCallbackLifecycleOutputs(documents["defold-script-callback-lifecycle-recipe-facts.json"]).target,
+  },
+  "script/copied-value-record-blockers.ts": {
+    recipe: "sdk.script.copied-value-record-blockers.render.v1",
+    render: (documents) =>
+      renderScriptCopiedValueRecordBlockersOutput(
+        documents["defold-script-copied-value-record-blockers-recipe-facts.json"],
+      ),
+  },
+  "script/opaque-record-blockers.ts": {
+    recipe: "sdk.script.opaque-record-blockers.render.v1",
+    render: (documents) =>
+      renderScriptOpaqueRecordBlockersOutput(documents["defold-script-opaque-record-blockers-recipe-facts.json"]),
+  },
+  "script/dynamic-values.ts": {
+    recipe: "sdk.script.dynamic-values.render.v1",
+    render: (documents) =>
+      renderScriptDynamicValuesOutputs(documents["defold-script-dynamic-values-recipe-facts.json"]).target,
+  },
+  "script/fixed-tuple-target-support.ts": {
+    recipe: "sdk.script.fixed-tuples.render.v1",
+    render: (documents) =>
+      renderScriptFixedTuplesOutputs(documents["defold-script-fixed-tuples-recipe-facts.json"]).target,
+  },
+  "script/overload-dispatch-target-support.ts": {
+    recipe: "sdk.script.overload-dispatch.render.v1",
+    render: (documents) =>
+      renderScriptOverloadDispatchOutputs(documents["defold-script-overload-dispatch-recipe-facts.json"]).target,
+  },
+  "script/table-record-bindings.ts": {
+    recipe: "sdk.script.table-record.render.v1",
+    render: (documents) =>
+      renderScriptTableRecordOutputs(documents["defold-script-table-record-recipe-facts.json"]).target,
+  },
+  "script/value-tail-target-support.ts": {
+    recipe: "sdk.script.value-tail.render.v1",
+    render: (documents) => renderScriptValueTailOutputs(documents["defold-script-value-tail-recipe-facts.json"]).target,
+  },
+  "dmsdk/scalar.ts": { recipe: "sdk.dmsdk.scalar.render.v1", render: renderDmSdkScalarSdk },
+  "dmsdk/borrowed-handle.ts": { recipe: "sdk.dmsdk.borrowed-handle.render.v1", render: renderDmSdkBorrowedHandleSdk },
+  "dmsdk/cstring-value.ts": {
+    recipe: "sdk.dmsdk.cstring-value.render.v1",
+    render: (documents) =>
+      renderDmSdkCStringValueOutputs(documents["defold-dmsdk-cstring-value-recipe-facts.json"]).typescript,
+  },
+  "dmsdk/enum-value.ts": {
+    recipe: "sdk.dmsdk.enum-value.render.v1",
+    render: (documents) =>
+      renderDmSdkEnumValueOutputs(documents["defold-dmsdk-enum-value-recipe-facts.json"]).typescript,
+  },
+  "dmsdk/scratch-scalar-out.ts": {
+    recipe: "sdk.dmsdk.scratch-scalar-out.render.v1",
+    render: renderDmSdkScratchScalarOutSdk,
+  },
+  "dmsdk/universal.ts": {
+    recipe: "sdk.dmsdk.universal.render.v1",
+    render: (documents) => generateDmSdkUniversal(documents["defold-dmsdk-universal-bindings.json"]),
+  },
+  "dmsdk/browser-arena.ts": {
+    recipe: "sdk.dmsdk.browser-arena.render.v1",
+    render: (documents) => generateDmSdkBrowserArena(documents["defold-dmsdk-universal-bindings.json"]),
+  },
+  "dmsdk/named-scalar.ts": {
+    recipe: "sdk.dmsdk.named-scalar.render.v1",
+    render: (_documents, record) => generateDmSdkNamedScalar(record.recipeInput),
+  },
+  "script/url-target-support.ts": {
+    recipe: SCRIPT_URL_TARGET_SUPPORT_RECIPE_V2,
+    render: (_documents, record, recipe) => renderScriptUrlTargetSupportRecipe(recipe, record.recipeInput),
+  },
+  "script/value-target-support.ts": {
+    recipe: "sdk.script.value-target-support.render.v1",
+    render: (_documents, record) => generateScriptValueTargetSupport(record.recipeInput),
+  },
+});
+
 const SDK_RECIPES = Object.freeze({
   "script/types.ts": "sdk.script.types.render.v1",
   "script/modules.ts": "sdk.script.modules.render.v1",
@@ -89,27 +181,7 @@ const SDK_RECIPES = Object.freeze({
   "dmsdk/types.ts": "sdk.dmsdk.types.render.v1",
   "dmsdk/runtime.ts": "sdk.dmsdk.runtime.render.v1",
   "dmsdk/index.ts": "sdk.dmsdk.index.render.v1",
-  "script/handle-lowering.ts": "sdk.script.handle-lowering.render.v1",
-  "script/universal-value-bindings.ts": "sdk.script.universal-value.render.v1",
-  "script/browser-target-support.ts": "sdk.script.browser-target-support.render.v1",
-  "script/callback-lifecycle.ts": "sdk.script.callback-lifecycle.render.v1",
-  "script/copied-value-record-blockers.ts": "sdk.script.copied-value-record-blockers.render.v1",
-  "script/opaque-record-blockers.ts": "sdk.script.opaque-record-blockers.render.v1",
-  "script/dynamic-values.ts": "sdk.script.dynamic-values.render.v1",
-  "script/fixed-tuple-target-support.ts": "sdk.script.fixed-tuples.render.v1",
-  "script/overload-dispatch-target-support.ts": "sdk.script.overload-dispatch.render.v1",
-  "script/table-record-bindings.ts": "sdk.script.table-record.render.v1",
-  "script/value-tail-target-support.ts": "sdk.script.value-tail.render.v1",
-  "dmsdk/scalar.ts": "sdk.dmsdk.scalar.render.v1",
-  "dmsdk/borrowed-handle.ts": "sdk.dmsdk.borrowed-handle.render.v1",
-  "dmsdk/cstring-value.ts": "sdk.dmsdk.cstring-value.render.v1",
-  "dmsdk/enum-value.ts": "sdk.dmsdk.enum-value.render.v1",
-  "dmsdk/scratch-scalar-out.ts": "sdk.dmsdk.scratch-scalar-out.render.v1",
-  "dmsdk/universal.ts": "sdk.dmsdk.universal.render.v1",
-  "dmsdk/browser-arena.ts": "sdk.dmsdk.browser-arena.render.v1",
-  "dmsdk/named-scalar.ts": "sdk.dmsdk.named-scalar.render.v1",
-  "script/url-target-support.ts": SCRIPT_URL_TARGET_SUPPORT_RECIPE_V2,
-  "script/value-target-support.ts": "sdk.script.value-target-support.render.v1",
+  ...Object.fromEntries(Object.entries(SDK_RENDERERS).map(([name, output]) => [name, output.recipe])),
 });
 
 const LEGACY_SDK_RECIPES = Object.freeze({
@@ -642,22 +714,7 @@ export async function realizeCompilerDocuments(input) {
   return documents;
 }
 
-/**
- * Materialize one complete, revision-keyed engine surface from authenticated
- * policy objects and compiler code shipped in the npm package.
- *
- * Policy objects authenticate source-derived facts and recipes. Package-owned
- * emitters render code; the local descriptor records those emitted bytes. Only
- * authenticated compatibility-source copies retain producer byte identities.
- */
-export async function materializePolicySurface(resolvedPolicy, options = {}) {
-  const revision = String(options.revision ?? resolvedPolicy?.revision ?? "").toLowerCase();
-  if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error(`Invalid Defold revision ${JSON.stringify(revision)}`);
-  const outputRoot = path.resolve(options.outputRoot);
-  const outputBoundary = path.resolve(options.outputBoundary ?? outputRoot);
-  await assertNoSymlinkComponents(outputBoundary, outputRoot);
-  const compiler = resolveCompilerSurface(resolvedPolicy, revision);
-  const toolchain = toolchainObject(resolvedPolicy, revision);
+async function prepareSurfaceDocuments(compiler, revision) {
   const documents = await realizeCompilerDocuments(compiler.documents ?? {});
   const recipes = compiler.realizationRecipes;
   if (!recipes || typeof recipes !== "object") throw new Error("Policy compiler surface has no realization recipes");
@@ -696,198 +753,144 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
     }
   }
 
+  return documents;
+}
+
+function renderSdkSources(compiler, documents) {
   const rendered = {
     ...renderScriptSdk(
       documents[SCRIPT_IR],
       documents[SCRIPT_DOCUMENTATION],
       documents[HANDLE_LOWERING],
-      constantLowering,
+      documents[SCRIPT_CONSTANT_LOWERING],
       documents[VALUE_TAIL_BINDINGS],
     ),
     ...renderDmSdk(documents[DMSDK_IR], documents[DMSDK_DOCUMENTATION]),
-    "script/handle-lowering.ts": generateScriptHandleLowering(documents[HANDLE_LOWERING]),
-    "script/universal-value-bindings.ts": generateScriptUniversalValue(
-      documents["defold-script-universal-value-bindings.json"],
-    ),
-    "script/browser-target-support.ts": generateScriptBrowserTargetSupport(
-      documents["defold-script-universal-value-bindings.json"],
-    ),
-    ...(compiler.sdk?.["script/url-target-support.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/url-target-support.ts": renderScriptUrlTargetSupportRecipe(
-            recipes.sdk?.["script/url-target-support.ts"],
-            compiler.sdk["script/url-target-support.ts"].recipeInput,
-          ),
-        }
-      : {}),
-    ...(compiler.sdk?.["script/value-target-support.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/value-target-support.ts": generateScriptValueTargetSupport(
-            compiler.sdk["script/value-target-support.ts"].recipeInput,
-          ),
-        }
-      : {}),
-    ...(compiler.sdk?.["script/copied-value-record-blockers.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/copied-value-record-blockers.ts": renderScriptCopiedValueRecordBlockersOutput(
-            documents["defold-script-copied-value-record-blockers-recipe-facts.json"],
-          ),
-        }
-      : {}),
-    ...(compiler.sdk?.["script/opaque-record-blockers.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/opaque-record-blockers.ts": renderScriptOpaqueRecordBlockersOutput(
-            documents["defold-script-opaque-record-blockers-recipe-facts.json"],
-          ),
-        }
-      : {}),
-    ...(compiler.sdk?.["script/callback-lifecycle.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/callback-lifecycle.ts": renderScriptCallbackLifecycleOutputs(
-            documents["defold-script-callback-lifecycle-recipe-facts.json"],
-          ).target,
-        }
-      : {}),
-    ...(compiler.sdk?.["script/dynamic-values.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/dynamic-values.ts": renderScriptDynamicValuesOutputs(
-            documents["defold-script-dynamic-values-recipe-facts.json"],
-          ).target,
-        }
-      : {}),
-    ...(compiler.sdk?.["script/fixed-tuple-target-support.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/fixed-tuple-target-support.ts": renderScriptFixedTuplesOutputs(
-            documents["defold-script-fixed-tuples-recipe-facts.json"],
-          ).target,
-        }
-      : {}),
-    ...(compiler.sdk?.["script/overload-dispatch-target-support.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/overload-dispatch-target-support.ts": renderScriptOverloadDispatchOutputs(
-            documents["defold-script-overload-dispatch-recipe-facts.json"],
-          ).target,
-        }
-      : {}),
-    ...(compiler.sdk?.["script/table-record-bindings.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/table-record-bindings.ts": renderScriptTableRecordOutputs(
-            documents["defold-script-table-record-recipe-facts.json"],
-          ).target,
-        }
-      : {}),
-    ...(compiler.sdk?.["script/value-tail-target-support.ts"]?.mode === "render-and-verify"
-      ? {
-          "script/value-tail-target-support.ts": renderScriptValueTailOutputs(
-            documents["defold-script-value-tail-recipe-facts.json"],
-          ).target,
-        }
-      : {}),
-    ...(compiler.sdk?.["dmsdk/named-scalar.ts"]?.mode === "render-and-verify"
-      ? {
-          "dmsdk/named-scalar.ts": generateDmSdkNamedScalar(compiler.sdk["dmsdk/named-scalar.ts"].recipeInput),
-        }
-      : {}),
-    ...(compiler.sdk?.["dmsdk/borrowed-handle.ts"]?.mode === "render-and-verify"
-      ? { "dmsdk/borrowed-handle.ts": renderDmSdkBorrowedHandleSdk(documents) }
-      : {}),
-    ...(compiler.sdk?.["dmsdk/cstring-value.ts"]?.mode === "render-and-verify"
-      ? {
-          "dmsdk/cstring-value.ts": renderDmSdkCStringValueOutputs(
-            documents["defold-dmsdk-cstring-value-recipe-facts.json"],
-          ).typescript,
-        }
-      : {}),
-    ...(compiler.sdk?.["dmsdk/enum-value.ts"]?.mode === "render-and-verify"
-      ? {
-          "dmsdk/enum-value.ts": renderDmSdkEnumValueOutputs(documents["defold-dmsdk-enum-value-recipe-facts.json"])
-            .typescript,
-        }
-      : {}),
-    ...(compiler.sdk?.["dmsdk/scratch-scalar-out.ts"]?.mode === "render-and-verify"
-      ? { "dmsdk/scratch-scalar-out.ts": renderDmSdkScratchScalarOutSdk(documents) }
-      : {}),
-    "dmsdk/scalar.ts": renderDmSdkScalarSdk(documents),
-    "dmsdk/universal.ts": generateDmSdkUniversal(documents["defold-dmsdk-universal-bindings.json"]),
-    "dmsdk/browser-arena.ts": generateDmSdkBrowserArena(documents["defold-dmsdk-universal-bindings.json"]),
   };
-  const sdk = compiler.sdk ?? {};
-  const realizedSdk = {};
-  const realizedOutputs = {};
-  const writes = [];
-  for (const [relative, record] of Object.entries(sdk).sort(([left], [right]) => left.localeCompare(right))) {
+  for (const [relative, output] of Object.entries(SDK_RENDERERS)) {
+    const record = compiler.sdk?.[relative];
+    if (record?.mode !== "render-and-verify") continue;
+    rendered[relative] = output.render(documents, record, compiler.realizationRecipes.sdk?.[relative]);
+  }
+  return rendered;
+}
+
+function realizedOutputRecord(relative, record, source, revision) {
+  const canonicalSource = source.split(revision).join(DEFOLD_REVISION_TOKEN);
+  const actual = sha256(canonicalSource);
+  if (record.mode !== "render-and-verify" && actual !== record.sha256) {
+    throw new Error(`${relative}: materialized SHA-256 ${actual} does not match policy ${record.sha256}`);
+  }
+  return { mode: record.mode, sha256: actual };
+}
+
+async function materializeSdkOutputs(compiler, rendered, revision, write) {
+  const realized = {};
+  for (const [relative, record] of Object.entries(compiler.sdk ?? {}).sort(([left], [right]) =>
+    left.localeCompare(right),
+  )) {
     const expectedRecipe =
       record.mode === "render-and-verify"
         ? SDK_RECIPES[relative]
         : record.mode === "authenticated-compatibility-source"
           ? "sdk.compatibility-source.copy.v1"
           : undefined;
-    if (!expectedRecipe || !isSupportedSdkRecipe(relative, recipes.sdk?.[relative], expectedRecipe)) {
-      throw new Error(`${relative}: unsupported SDK realization recipe ${JSON.stringify(recipes.sdk?.[relative])}`);
+    if (
+      !expectedRecipe ||
+      !isSupportedSdkRecipe(relative, compiler.realizationRecipes.sdk?.[relative], expectedRecipe)
+    ) {
+      throw new Error(
+        `${relative}: unsupported SDK realization recipe ${JSON.stringify(compiler.realizationRecipes.sdk?.[relative])}`,
+      );
     }
     const source = record.mode === "render-and-verify" ? rendered[relative] : record.source;
-    if (typeof source !== "string")
+    if (typeof source !== "string") {
       throw new Error(
         `${relative}: policy SDK record has no ${record.mode === "render-and-verify" ? "local renderer" : "authenticated source"}`,
       );
-    const canonicalSource = source.split(revision).join(DEFOLD_REVISION_TOKEN);
-    const actual = sha256(canonicalSource);
-    if (record.mode !== "render-and-verify" && actual !== record.sha256)
-      throw new Error(`${relative}: materialized SHA-256 ${actual} does not match policy ${record.sha256}`);
-    realizedSdk[relative] = { mode: record.mode, sha256: actual };
-    if (await writeStable(path.join(outputRoot, "sdk", "generated", relative), source, outputBoundary))
-      writes.push(`sdk/generated/${relative}`);
+    }
+    realized[relative] = realizedOutputRecord(relative, record, source, revision);
+    await write(`sdk/generated/${relative}`, source);
   }
-  for (const [relative, value] of Object.entries(documents).sort(([left], [right]) => left.localeCompare(right))) {
-    if (await writeStable(path.join(outputRoot, "ir", relative), json(value), outputBoundary))
-      writes.push(`ir/${relative}`);
+  return realized;
+}
+
+async function materializeRevisionOutputs(compiler, documents, revision, write) {
+  const realized = {};
+  for (const [relative, record] of Object.entries(compiler.outputs ?? {}).sort(([left], [right]) =>
+    left.localeCompare(right),
+  )) {
+    const source =
+      record.mode === "render-and-verify" ? generateRevisionOutput(relative, record.recipe, documents) : record.source;
+    if (typeof source !== "string") throw new Error(`${relative}: compiler-output recipe has no source`);
+    realized[relative] = { ...realizedOutputRecord(relative, record, source, revision), recipe: record.recipe };
+    await write(`repository/${relative}`, source);
   }
+  return realized;
+}
+
+async function materializeAuthenticatedGraph(resolvedPolicy, write) {
   const sealedPolicyRoot = sealObject(resolvedPolicy.policy);
   const declaredPolicyRoot = resolvedPolicy?.entry?.policyRoot ?? resolvedPolicy?.policy?.rootHash ?? null;
   if (sealedPolicyRoot.hash !== declaredPolicyRoot) {
     throw new Error("Materialized policy root does not match its content-addressed index entry");
   }
-  if (await writeStable(path.join(outputRoot, "policy-root.json"), sealedPolicyRoot.bytes, outputBoundary)) {
-    writes.push("policy-root.json");
-  }
+  await write("policy-root.json", sealedPolicyRoot.bytes);
   const sealedCompilerObject = sealObject(compilerObject(resolvedPolicy));
   if (sealedCompilerObject.hash !== resolvedPolicy.policy.subtrees?.["@compiler"]) {
     throw new Error("Compiler surface does not match the object authenticated by the policy root");
   }
-  if (await writeStable(path.join(outputRoot, "compiler-object.json"), sealedCompilerObject.bytes, outputBoundary)) {
-    writes.push("compiler-object.json");
+  await write("compiler-object.json", sealedCompilerObject.bytes);
+  return declaredPolicyRoot;
+}
+
+async function materializeArtifacts(artifacts, toolchain, revision, write) {
+  if (!artifacts) return { artifactsSource: null, nativeArtifactStatus: "absent" };
+  if (artifacts.kind !== "deherm.policy.artifacts" || artifacts.defoldRevision !== revision) {
+    throw new Error("Published artifact mapping does not describe the materialized Defold revision");
   }
+  const projection = projectArtifactsForToolchain(artifacts, toolchain);
+  const artifactsSource = json(projection.artifacts);
+  await write("ir/defold-artifacts.json", artifactsSource);
+  return { artifactsSource, nativeArtifactStatus: projection.nativeStatus };
+}
+
+/**
+ * Materialize one complete, revision-keyed engine surface from authenticated
+ * policy objects and compiler code shipped in the npm package.
+ *
+ * Policy objects authenticate source-derived facts and recipes. Package-owned
+ * emitters render code; the local descriptor records those emitted bytes. Only
+ * authenticated compatibility-source copies retain producer byte identities.
+ */
+export async function materializePolicySurface(resolvedPolicy, options = {}) {
+  const revision = String(options.revision ?? resolvedPolicy?.revision ?? "").toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error(`Invalid Defold revision ${JSON.stringify(revision)}`);
+  const outputRoot = path.resolve(options.outputRoot);
+  const outputBoundary = path.resolve(options.outputBoundary ?? outputRoot);
+  await assertNoSymlinkComponents(outputBoundary, outputRoot);
+  const compiler = resolveCompilerSurface(resolvedPolicy, revision);
+  const toolchain = toolchainObject(resolvedPolicy, revision);
+  const documents = await prepareSurfaceDocuments(compiler, revision);
+  const rendered = renderSdkSources(compiler, documents);
+  const writes = [];
+  async function write(relative, source) {
+    if (await writeStable(path.join(outputRoot, relative), source, outputBoundary)) writes.push(relative);
+  }
+  const realizedSdk = await materializeSdkOutputs(compiler, rendered, revision, write);
+  for (const [relative, value] of Object.entries(documents).sort(([left], [right]) => left.localeCompare(right))) {
+    await write(`ir/${relative}`, json(value));
+  }
+  const declaredPolicyRoot = await materializeAuthenticatedGraph(resolvedPolicy, write);
   const toolchainSource = json(toolchain);
-  if (await writeStable(path.join(outputRoot, "ir", "defold-toolchain.json"), toolchainSource, outputBoundary)) {
-    writes.push("ir/defold-toolchain.json");
-  }
-  let artifactsSource = null;
-  let nativeArtifactStatus = "absent";
-  if (options.artifacts) {
-    if (options.artifacts.kind !== "deherm.policy.artifacts" || options.artifacts.defoldRevision !== revision) {
-      throw new Error("Published artifact mapping does not describe the materialized Defold revision");
-    }
-    const projection = projectArtifactsForToolchain(options.artifacts, toolchain);
-    nativeArtifactStatus = projection.nativeStatus;
-    artifactsSource = json(projection.artifacts);
-    if (await writeStable(path.join(outputRoot, "ir", "defold-artifacts.json"), artifactsSource, outputBoundary)) {
-      writes.push("ir/defold-artifacts.json");
-    }
-  }
-  const outputs = compiler.outputs ?? {};
-  for (const [relative, record] of Object.entries(outputs).sort(([left], [right]) => left.localeCompare(right))) {
-    const source =
-      record.mode === "render-and-verify" ? generateRevisionOutput(relative, record.recipe, documents) : record.source;
-    if (typeof source !== "string") throw new Error(`${relative}: compiler-output recipe has no source`);
-    const canonicalSource = source.split(revision).join(DEFOLD_REVISION_TOKEN);
-    const actual = sha256(canonicalSource);
-    if (record.mode !== "render-and-verify" && actual !== record.sha256) {
-      throw new Error(`${relative}: materialized SHA-256 ${actual} does not match policy ${record.sha256}`);
-    }
-    realizedOutputs[relative] = { mode: record.mode, sha256: actual, recipe: record.recipe };
-    const destination = path.join(outputRoot, "repository", relative);
-    if (await writeStable(destination, source, outputBoundary)) writes.push(`repository/${relative}`);
-  }
+  await write("ir/defold-toolchain.json", toolchainSource);
+  const { artifactsSource, nativeArtifactStatus } = await materializeArtifacts(
+    options.artifacts,
+    toolchain,
+    revision,
+    write,
+  );
+  const realizedOutputs = await materializeRevisionOutputs(compiler, documents, revision, write);
 
   const descriptor = {
     schemaVersion: 2,
@@ -911,7 +914,6 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
     sdkTreeSha256: manifestTreeSha256(realizedSdk),
     outputTreeSha256: manifestTreeSha256(realizedOutputs),
   };
-  if (await writeStable(path.join(outputRoot, "surface.json"), json(descriptor), outputBoundary))
-    writes.push("surface.json");
+  await write("surface.json", json(descriptor));
   return { revision, outputRoot, descriptor, written: writes };
 }
