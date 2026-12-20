@@ -161,6 +161,7 @@ failure as well as success. No new policy-publication gate is introduced.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AutomationBridge, waitForObservation } from "@ts-defold/deherm/testing";
+import { protocol } from "./build/automation/protocol.mjs";
 
 test("pause", async () => {
   const game = new AutomationBridge("http://127.0.0.1:8001", { protocol });
@@ -203,3 +204,15 @@ actual canvas input and explicit game observations. The native HTTP extension is
 not an HTML5 backend. [Issue 154](https://github.com/ts-defold/deherm/issues/154)
 tracks that separate installed-package runtime gate; a build/launch alone must
 not be promoted to browser gameplay evidence.
+
+The source-generated routing correction was subsequently exercised from archive
+`0ca0bb0aab67079fb4ce3e4beb3a58d629ff4062cfda3c481f2c37fc89aaa1ad`
+(producer commit `09e88c5a`). The installed CLI generated its protocol directly
+from Bob's resolved 2.7.0 dependency ZIP: 34 operations, zero source diagnostics.
+The controller typechecked its generated method keys and rejected `POST /frame`
+as intended. All six native gameplay phases and pixel checks passed in 9.35s;
+run identity `a95a6cda-f374-4fa1-8b4e-9e828faa0609`. The protocol IR is retained as
+`build/snake-gameplay/automation-protocol.json`. This supersedes the handwritten
+route authority of the first experiment, while retaining transport and semantic
+waits as explicitly maintained testing tooling. It does not establish browser
+execution or source-derived JSON payload schemas.

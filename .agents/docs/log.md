@@ -10611,3 +10611,12 @@ remain handwritten tooling. Do not claim payload-schema extraction or Lua-module
 runtime integration from HTTP route generation. Source interpreter inspection
 independently found all six registered in-game Lua methods; the project metadata
 join still needs that separate source-first integration.
+
+Installed-package generated-routing proof passed: archive `0ca0bb0a…`, producer
+`09e88c5a`, cold SDK generation, game build, installed CLI HTTP generation from
+Bob's actual extension ZIP, generated operation type checks, then all six native
+Snake phases and board pixels in 9.35s. Run `a95a6cda-f374-4fa1-8b4e-9e828faa0609`;
+protocol IR retained alongside screenshots. The full CLI suite passes 200 tests,
+and focused CLI/automation/release contracts pass 62. The first aggregate attempt
+caught an unused negative-test type alias; exporting that test type corrected lint
+without changing package/runtime behavior. The aggregate rerun is still pending.
