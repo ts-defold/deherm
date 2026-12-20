@@ -21,8 +21,8 @@
   "entries": [
     {
       "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
-      "policyRoot": "032ca75c84c5da64e3f566dfd1334711e462c6cd0b4dd6d8ea4d3e4f21aa849f",
-      "generator": "sha256:856052d29fced6de1cd707e0cddf89d58339e202031a9a1f4ebd6ff4082b064c",
+      "policyRoot": "2576aa1bce30a8f8f3586f7551e62477da407e1d462394ea7d89dba99773535e",
+      "generator": "sha256:7a426870ab17fd3dac064a3f9fbd60cce93c5702eba4ce4c7bc13aba73945514",
       "realizer": {
         "minimumPackageVersion": "0.1.0",
         "requiredCapabilities": [
@@ -66,6 +66,7 @@
           "policy.compiler-document.copy-json.v1",
           "policy.compiler-document.defold-value-layouts.v2",
           "policy.compiler-document.dmsdk-universal.v2",
+          "policy.compiler-owned-outputs.v1",
           "policy.compiler-surface.references.v1",
           "policy.content-addressed-graph.v1",
           "sdk.dmsdk.borrowed-handle.render.v1",

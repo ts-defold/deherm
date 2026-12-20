@@ -311,3 +311,9 @@ export function renderDmSdkScratchScalarOutOutputs(recipeFacts) {
     [DMSDK_SCRATCH_SCALAR_OUT_OUTPUTS.staticHermes, renderStaticHermes()],
   ]);
 }
+
+// These templates have no revision-dependent inputs.
+export const DMSDK_SCRATCH_SCALAR_OUT_STABLE_OUTPUTS = Object.freeze({
+  [DMSDK_SCRATCH_SCALAR_OUT_OUTPUTS.jsiHeader]: renderJsiHeader(),
+  [DMSDK_SCRATCH_SCALAR_OUT_OUTPUTS.staticHermes]: renderStaticHermes(),
+});

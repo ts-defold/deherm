@@ -60,6 +60,7 @@ import { renderScriptFixedTuplesOutputs } from "./script-fixed-tuples-output-emi
 import { renderScriptOverloadDispatchOutputs } from "./script-overload-dispatch-output-emitter.mjs";
 import { renderScriptTableRecordOutputs } from "./script-table-record-output-emitter.mjs";
 import { renderScriptValueTailOutputs } from "./script-value-tail-output-emitter.mjs";
+import { POLICY_EMITTER_IDENTITY } from "./policy-emitter-identity.mjs";
 
 const SCRIPT_IR = "defold-script-api-ir.json";
 const SCRIPT_CONSTANT_LOWERING = "defold-script-constant-lowering.json";
@@ -192,6 +193,7 @@ export function policySurfaceRealizationIdentity({ entry, packageVersion, artifa
   const compiler = {
     package: "@ts-defold/deherm",
     version: packageVersion,
+    emitter: POLICY_EMITTER_IDENTITY,
     generator: entry.generator,
     capabilities: [...entry.realizer.requiredCapabilities].sort(),
   };
@@ -483,7 +485,7 @@ export function resolveCompilerSurface(resolvedPolicy, revision) {
     confinedRelativePath(relative, "SDK output", ".ts");
     if (
       !record ||
-      !/^[0-9a-f]{64}$/u.test(record.sha256 ?? "") ||
+      (record.mode !== "render-and-verify" && !/^[0-9a-f]{64}$/u.test(record.sha256 ?? "")) ||
       record.recipe !== recipes.sdk?.[relative] ||
       !Array.isArray(record.inputs) ||
       record.inputs.some((input) => !(input in documentEntries))
@@ -526,7 +528,7 @@ export function resolveCompilerSurface(resolvedPolicy, revision) {
     const inputs = record?.inputs ?? [];
     if (
       !record ||
-      !/^[0-9a-f]{64}$/u.test(record.sha256 ?? "") ||
+      (record.mode !== "render-and-verify" && !/^[0-9a-f]{64}$/u.test(record.sha256 ?? "")) ||
       record.recipe !== recipes.outputs?.[relative] ||
       !Array.isArray(inputs) ||
       inputs.some((input) => !(input in documentEntries))
@@ -644,9 +646,9 @@ export async function realizeCompilerDocuments(input) {
  * Materialize one complete, revision-keyed engine surface from authenticated
  * policy objects and compiler code shipped in the npm package.
  *
- * SDK and repository files are rendered locally and checked against policy
- * hashes. The policy carries source-derived facts and expected output digests;
- * package-owned emitters carry the stable rendering machinery.
+ * Policy objects authenticate source-derived facts and recipes. Package-owned
+ * emitters render code; the local descriptor records those emitted bytes. Only
+ * authenticated compatibility-source copies retain producer byte identities.
  */
 export async function materializePolicySurface(resolvedPolicy, options = {}) {
   const revision = String(options.revision ?? resolvedPolicy?.revision ?? "").toLowerCase();
@@ -810,6 +812,8 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
     "dmsdk/browser-arena.ts": generateDmSdkBrowserArena(documents["defold-dmsdk-universal-bindings.json"]),
   };
   const sdk = compiler.sdk ?? {};
+  const realizedSdk = {};
+  const realizedOutputs = {};
   const writes = [];
   for (const [relative, record] of Object.entries(sdk).sort(([left], [right]) => left.localeCompare(right))) {
     const expectedRecipe =
@@ -828,8 +832,9 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
       );
     const canonicalSource = source.split(revision).join(DEFOLD_REVISION_TOKEN);
     const actual = sha256(canonicalSource);
-    if (actual !== record.sha256)
+    if (record.mode !== "render-and-verify" && actual !== record.sha256)
       throw new Error(`${relative}: materialized SHA-256 ${actual} does not match policy ${record.sha256}`);
+    realizedSdk[relative] = { mode: record.mode, sha256: actual };
     if (await writeStable(path.join(outputRoot, "sdk", "generated", relative), source, outputBoundary))
       writes.push(`sdk/generated/${relative}`);
   }
@@ -876,9 +881,10 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
     if (typeof source !== "string") throw new Error(`${relative}: compiler-output recipe has no source`);
     const canonicalSource = source.split(revision).join(DEFOLD_REVISION_TOKEN);
     const actual = sha256(canonicalSource);
-    if (actual !== record.sha256) {
+    if (record.mode !== "render-and-verify" && actual !== record.sha256) {
       throw new Error(`${relative}: materialized SHA-256 ${actual} does not match policy ${record.sha256}`);
     }
+    realizedOutputs[relative] = { mode: record.mode, sha256: actual, recipe: record.recipe };
     const destination = path.join(outputRoot, "repository", relative);
     if (await writeStable(destination, source, outputBoundary)) writes.push(`repository/${relative}`);
   }
@@ -889,6 +895,7 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
     defoldRevision: revision,
     policyRoot: declaredPolicyRoot,
     compilerObjectSha256: resolvedPolicy.policy.subtrees?.["@compiler"] ?? null,
+    emitter: POLICY_EMITTER_IDENTITY,
     realization: options.realization ?? null,
     documents: Object.keys(documents).sort(),
     ir: Object.fromEntries(
@@ -899,31 +906,10 @@ export async function materializePolicySurface(resolvedPolicy, options = {}) {
     toolchainSha256: sha256(toolchainSource),
     artifactsSha256: artifactsSource ? sha256(artifactsSource) : null,
     nativeArtifactStatus,
-    sdk: Object.fromEntries(
-      Object.entries(sdk)
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([name, value]) => [
-          name,
-          {
-            mode: value.mode,
-            sha256: value.sha256,
-          },
-        ]),
-    ),
-    outputs: Object.fromEntries(
-      Object.entries(outputs)
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([name, value]) => [
-          name,
-          {
-            mode: value.mode,
-            sha256: value.sha256,
-            recipe: value.recipe,
-          },
-        ]),
-    ),
-    sdkTreeSha256: manifestTreeSha256(sdk),
-    outputTreeSha256: manifestTreeSha256(outputs),
+    sdk: realizedSdk,
+    outputs: realizedOutputs,
+    sdkTreeSha256: manifestTreeSha256(realizedSdk),
+    outputTreeSha256: manifestTreeSha256(realizedOutputs),
   };
   if (await writeStable(path.join(outputRoot, "surface.json"), json(descriptor), outputBoundary))
     writes.push("surface.json");

@@ -1,49 +1,9 @@
-// Reviewed inputs, and the revision their review was performed against.
-//
-// A hand-authored policy under `packages/bindings/overrides/` is *reviewed
-// evidence*: a person read the engine's C source at one Defold revision and
-// wrote down what they found. Every such file therefore names the revision it
-// was reviewed against, and every generator that consumes one has always
-// refused to generate for a different revision.
-//
-// That refusal is correct for ordinary generation and it is what `pnpm check`
-// relies on. It is also what made deriving *another* revision impossible: the
-// nightly repins `upstream.lock`, regenerates the surface, and the first
-// generator to read a reviewed override refuses, because the override still
-// names the pinned revision. See `.agents/docs/decisions/layered-api-policy-cache.md`
-// ("The nightly job").
-//
-// ── What this module changes, and what it deliberately does not ────────────
-//
-// It does not delete the comparison and it does not compare against something
-// weaker. The comparison is still "the reviewed revision against the revision
-// BEING GENERATED", and in every ordinary generation an inequality is still a
-// hard failure with both revisions named.
-//
-// The one thing it adds is that a *declared derivation* of one named revision -
-// `scripts/derive-revision.mjs`, which works in a scratch workspace and never
-// in the committed tree - may CARRY a review forward, and carrying is:
-//
-//   * opt-in, per invocation (`--carry-reviews`);
-//   * scoped to exactly one revision, named in the environment, so a stale
-//     export cannot silently license a different derivation;
-//   * recorded, to a ledger the derivation reports and a reviewer reads; and
-//   * never a substitute for the substantive checks. Each of these generators
-//     re-verifies its reviewed input against the revision being derived - the
-//     anchors of every cited Defold source file, the expected route and feature
-//     censuses, the membership of every reviewed route id in the mechanically
-//     discovered one. Those run unchanged and are strictly stronger than a
-//     string comparison: they read that revision's bytes.
-//
-// ── What a moved source file is, and is not ────────────────────────────────
-//
-// It is NOT a failure. A cited Defold file whose bytes changed is the ordinary
-// outcome of a Defold release, and generating for that change is this project's
-// entire job. A changed hash means a new policy entry for that revision, so we
-// know how to emit code for it and can add, remove or swap an entry per
-// version. It never blocks a release. `observeReviewedSource` below therefore
-// classifies and reports rather than throwing, and `scripts/lib/revision-audit.mjs`
-// explains the three classifications and what each does to what we emit.
+// Historical optimization reviews are evidence, not release permissions.
+// The selected Defold source is authoritative. A revision mismatch is audited;
+// callers check structural facts before specializing and otherwise retain the
+// generic route. Missing/moved anchors withdraw only their specialization.
+// Explicit derivation environment identities must still match the selected
+// source, because joining different revisions is a real generator defect.
 
 import { appendFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -56,7 +16,7 @@ const REVISION = /^[0-9a-f]{40}$/;
 /** The revision a declared derivation is deriving, if this process is inside one. */
 export const DERIVED_REVISION_ENV = "DEHERM_DERIVED_REVISION";
 
-/** Where a carried review is recorded. A carry with nowhere to be recorded is refused. */
+/** Optional historical-review audit ledger. Reporting never grants or denies generation. */
 export const CARRIED_REVIEW_LEDGER_ENV = "DEHERM_CARRIED_REVIEW_LEDGER";
 
 export function isDefoldRevision(value) {
@@ -78,7 +38,7 @@ export function declaredDerivation(env = process.env) {
 }
 
 /**
- * Assert that a reviewed input speaks for the revision being generated.
+ * Audit a historical review against the source revision being generated.
  *
  * @param {object} options
  * @param {string} options.input      repository-relative path of the reviewed file
@@ -99,16 +59,8 @@ export function assertReviewedRevision({ input, reviewed, derived, detail, env =
   if (reviewed === derived) return { carried: false, input, reviewed, derived };
 
   const derivation = declaredDerivation(env);
-  if (derivation !== derived) {
-    throw new Error(
-      `${input} was reviewed against Defold ${reviewed}, but ${derived} is being generated` +
-        (detail ? ` (${detail})` : "") +
-        ".\n" +
-        "A reviewed input speaks only for the revision it was read at. Re-review it against the " +
-        "revision being generated, or derive that revision with " +
-        `"node scripts/derive-revision.mjs --revision ${derived} --carry-reviews", which derives ` +
-        "into a scratch workspace and records every carried review for a reviewer.",
-    );
+  if (derivation !== null && derivation !== derived) {
+    throw new Error(`${input}: declared derivation ${derivation} does not match selected Defold ${derived}`);
   }
 
   // The carry is recorded, always - to the ledger when a derivation named one,
@@ -239,13 +191,11 @@ export async function loadReviewedSources({ input, defoldRoot, evidence, reviewe
  * `if (bindings.length !== 90)`. Those numbers are evidence: a person counted
  * them at one revision.
  *
- * In an ORDINARY generation a disagreement is a real regression in this tree
- * and stays a hard failure. It is most of what `pnpm check` is for, and nothing
- * here weakens it.
- *
- * Inside a DECLARED DERIVATION of another revision the same comparison says
- * only that Defold changed, which is the thing the derivation exists to
- * measure. Asserting it there turned every engine change into a refusal:
+ * A historical count is never the authority for a source-derived surface,
+ * including when compiler improvements discover more at the pinned revision.
+ * Internal consistency checks compare report counts with their own rows; this
+ * helper compares an old observation with a new observation and only reports.
+ * Asserting it turned every engine change into a refusal:
  * deriving 1.13.1 stopped at "Expected 90 scalar bindings, got 117", where 117
  * is not an error but the answer. So there the count becomes an observation and
  * the difference is reported.
@@ -259,12 +209,6 @@ export async function loadReviewedSources({ input, defoldRoot, evidence, reviewe
 export function expectReviewedCount({ input, label, expected, observed, env = process.env }) {
   if (expected === observed) return { agreed: true, expected, observed };
   const derived = declaredDerivation(env);
-  if (!derived) {
-    throw new Error(
-      `${input}: ${label} expected ${expected}, found ${observed}. ` +
-        "This is an ordinary generation, so nothing about Defold moved and this is a regression in this tree.",
-    );
-  }
   recordAudit({ input, id: label, status: MOVED, reason: "census", expected, observed, derived }, env);
   return { agreed: false, expected, observed };
 }
@@ -274,9 +218,8 @@ export function expectReviewedCount({ input, label, expected, observed, env = pr
  *
  * ── Why this one stays fatal, inside a derivation as well as outside ───────
  *
- * Every other pinned assumption in this module is demoted when a derivation is
- * declared, because it compares a REVIEW against a revision and a difference
- * there is the measurement. This one is not that. It compares two artifacts
+ * Historical review comparisons are observations in every generation mode.
+ * This check is different: it compares two artifacts
  * this repository derived, and a difference says they describe different
  * revisions of Defold. Joining them - accounting rows from one revision onto an
  * IR from another - does not produce a degraded surface, it produces a wrong

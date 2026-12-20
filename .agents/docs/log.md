@@ -1,5 +1,47 @@
 # Defold Hermes knowledge log
 
+## 2026-12-19 - Separate Defold facts from compiler output and audit release drift
+
+Reproduced the consumer failure with unchanged published stable policy
+`154f0ad9`: the previous emitter produces bridge digest `24161ba0`, whereas the
+fixed emitter produces `99c069be`. Refreshing pinned policy/goldens yesterday
+did not fix historical consumers. Rendered manifest records now carry recipes
+and inputs; local compiler receipts own output digests. Legacy producer digests
+are ignored only for rendered code. Authenticated input objects, artifact
+sidecars and compatibility-source copies retain exact integrity checks. Compiler
+source identity invalidates same-version materialization caches. Regression
+coverage preserves an old authenticated policy while changing both SDK and
+native renderers, checks local edit detection, and checks the new producer omits
+rendered-output hashes.
+
+The historical policy audit also found constant JSI headers incorrectly routed
+through data-dependent family emitters. Family-owned constant templates now
+render without unrelated revision facts. Source-census differences and historical
+review revisions are audit observations without an opt-in release permission;
+explicit mixed-revision joins remain errors. The source-evolution corpus found
+raw opaque-pointer extension signatures unnecessarily requiring record layout.
+Pointers now use the existing address ABI with namespace qualification and no
+pointee dereference. Thirty evolving C++ headers exercise actual parsing,
+production-source compilation and generated exact-call execution.
+
+Corrected operative guidance in AGENTS, the product/materialization/publication/
+layered-cache decisions, policy-store research and yesterday's fallback report.
+Input authentication and same-compiler deterministic-output checks remain valid;
+artwork/archive integrity rules and historical log entries were not erased.
+The reusable published-policy sweep needs no SDK/source archives and keeps only
+small receipts/output-independent caches. Initial unchanged-policy sweep found
+62 passes and eight constant-template failures. After the structural template
+fix, all 70 unchanged published policies pass, including newest alpha
+`3869b5a3`. The frozen-code sweep repeats this result. Packed npm smoke passes
+all three tests; a separate actual npm installation of the tarball consumes
+unchanged public stable and alpha policies successfully. Thirty extension source
+revisions compile and execute exact twins. Style and knowledge checks pass.
+Aggregate checks and fresh-alpha source derivation are still running; these
+observations are not live-engine or release-completion evidence. A fresh
+alpha attempt first refused an incorrectly selected local checkout (expected
+revision-join protection); retry uses the actual requested source revision.
+
+
 ## 2026-12-18 - Audit fallback coverage and property-test compiler lowering
 
 Added a source-driven all-family audit and fast-check properties over the real

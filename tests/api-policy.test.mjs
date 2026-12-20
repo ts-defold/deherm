@@ -796,8 +796,9 @@ test("policy roots carry only the realization capabilities their payload uses", 
   };
   const policy = buildPolicy(fixture({ compilerSurface }));
   assert.deepEqual(policy.root.realizer, {
-    minimumPackageVersion: "0.0.0",
+    minimumPackageVersion: "0.1.0",
     requiredCapabilities: [
+      "policy.compiler-owned-outputs.v1",
       "policy.compiler-surface.references.v1",
       "policy.content-addressed-graph.v1",
       "sdk.compatibility-source.copy.v1",

@@ -220,7 +220,8 @@ natural names before allocating suffixes. Enum C wrappers use the same allocator
 scalar and scratch TypeScript emission share it rather than maintaining separate
 collision rules. Newly allocated suffixes do not depend on traversal order,
 documentation or enum member values. Existing valid recipe spellings remain
-unchanged so historical policy output hashes still realize correctly. Tests compile colliding functions and verify
+unchanged for API stability; historical rendered-output hashes do not constrain
+new emitters. Tests compile colliding functions and verify
 their exact dispatch IDs/arguments, including reserved parameter synonyms.
 
 Historical graph verification is revision-at-a-time. The resolver passes each

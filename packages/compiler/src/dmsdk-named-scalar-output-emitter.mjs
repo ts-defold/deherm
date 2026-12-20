@@ -248,3 +248,10 @@ export function renderDmSdkNamedScalarOutputs(facts) {
     typescript: TYPESCRIPT,
   });
 }
+
+// These templates have no revision-dependent inputs.
+export const DMSDK_NAMED_SCALAR_STABLE_OUTPUTS = Object.freeze({
+  ["defold/defold_hermes/include/defold_hermes/generated_dmsdk_named_scalar_jsi.hpp"]: JSI_HEADER,
+  ["defold/defold_hermes/include/defold_hermes/generated_dmsdk_named_scalar_runtime.h"]: RUNTIME_HEADER,
+  ["defold/defold_hermes/src/generated_dmsdk_named_scalar_jsi.cpp"]: JSI_SOURCE,
+});

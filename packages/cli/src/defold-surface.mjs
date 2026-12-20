@@ -2,8 +2,8 @@
 // for one immutable engine revision.
 //
 // See `.agents/docs/decisions/layered-api-policy-cache.md`. Layer 0 is keyed by
-// the Defold revision alone and is produced once per revision, never per
-// `deherm generate`. The déherm package ships no layer-0 surface. A selected
+// the policy, compiler implementation and options. Unchanged inputs reuse the
+// materialization across `deherm generate` invocations. The déherm package ships no layer-0 surface. A selected
 // revision is resolved from a descriptor-backed user/project cache populated
 // from its authenticated policy. A repository checkout may expose its generated
 // tree only as a final contributor fallback; an npm package carries neither the
@@ -28,6 +28,7 @@ import path from "node:path";
 import { DEFOLD_REVISION_PATTERN } from "./defold-revision.mjs";
 import { DEFOLD_REVISION_TOKEN, sealObject } from "../../compiler/src/api-policy.mjs";
 import { BINDING_LOWERING_RECIPE_NAME } from "../../compiler/src/binding-lowering-plan-recipe.mjs";
+import { POLICY_EMITTER_IDENTITY } from "../../compiler/src/policy-emitter-identity.mjs";
 import {
   DMSDK_UNIVERSAL_OUTPUT_NAME,
   DMSDK_UNIVERSAL_RECIPE_FACTS_NAME,
@@ -145,8 +146,8 @@ async function verifyManifestTree({ root, manifest, descriptor, revision, label,
     const expected = manifest[relative];
     const described = descriptor[relative];
     if (
-      !/^[0-9a-f]{64}$/u.test(expected?.sha256 ?? "") ||
-      described?.sha256 !== expected.sha256 ||
+      !/^[0-9a-f]{64}$/u.test(described?.sha256 ?? "") ||
+      (expected.mode !== "render-and-verify" && described.sha256 !== expected.sha256) ||
       described?.mode !== expected.mode ||
       (includeRecipe && described?.recipe !== expected.recipe)
     ) {
@@ -154,11 +155,11 @@ async function verifyManifestTree({ root, manifest, descriptor, revision, label,
     }
     const source = await readFile(path.join(root, relative), "utf8");
     const canonicalSource = source.split(revision).join(DEFOLD_REVISION_TOKEN);
-    if (sha256(canonicalSource) !== expected.sha256) {
+    if (sha256(canonicalSource) !== described.sha256) {
       throw new Error(`${label} content is not authenticated by policy for ${relative}`);
     }
   }
-  return manifestTreeSha256(manifest);
+  return manifestTreeSha256(descriptor);
 }
 
 export function defoldSurfaceCacheHome(env = process.env, platform = process.platform, userHome = homedir()) {
@@ -319,6 +320,13 @@ async function layerProvides(candidate, revision) {
     ) {
       return { ok: false, missing: [], revision: descriptor.defoldRevision, error: "invalid surface descriptor" };
     }
+    if (descriptor.emitter !== POLICY_EMITTER_IDENTITY) {
+      return {
+        ok: false,
+        missing: [],
+        error: "cached surface belongs to a different compiler implementation; regenerate",
+      };
+    }
     if (
       candidate.expectedRealization &&
       (descriptor.policyRoot !== candidate.expectedRealization.policyRoot ||
@@ -435,7 +443,7 @@ async function layerProvides(candidate, revision) {
         label: "surface SDK",
       });
       if (descriptor.sdkTreeSha256 !== sdkTreeSha256) {
-        return { ok: false, missing: [], error: "surface SDK tree digest is not authenticated by policy" };
+        return { ok: false, missing: [], error: "surface SDK tree digest differs from its local realization receipt" };
       }
       const outputTreeSha256 = await verifyManifestTree({
         root: candidate.repositoryRoot,
@@ -446,7 +454,11 @@ async function layerProvides(candidate, revision) {
         includeRecipe: true,
       });
       if (descriptor.outputTreeSha256 !== outputTreeSha256) {
-        return { ok: false, missing: [], error: "surface output tree digest is not authenticated by policy" };
+        return {
+          ok: false,
+          missing: [],
+          error: "surface output tree digest differs from its local realization receipt",
+        };
       }
     } catch (error) {
       return { ok: false, missing: [], error: error.message };

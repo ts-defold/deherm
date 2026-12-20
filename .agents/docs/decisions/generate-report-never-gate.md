@@ -1,7 +1,7 @@
 ---
 type: Architecture Decision
 title: Generate, report, open issues - a generator never refuses
-description: Every documented route is emitted. A route the generator cannot verify ships marked unverified, with a generated test, an issue, and a doc annotation, because a refusal tells a user nothing and costs hand-written code at every Defold release.
+description: Every source-declared public route is emitted. A route the generator cannot verify ships marked unverified, with a generated test, an issue, and a doc annotation, because a refusal tells a user nothing and costs hand-written code at every Defold release.
 tags: [decision, generator, policy, verification, derivation, product]
 status: accepted
 generated: { by: agent/legacy, at: 2026-09-19T14:00:00-04:00 }
@@ -49,9 +49,11 @@ bug is found, fix the generator and regenerate.
 
 Concretely, and in order of what it forbids:
 
-**1. Never exclude a documented route.** Everything Defold documents is emitted.
-There is no "we decided not to bind this" - a decision like that is invisible to
-the person holding the API, and it is the judgement most likely to be wrong.
+**1. Emit every public route defined by Defold source.** Source declarations and
+registrations are authoritative. Carry deprecations; omit genuinely removed
+APIs. Documentation supplies descriptions and sugar, but neither adds an API
+absent from source nor suppresses one present there. An unknown optimization
+pattern never withholds a binding whose generic ABI is known.
 
 **2. Emit CI smoke machinery with every route.** The generator that emits a
 binding also places it in exactly one executable lane: universal runtime
@@ -87,11 +89,11 @@ generates, is provably broken:
   binding patterns against the IR that produced them. A disagreement means a
   half-written intermediate, which is true at any revision.
 
-* **An ordinary generation disagreeing with its own reviewed evidence.** At the
-  pinned revision nothing about Defold moved, so a count that does not match is
-  a regression in this tree. Inside a declared derivation of another revision
-  the same comparison only says Defold changed, which is the measurement being
-  taken, so there it is reported instead.
+* **Invalid source/ABI joins or corrupted authenticated inputs.** A report's
+  count must match its own rows and joined facts must name the same revision.
+  A historical review count, source anchor or producer output digest is not
+  such a consistency invariant. Declining an optimization retains the generic
+  route, in both pinned and newly derived revisions.
 
 Neither is a judgement about the engine. Both say our own output is wrong.
 

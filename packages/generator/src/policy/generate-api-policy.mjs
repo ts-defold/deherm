@@ -551,7 +551,9 @@ export async function derivePolicy(options = {}) {
               mode: locallyRenderedSdkSources.has(relative)
                 ? "render-and-verify"
                 : "authenticated-compatibility-source",
-              sha256: createHash("sha256").update(canonicalSource).digest("hex"),
+              ...(locallyRenderedSdkSources.has(relative)
+                ? {}
+                : { sha256: createHash("sha256").update(canonicalSource).digest("hex") }),
               inputs: locallyRenderedSdkInputs[relative] ?? [],
               recipeInput: sdkRecipeInputs[relative],
               source: locallyRenderedSdkSources.has(relative) ? undefined : canonicalSource,
@@ -570,7 +572,7 @@ export async function derivePolicy(options = {}) {
             relative,
             {
               mode: contract ? "render-and-verify" : "authenticated-compatibility-source",
-              sha256: createHash("sha256").update(canonicalSource).digest("hex"),
+              ...(contract ? {} : { sha256: createHash("sha256").update(canonicalSource).digest("hex") }),
               inputs: contract?.inputs ?? [],
               source: contract ? undefined : canonicalSource,
             },

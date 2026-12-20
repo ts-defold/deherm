@@ -216,6 +216,7 @@
     "check:docs-evidence": "node scripts/record-release-size-evidence.mjs --check && node scripts/record-transport-benchmark.mjs --check",
     "test:docs-site": "node --test tests/docs-site.test.mjs",
     "hydrate:policy-site": "node scripts/hydrate-policy-site.mjs",
+    "check:published-emitter-compatibility": "node scripts/check-published-emitter-compatibility.mjs",
     "check:policy-site": "node scripts/check-policy-site-resolution.mjs",
     "check:end-to-end": "node scripts/check-end-to-end.mjs",
     "plan:end-to-end": "node scripts/check-end-to-end.mjs --plan",

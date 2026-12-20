@@ -10,9 +10,10 @@ generated: { by: codex/gpt-5, at: 2026-09-17T17:55:00-04:00 }
 # Product contract
 
 Deherm is a tool, not a set of bindings hand-maintained by an agent. A user
-points the CLI at a Defold project and version; the tool discovers the matching
-SDK, reference docs, engine evidence, and project extensions, then emits the
-complete TypeScript/native/browser binding package.
+points the CLI at a Defold project and version. Policy creation extracts facts
+from matching Defold source/SDK/docs. The user's CLI consumes those published
+facts plus installed compiler algorithms and local extensions to emit the
+TypeScript/native/browser bindings; generation needs no upstream source checkout.
 
 ```sh
 npx @ts-defold/deherm generate --project .
@@ -24,10 +25,9 @@ required build input and cannot substitute for a deterministic rule.
 
 # The generator is the product, not its output
 
-No TypeScript, no binding source, and no type declaration is shipped. Users
-receive generators, and every artifact they consume is produced on their own
-machine from their own project, their own Defold revision, and their own
-third-party extensions.
+Revision-specific bindings and API facts are not fixed package resources.
+The package ships generic emitters, helpers and runtimes. Revision-specific
+bindings are generated locally from authenticated policy and project extensions.
 
 That inverts where correctness has to live. A defect in a generated file is a
 defect in one project; a defect in a generator reaches every project that runs
@@ -39,10 +39,12 @@ it, against inputs this repository has never seen. Concretely:
   `optional: true`, a call signature declared with `parameters:` but no
   `type: function`, and a one-entry `returns:` sequence. A generator that only
   handles the shapes in this repository's fixtures is not finished.
-* **Unparseable input must block, never degrade.** Emitting `any`, `unknown`, or
-  a guessed signature ships a wrong type to a user who has no way to know it is
-  wrong. An input the generator cannot decide is a machine-readable blocker with
-  a site and a reason, surfaced at generation time.
+* **Unknown optimization patterns use the generic path.** Recover declarations
+  and ABI facts using language tooling, then emit the best supported structural
+  lowering. Missing optimization proof retains the callable generic path and
+  reports an optimization opportunity. A genuinely unparseable declaration gets
+  a precise local diagnostic; it must not suppress unrelated APIs. Do not invent
+  a signature or equate unfamiliar source with an invalid API.
 * **Documentation is not authority.** Reference docs and `.script_api` describe
   intent; the Lua C registration and the C function body are what the engine
   actually exposes. Where they disagree, source wins and the disagreement is
@@ -74,9 +76,10 @@ data, tests, link manifests, and a per-symbol conformance ledger.
 
 The semantic overlay is data, not handwritten glue. Every entry names a stable
 symbol, the exact source claim it resolves, the Defold revision/range, and a
-content hash or structural predicate. Generation fails if its evidence moves,
-disappears, or no longer matches. Dead overlays and conflicting rules are
-errors.
+structural predicate. If optimization evidence moves or disappears, withdraw
+that specialization and retain the generic binding. Historical counts and
+review lists never override source. Reject contradictory generated joins or
+invalid ABI contracts, not normal upstream movement.
 
 # What may be handwritten
 
@@ -98,21 +101,23 @@ A backend family is product-ready only when a clean fixture can:
 1. select a fresh supported Defold revision;
 2. delete every generated artifact;
 3. run one documented CLI command;
-4. reproduce all artifacts byte-for-byte without source edits;
+4. reproduce output for the same policy/compiler/options without source edits;
 5. compile/link every supported target projection or record a precise blocker;
 6. run generated conformance tests and update no handwritten symbol list; and
 7. repeat offline from a verified local cache.
 
 Adding, removing, or moving an ordinary Defold API declaration may change the
 generated IR and artifacts; it may not require editing generator source. A
-new semantic shape may require one new general lowering rule. A genuinely
-ambiguous declaration may require one reviewed overlay entry. Both cases must
-be visible in the generation report.
+new optimization shape is reported while the generic binding remains available.
+A genuinely new language/ABI construct can require a general compiler capability;
+ordinary API additions, removals, moves and overloads cannot require per-symbol
+package edits.
 
-# Honest current boundary
+# Current verification boundary
 
-The repository already generates the full type surfaces, pattern ledgers, and
-descriptor tables mechanically. The first scalar execution slices still
-contain hand-authored family policy, source routing, representative tests, and
-one semantic override. They are validated template spikes, not evidence that
-the one-command API compiler is finished.
+Use the generated ABI/dispatch smoke, real-SDK compilation, property tests and
+unchanged historical-policy consumers as the compatibility bar. The
+[fallback audit](../research/compiler-fallback-property-audit.md) separates
+recipe coverage from backend execution limits. Live game scenarios add evidence;
+they are not one permission gate per Defold function. Rendered-byte goldens are
+local regression fixtures, never constraints imposed on users by old policies.

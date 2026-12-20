@@ -36,12 +36,14 @@ import {
 import { SCRIPT_URL_TARGET_SUPPORT_RECIPE_V1, SCRIPT_URL_TARGET_SUPPORT_RECIPE_V2 } from "./sdk/support-sdk.mjs";
 
 export const POLICY_SCHEMA_VERSION = 1;
+export const COMPILER_OWNED_OUTPUTS_CAPABILITY = "policy.compiler-owned-outputs.v1";
 
 // Capabilities are stable identifiers for package-owned realization algorithms.
 // A policy names the capabilities its source-derived data requires; adding a new
 // Defold revision does not require a package release unless that revision needs
 // a realization construct the installed package does not implement.
 export const POLICY_REALIZER_CAPABILITY_REGISTRY = Object.freeze({
+  [COMPILER_OWNED_OUTPUTS_CAPABILITY]: Object.freeze({ introducedInVersion: "0.1.0" }),
   "policy.content-addressed-graph.v1": Object.freeze({ introducedInVersion: "0.0.0" }),
   "policy.compiler-surface.references.v1": Object.freeze({ introducedInVersion: "0.0.0" }),
   "policy.compiler-document.copy-json.v1": Object.freeze({ introducedInVersion: "0.0.0" }),
@@ -152,6 +154,12 @@ export function buildPolicyRealizer({ compilerSurface, capabilityRegistry = POLI
   const required = new Set(["policy.content-addressed-graph.v1"]);
   if (compilerSurface) {
     required.add("policy.compiler-surface.references.v1");
+    if (
+      [...Object.values(compilerSurface.sdk ?? {}), ...Object.values(compilerSurface.outputs ?? {})].some(
+        ({ mode }) => mode === "render-and-verify",
+      )
+    )
+      required.add(COMPILER_OWNED_OUTPUTS_CAPABILITY);
     const recipes = compilerSurface.realizationRecipes;
     if (!recipes || typeof recipes !== "object")
       throw new Error("Compiler surface has no explicit realization recipes");
@@ -658,7 +666,7 @@ export function buildPolicy(inputs) {
       }
       const manifestRecord = {
         mode: record.mode,
-        sha256: record.sha256,
+        ...(record.mode === "authenticated-compatibility-source" ? { sha256: record.sha256 } : {}),
         recipe: compilerSurface.realizationRecipes.sdk[name],
         inputs: [...(record.inputs ?? [])],
       };
@@ -678,12 +686,12 @@ export function buildPolicy(inputs) {
     }
     const outputManifest = {};
     for (const [name, record] of Object.entries(normalizedOutputs).sort(([left], [right]) => (left < right ? -1 : 1))) {
-      if (!/^[0-9a-f]{64}$/u.test(record.sha256 ?? "")) {
+      if (record.mode === "authenticated-compatibility-source" && !/^[0-9a-f]{64}$/u.test(record.sha256 ?? "")) {
         throw new Error(`${name}: compiler output has no canonical SHA-256`);
       }
       const manifestRecord = {
         mode: record.mode,
-        sha256: record.sha256,
+        ...(record.mode === "authenticated-compatibility-source" ? { sha256: record.sha256 } : {}),
         recipe: compilerSurface.realizationRecipes.outputs[name],
         inputs: [...(record.inputs ?? [])],
       };

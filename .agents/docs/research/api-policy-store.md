@@ -39,7 +39,9 @@ bytes**, under policy root
 28 SDK entries, and 118 revision outputs are separate content-addressed objects,
 so they can be shared and the manifest can eventually drive lazy fetching. The
 installed compiler locally renders sixteen SDK files and twelve revision
-outputs and checks their hashes; 12 SDK files and 106 revision outputs remain
+outputs from authenticated facts and records their local hashes; producer
+hashes do not constrain package-owned rendering. In this historical cut,
+12 SDK files and 106 revision outputs remained
 visibly tagged authenticated compatibility sources. The 17,792,680-byte
 lowering plan is already reconstructed from 2,689,701 bytes of authenticated
 recipe facts. This split fixes the ownership and object-size boundary, but not

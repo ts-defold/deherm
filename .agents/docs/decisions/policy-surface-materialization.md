@@ -4,6 +4,9 @@ title: Materialize revision surfaces from policy plus the installed compiler
 description: Defines the immutable compiler/runtime boundary, revision policy facts, project outputs, and the clean-machine reconstruction proof.
 tags: [decision, generator, policy, compiler, sdk, distribution]
 status: accepted
+generated:
+  by: process:codex
+  at: 2026-12-20T02:13:23Z
 ---
 
 # Decision
@@ -56,8 +59,8 @@ an unexplained regression is a failed migration even when the implementation
 has fewer lines or the policy has fewer bytes. Optimization selection should
 become more structural and composable, not less capable.
 
-Each accepted migration must preserve old-policy compatibility and frozen
-old-pipeline byte equality while reporting separately: removed ownership seams,
+Each accepted migration must preserve old-policy input/ABI compatibility and
+review intentional changes to local output fixtures while reporting separately: removed ownership seams,
 new or removed compiler concepts, revision-specific exceptions, policy
 transfer bytes, realized bytes, and npm payload bytes. The first three decide
 whether the design improved; route-selection parity, allocation/frame evidence,
@@ -107,14 +110,14 @@ This is the release boundary:
   version labels. They describe machinery such as a schema reader or lowering
   recipe family and never encode route, namespace, or type names.
 
-A recipe identifier becomes an immutable byte-generation contract when a
-policy that names it is published. The installed compiler must continue to
-reproduce every authenticated output accepted by that recipe's published input
-shapes. Changing required inputs or emitted bytes requires a new recipe
-identifier and capability; the materializer retains the older implementation
-for cached and published policies. Direct renderer tests are insufficient for
-this boundary: compatibility tests must pass a content-addressed legacy graph
-through normal materialization and authenticate the resulting files.
+A recipe identifier defines its input schema and semantic/ABI contract, not
+one compiler implementation's output bytes. Compatible emitter fixes and
+optimizations apply to existing published policies without republishing them or
+preserving old buggy emitters. A new capability is needed for a genuinely new
+input/ABI construct, not changed formatting, generated symbol allocation or a
+correctness fix that preserves the recipe contract. Compatibility tests exercise
+unchanged historical policy graphs through the installed compiler and verify
+both the generated contracts and locally recorded output integrity.
 
 Pinned host compilers and native Hermes libraries are a separate distributable
 class. They never ship inside the npm package. Target-generated native config
@@ -207,7 +210,7 @@ policy”. The focused materialization/client suite passes 16/16, and
 realization contract. It restores the selected revision, resolves and validates
 the manifest's authenticated references, regenerates all 28 script and dmSDK
 TypeScript files and all 113 repository outputs from semantic documents or
-compact manifest facts, verifies their policy SHA-256 values, and records a
+compact manifest facts, records their actual local SHA-256 values, and writes a
 revision-keyed `surface.json` descriptor. The repository generator owns
 extraction, semantic selection, and policy production; it no longer owns the
 public materialization contract. Legacy compatibility-source records remain a
@@ -225,13 +228,14 @@ retained as circular test oracles.
 
 ## Cache reopen authentication
 
-A cached `surface.json` is an index and receipt, not an authority. Reopening a
-materialized surface authenticates every SDK and repository-output path against
-the compiler manifests sealed into the selected policy root. The filesystem
-inventory must match exactly, symlinks and unsupported entries are rejected,
-and every file is revision-abstracted before its content digest is checked.
-Changing both a cached file and its mutable descriptor therefore cannot bless
-the mutation.
+A cached `surface.json` is a local realization receipt. The authenticated
+policy defines the input facts, allowed output inventory and recipes. The
+installed compiler defines rendered bytes. Reopening checks that inventory,
+compiler implementation identity and actual output digests against the local
+receipt; it never compares rendered bytes with a historical producer digest.
+Compatibility-source copies remain authenticated against their policy digest.
+Explicit verification detects accidental generated-file edits; generated files
+are replaced rather than treated as user-authored inputs.
 
 The materialized IR retains the authenticated lowering-recipe facts. On every
 cache reopen, package compiler code regenerates the lowering plan and sentinel
@@ -423,7 +427,8 @@ is keyed by a confined POSIX-relative `.ts` output path. Each entry carries:
 
 * `mode`: `render-and-verify` or the temporary
   `authenticated-compatibility-source` migration mode;
-* `sha256`: the digest of revision-abstracted output bytes;
+* `sha256`: required only for authenticated compatibility-source copies;
+  legacy rendered-output hashes are ignored as historical producer observations;
 * `recipe`: the exact package capability that realizes the entry;
 * `inputs`: the compiler-document names consumed by a local renderer; and
 * `recipeInput`: optional compact revision facts for a local renderer; and
@@ -434,19 +439,20 @@ The companion compiler-document manifest maps each confined `.json` name to
 one authenticated object and repeats the selected recipe. The materializer
 rejects unsafe paths, absent objects, kind/name mismatches, unknown recipes,
 stale parallel recipe entries, undeclared inputs, source objects on locally
-rendered files, and output digests that do not match. `assertNoRevisionLeak`
+rendered files, and corrupted authenticated input/source-copy digests. `assertNoRevisionLeak`
 walks every sealed object, including both manifests and every referenced SDK
 source. Policy production additionally requires snapshot digests to be
 computed after replacing the Defold SHA with `${DEFOLD_REVISION}`, preventing a
 revision-bearing source from leaking indirectly through its digest.
 
-When a package emitter changes the bytes of a rendered SDK file, the
-checkout-backed SDK, frozen source-pipeline fixture, and content-addressed
-policy must be regenerated together. The materialization test checks every
-file against the fixture's byte count and digest; its rendered-byte total is
-derived from that fixture rather than maintained as a second hard-coded
-golden. A published policy made before the emitter change remains an
-independent immutable graph and cannot authenticate the new output bytes.
+When an emitter intentionally changes output bytes, update generator-owned
+checkout outputs and their reviewed fixtures through their owners. Do not
+regenerate or republish historical policies to make that compiler work. New
+policies omit rendered-output hashes entirely. Local realizations record the
+actual generated hashes and are keyed by policy, package/compiler implementation
+and options, so updating code rebuilds stale output once without downloading
+Defold sources. Policy authentication still protects immutable facts and source
+copies; it does not prescribe the installed compiler's emitted bytes.
 
 # Proven properties
 
@@ -492,3 +498,28 @@ same package/compiler implementation. The historical policy reconstructed all
 non-sentinel semantic IR documents equivalently. Routine revision changes therefore stay on
 the policy side of the boundary; an actually new recipe capability remains the
 explicit condition that can require a package upgrade.
+
+## Compiler updates and unchanged published policies
+
+`policy.compiler-owned-outputs.v1` declares that rendered manifest entries carry
+recipes and inputs, not producer-output digests. Older policies may still carry
+those digests; readers ignore them for rendered code. Compatibility-source
+copies remain authenticated byte copies. Input object and binary sidecar
+integrity requirements are unchanged.
+
+The local descriptor and realization identity include a compiler source digest.
+It covers sorted package implementation modules, normalizes checkout newlines,
+and excludes generated fixtures. It is computed once per process. Same-version
+compiler changes therefore invalidate a materialization without rehashing all
+outputs on every development ensure operation. Explicit verification checks the
+local output inventory and digests. An unchanged policy does not need republishing
+when a compatible compiler implementation changes.
+
+`pnpm check:published-emitter-compatibility` downloads authenticated published
+policy objects and materializes every indexed revision with the current package.
+It neither regenerates policies nor downloads Defold sources/SDKs. This network
+compatibility sweep complements the hermetic emitter-evolution regression and
+source-evolution compile/exact-call corpus. Constant templates are independently
+renderable without unrelated family recipe facts, including for historical policy
+layouts. A genuinely new input-schema/ABI capability still requires an explicit
+package upgrade; ordinary declaration or output-code changes do not.

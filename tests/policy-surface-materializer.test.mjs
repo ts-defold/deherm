@@ -37,6 +37,8 @@ import {
   SCRIPT_UNIVERSAL_VALUE_RECIPE,
   SCRIPT_VALUE_BINDING_RECIPE,
   STABLE_OUTPUT_RECIPE,
+  STABLE_REVISION_OUTPUTS,
+  generateRevisionOutput,
   revisionOutputContract,
 } from "../packages/compiler/src/revision-output-emitter.mjs";
 import {
@@ -52,6 +54,7 @@ import {
 } from "../packages/compiler/src/sdk/support-sdk.mjs";
 import { discoverCompilerSurfaceOutputs } from "../scripts/generate-api-policy.mjs";
 import { loadResolvedPolicy } from "../scripts/check-defold-revision-matrix.mjs";
+import { compilerEmitterIdentity, POLICY_EMITTER_IDENTITY } from "../packages/compiler/src/policy-emitter-identity.mjs";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const oldPipelineFixture = JSON.parse(
@@ -172,6 +175,50 @@ async function currentResolvedPolicy() {
   return (await loadResolvedPolicy(repositoryRoot)).resolved;
 }
 
+test("realization identity follows compiler code rather than upstream versions or generated fixtures", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "deherm-emitter-identity-"));
+  await writeFile(path.join(root, "emitter.mjs"), "export const shape = 1;\n");
+  const original = compilerEmitterIdentity(root);
+  await mkdir(path.join(root, "generated"));
+  await writeFile(path.join(root, "generated", "revision.mjs"), "export const defold = 30;\n");
+  assert.equal(compilerEmitterIdentity(root), original);
+  await writeFile(path.join(root, "emitter.mjs"), "export const shape = 1;\r\n");
+  assert.equal(compilerEmitterIdentity(root), original);
+  await writeFile(path.join(root, "emitter.mjs"), "export const shape = 2;\n");
+  assert.notEqual(compilerEmitterIdentity(root), original);
+  const policy = await currentResolvedPolicy();
+  const realization = policySurfaceRealizationIdentity({ entry: policy.entry, packageVersion: "0.1.0" });
+  assert.equal(realization.compiler.emitter, POLICY_EMITTER_IDENTITY);
+});
+
+test("published recipe inputs survive emitter changes in SDK and native output without republishing policy", async () => {
+  const resolved = structuredClone(await currentResolvedPolicy());
+  const compiler = resolved.objects.get("@compiler");
+  for (const records of [compiler.value.sdk.entries, compiler.value.outputs.entries]) {
+    for (const record of Object.values(records)) {
+      if (record.mode === "render-and-verify") assert.equal(Object.hasOwn(record, "sha256"), false);
+    }
+  }
+  const previousEmitter = sha256("// Output from an earlier compatible compiler implementation\n");
+  const sdkPath = "script/runtime.ts";
+  const nativePath = "packages/static-hermes/src/generated/script-typed-native-bridge.ts";
+  compiler.value.sdk.entries[sdkPath].sha256 = previousEmitter;
+  compiler.value.outputs.entries[nativePath].sha256 = previousEmitter;
+  resolved.policy.subtrees["@compiler"] = sealObject(compiler.value).hash;
+  resolved.entry.policyRoot = sealObject(resolved.policy).hash;
+  const policyRoot = resolved.entry.policyRoot;
+  const outputRoot = await mkdtemp(path.join(tmpdir(), "deherm-emitter-evolution-"));
+  const result = await materializePolicySurface(resolved, { outputRoot });
+  assert.equal(result.descriptor.policyRoot, policyRoot);
+  assert.notEqual(result.descriptor.sdk[sdkPath].sha256, previousEmitter);
+  assert.notEqual(result.descriptor.outputs[nativePath].sha256, previousEmitter);
+  assert.equal(compiler.value.outputs.entries[nativePath].sha256, previousEmitter);
+  const verified = await verifyMaterializedSurfaceRoot(outputRoot, resolved.revision);
+  assert.ok(verified.ok, verified.error);
+  await writeFile(path.join(outputRoot, "sdk/generated", sdkPath), "accidentally edited output\n");
+  assert.equal((await verifyMaterializedSurfaceRoot(outputRoot, resolved.revision)).ok, false);
+});
+
 test("an authenticated policy realizes an unseen enum group without source snapshots or a Defold checkout", async () => {
   const resolved = structuredClone(await currentResolvedPolicy());
   const compilerEntry = resolved.objects.get("@compiler");
@@ -198,7 +245,8 @@ test("an authenticated policy realizes an unseen enum group without source snaps
   const outputRoot = await mkdtemp(path.join(tmpdir(), "deherm-policy-new-enum-group-"));
   const materialized = await materializePolicySurface(resolved, { outputRoot });
   const source = await readFile(path.join(outputRoot, "repository", newPath), "utf8");
-  assert.equal(sha256(source), compiler.outputs.entries[newPath].sha256);
+  assert.equal(sha256(source), materialized.descriptor.outputs[newPath].sha256);
+  assert.equal(compiler.outputs.entries[newPath].sha256, undefined);
   assert.equal(materialized.descriptor.outputs[newPath].mode, "render-and-verify");
   assert.equal(materialized.descriptor.outputs[oldPath], undefined);
   const verified = await verifyMaterializedSurfaceRoot(outputRoot, resolved.revision);
@@ -657,7 +705,10 @@ test("authenticated policy materializes the complete generated SDK without a Def
     env: { DEHERM_CACHE_HOME: cacheRoot },
   });
   assert.ok(refusedSdkTamper.blocker, "a descriptor must not bless modified SDK source");
-  assert.match(refusedSdkTamper.searched[0].reason, /SDK descriptor contradicts|SDK content is not authenticated/u);
+  assert.match(
+    refusedSdkTamper.searched[0].reason,
+    /SDK descriptor contradicts|SDK content is not authenticated|SDK tree digest/u,
+  );
 
   await materializePolicySurface(policy, { outputRoot });
   const outputRelative = "packages/static-hermes/src/generated/script-vmath.ts";
@@ -674,7 +725,7 @@ test("authenticated policy materializes the complete generated SDK without a Def
   assert.ok(refusedOutputTamper.blocker, "a descriptor must not bless modified repository output");
   assert.match(
     refusedOutputTamper.searched[0].reason,
-    /repository output descriptor contradicts|repository output content is not authenticated/u,
+    /repository output descriptor contradicts|repository output content is not authenticated|output tree digest/u,
   );
 
   await materializePolicySurface(policy, { outputRoot });
@@ -969,4 +1020,13 @@ test("project surface materialization refuses symlink traversal outside its boun
     /refuses symbolic link/u,
   );
   assert.equal(await readFile(path.join(external, "sentinel.txt"), "utf8"), "unchanged\n");
+});
+
+// Old policies can request a stable template without carrying newer family facts.
+test("revision-independent templates do not require revision-family recipe data", async () => {
+  assert.ok(Object.keys(STABLE_REVISION_OUTPUTS).length > 0);
+  for (const [relative, expected] of Object.entries(STABLE_REVISION_OUTPUTS)) {
+    assert.equal(generateRevisionOutput(relative, STABLE_OUTPUT_RECIPE, {}), expected, relative);
+    assert.equal(expected, await readFile(path.join(repositoryRoot, relative), "utf8"), relative);
+  }
 });

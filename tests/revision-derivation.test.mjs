@@ -11,6 +11,7 @@ import {
   DERIVED_REVISION_ENV,
   assertReviewedRevision,
   declaredDerivation,
+  expectReviewedCount,
   observeReviewedSource,
 } from "../scripts/lib/reviewed-revision.mjs";
 import {
@@ -22,6 +23,20 @@ import {
   readAudit,
   renderAuditSummary,
 } from "../scripts/lib/revision-audit.mjs";
+
+test("thirty successive source censuses remain observations without a derivation permission flag", () => {
+  for (let release = 1; release <= 30; release += 1) {
+    const observed = 90 + release;
+    assert.deepEqual(
+      expectReviewedCount({ input: "source-census", label: "scalar routes", expected: 90, observed, env: {} }),
+      {
+        agreed: false,
+        expected: 90,
+        observed,
+      },
+    );
+  }
+});
 import { auditReviewedEvidence, evidencePath, reviewedClaims } from "../scripts/lib/reviewed-evidence.mjs";
 import { crossRevisionGenerationSteps } from "../scripts/check-cross-revision-derivation.mjs";
 import { currentRevisionMatrix, validateRevisionMatrix } from "../scripts/check-defold-revision-matrix.mjs";
@@ -211,11 +226,11 @@ test("a review that names the revision being generated is accepted unchanged", (
   assert.equal(result.carried, false);
 });
 
-test("a review that names another revision is refused, naming both revisions", () => {
-  assert.throws(
-    () => assertReviewedRevision({ input: "reviewed.json", reviewed: pinned, derived: other, env: {} }),
-    (error) => error.message.includes(pinned) && error.message.includes(other),
-  );
+test("a historical review is carried automatically without a release-permission flag", () => {
+  const result = assertReviewedRevision({ input: "reviewed.json", reviewed: pinned, derived: other, env: {} });
+  assert.equal(result.carried, true);
+  assert.equal(result.reviewed, pinned);
+  assert.equal(result.derived, other);
 });
 
 test("an unrelated environment cannot license a carry", () => {

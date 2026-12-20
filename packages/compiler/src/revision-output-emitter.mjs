@@ -1,3 +1,34 @@
+import {
+  DMSDK_SCRATCH_SCALAR_OUT_STABLE_OUTPUTS,
+  DMSDK_SCRATCH_SCALAR_OUT_OUTPUTS,
+  renderDmSdkScratchScalarOutOutputs,
+} from "./dmsdk-scratch-scalar-out-output-emitter.mjs";
+import {
+  DMSDK_SCALAR_STABLE_OUTPUTS,
+  DMSDK_SCALAR_RECIPE_FACTS_NAME,
+  renderDmSdkScalarOutputs,
+} from "./dmsdk-scalar-output-emitter.mjs";
+import {
+  DMSDK_NAMED_SCALAR_STABLE_OUTPUTS,
+  DMSDK_NAMED_SCALAR_RECIPE_FACTS_NAME,
+  renderDmSdkNamedScalarOutputs,
+} from "./dmsdk-named-scalar-output-emitter.mjs";
+import {
+  DMSDK_ENUM_VALUE_STABLE_OUTPUTS,
+  DMSDK_ENUM_VALUE_RECIPE_FACTS_NAME,
+  dmSdkEnumValueSourceGroup,
+  renderDmSdkEnumValueOutputs,
+} from "./dmsdk-enum-value-output-emitter.mjs";
+import {
+  DMSDK_CSTRING_VALUE_STABLE_OUTPUTS,
+  DMSDK_CSTRING_VALUE_RECIPE_FACTS_NAME,
+  renderDmSdkCStringValueOutputs,
+} from "./dmsdk-cstring-value-output-emitter.mjs";
+import {
+  DMSDK_BORROWED_HANDLE_STABLE_OUTPUTS,
+  DMSDK_BORROWED_HANDLE_REVISION_OUTPUT_PATHS,
+  renderDmSdkBorrowedHandleOutputs,
+} from "./dmsdk-borrowed-handle-output-emitter.mjs";
 // Package-owned emitters for revision-output files whose implementation is
 // stable compiler machinery. Revision policies carry only the semantic inputs
 // named by a recipe; they do not carry copies of these source templates.
@@ -8,30 +39,8 @@ import {
   generateDmSdkUniversalJsiHeader,
   generateDmSdkUniversalRuntimeSource,
 } from "./dmsdk-universal-output-emitter.mjs";
-import {
-  DMSDK_BORROWED_HANDLE_REVISION_OUTPUT_PATHS,
-  renderDmSdkBorrowedHandleOutputs,
-} from "./dmsdk-borrowed-handle-output-emitter.mjs";
 import { DMSDK_ARENA_CSTRING_OUTPUTS, renderDmSdkArenaCStringOutputs } from "./dmsdk-arena-cstring-output-emitter.mjs";
 import { DMSDK_BOUNDED_OUTPUTS, renderDmSdkBoundedOutputs } from "./dmsdk-bounded-output-emitter.mjs";
-import {
-  DMSDK_CSTRING_VALUE_RECIPE_FACTS_NAME,
-  renderDmSdkCStringValueOutputs,
-} from "./dmsdk-cstring-value-output-emitter.mjs";
-import {
-  DMSDK_ENUM_VALUE_RECIPE_FACTS_NAME,
-  dmSdkEnumValueSourceGroup,
-  renderDmSdkEnumValueOutputs,
-} from "./dmsdk-enum-value-output-emitter.mjs";
-import {
-  DMSDK_NAMED_SCALAR_RECIPE_FACTS_NAME,
-  renderDmSdkNamedScalarOutputs,
-} from "./dmsdk-named-scalar-output-emitter.mjs";
-import { DMSDK_SCALAR_RECIPE_FACTS_NAME, renderDmSdkScalarOutputs } from "./dmsdk-scalar-output-emitter.mjs";
-import {
-  DMSDK_SCRATCH_SCALAR_OUT_OUTPUTS,
-  renderDmSdkScratchScalarOutOutputs,
-} from "./dmsdk-scratch-scalar-out-output-emitter.mjs";
 import { DMSDK_UNIVERSAL_RECIPE_FACTS_NAME } from "./dmsdk-universal-recipe-facts.mjs";
 import { DMSDK_HASH_STATE_OUTPUTS, renderDmSdkHashStateOutputs } from "./dmsdk-hash-state-output-emitter.mjs";
 import { renderDefoldValueLayoutHeader } from "./defold-value-layout-output-emitter.mjs";
@@ -407,7 +416,18 @@ export function revisionOutputContract(relative) {
   return undefined;
 }
 
+export const STABLE_REVISION_OUTPUTS = Object.freeze({
+  ...DMSDK_BORROWED_HANDLE_STABLE_OUTPUTS,
+  ...DMSDK_SCRATCH_SCALAR_OUT_STABLE_OUTPUTS,
+  ...DMSDK_CSTRING_VALUE_STABLE_OUTPUTS,
+  ...DMSDK_ENUM_VALUE_STABLE_OUTPUTS,
+  ...DMSDK_NAMED_SCALAR_STABLE_OUTPUTS,
+  ...DMSDK_SCALAR_STABLE_OUTPUTS,
+});
+
 export function generateRevisionOutput(relative, recipe, documents) {
+  if (recipe === STABLE_OUTPUT_RECIPE && Object.hasOwn(STABLE_REVISION_OUTPUTS, relative))
+    return STABLE_REVISION_OUTPUTS[relative];
   if (recipe === STABLE_OUTPUT_RECIPE) {
     const owningRecipe = revisionOutputContract(relative)?.recipe;
     if (typeof owningRecipe !== "string" || owningRecipe === STABLE_OUTPUT_RECIPE) {

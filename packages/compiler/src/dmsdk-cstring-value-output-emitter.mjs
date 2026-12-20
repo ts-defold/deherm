@@ -379,3 +379,9 @@ export function renderDmSdkCStringValueOutputs(rawFacts) {
     storage,
   });
 }
+
+// These templates have no revision-dependent inputs.
+export const DMSDK_CSTRING_VALUE_STABLE_OUTPUTS = Object.freeze({
+  ["defold/defold_hermes/include/defold_hermes/generated_dmsdk_cstring_value_jsi.hpp"]: JSI_HEADER,
+  ["packages/static-hermes/src/generated/dmsdk-cstring-value.ts"]: STATIC_HERMES,
+});

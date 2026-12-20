@@ -842,3 +842,9 @@ export function buildDmSdkBorrowedHandleArtifacts(contents) {
   generated.set(artifacts.report, `${JSON.stringify(report, null, 2)}\n`);
   return { artifacts: generated, recipe, report };
 }
+
+// These templates have no revision-dependent inputs.
+export const DMSDK_BORROWED_HANDLE_STABLE_OUTPUTS = Object.freeze({
+  [artifacts.jsiHeader]: renderJsiHeader(),
+  [artifacts.staticHermes]: renderStaticHermes(),
+});

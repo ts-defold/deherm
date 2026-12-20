@@ -108,9 +108,16 @@ order, or timestamps.
 
 ## Which hash, and where
 
+Policy hashes authenticate Defold facts and downloaded artifacts. They do not
+prescribe locally generated code. A realized surface has its own compiler-code
+identity, options and output receipt; a compatible emitter change rebuilds that
+local surface without republishing the Defold policy. Historical rendered-output
+hashes are not release gates. See the accepted
+[materialization contract](policy-surface-materialization.md#realizer-compatibility-contract).
+
 Two different jobs, deliberately not conflated:
 
-* **Cache keys use Murmur2-64A.** It is fast, and this repository already
+* **Project input cache keys use Murmur2-64A.** It is fast, and this repository already
   implements Defold's exact `dmHashBufferNoReverse64` in
   `packages/compiler/src/defold-hash.mjs`, verified against pinned native
   vectors. A cache key answers "did this input change", where speed matters and

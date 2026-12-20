@@ -256,3 +256,8 @@ export function renderDmSdkEnumValueOutputs(facts) {
     typescript: renderTypeScript(entries),
   });
 }
+
+// These templates have no revision-dependent inputs.
+export const DMSDK_ENUM_VALUE_STABLE_OUTPUTS = Object.freeze({
+  ["defold/defold_hermes/include/defold_hermes/generated_dmsdk_enum_value_jsi.hpp"]: JSI_HEADER,
+});

@@ -16,9 +16,23 @@ sources:
   - id: bombadil
     resource: https://github.com/antithesishq/bombadil
     title: Bombadil browser and terminal exploration
+generated:
+  by: process:codex
+  at: 2026-12-20T02:13:23Z
 ---
 
 # Binding fallback coverage and lowering properties
+
+## Correction: historical output hashes are not compiler contracts
+
+The December 18 policy/golden refresh did not establish compatibility with
+unchanged published policies. December 19 reproduced the production mismatch
+using one authenticated stable policy and both emitters. The accepted
+[materialization contract](../decisions/policy-surface-materialization.md)
+now separates authenticated source facts from locally rendered code. Regression
+coverage deliberately preserves old producer hashes while updating the compiler;
+it must pass without policy republication. The earlier refresh evidence below
+is historical and is not a remedy for future emitter changes.
 
 ## Contract
 

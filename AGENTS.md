@@ -47,6 +47,15 @@ and Hermes runtime integration for Defold.
   a new Defold revision. Keep unaffected fast paths intact. Reject corrupt
   artifacts, mixed-revision joins and invalid generated ABI contracts; those
   are generator/integrity defects, not ordinary upstream evolution.
+- Defold source owns API facts; installed package code owns rendered output.
+  Never compare locally rendered code with an old policy producer's output hash,
+  require policy republication for a compatible emitter fix, or version recipes
+  merely to freeze emitted bytes. Keep authenticated input/artifact checks and
+  local generated-file verification. Key realized caches by compiler code as
+  well as policy/options. Test unchanged published policies across emitter
+  changes; regenerating both sides of a golden is not that compatibility test.
+- Historical source/optimization censuses are observations in every mode, not
+  release permissions. Internal report counts must still match their own rows.
 - Product examples and game-specific probes consume generated bindings; they
   must not be inputs to the core binding generator or its clean-room graph.
 

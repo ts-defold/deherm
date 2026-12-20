@@ -515,11 +515,9 @@ export async function deriveRevision(options) {
     await run(step.runtime, [step.script, ...step.args], { cwd: workspace });
   }
 
-  // Before running anything: does every reviewed input still speak for this
-  // revision's sources? Each generator checks its own and stops at the first
-  // failure, which reports one moved file and says nothing about the rest. The
-  // whole census is what decides whether a revision is derivable at all, and it
-  // is what a reviewer needs in order to act.
+  // Audit historical optimization evidence against the selected source. This
+  // census informs specialization/fallback selection; it is not permission to
+  // translate a revision or publish its callable generic bindings.
   onProgress("auditing reviewed evidence");
   const evidence = await auditReviewedEvidence(workspace);
 

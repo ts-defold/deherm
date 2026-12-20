@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "kind": "deherm.policy.manifest",
   "comment": "A reviewable statement of what this checkout's policy store holds. It is NOT a policy object: it names the revision, which no content-addressed object may, and it records the reconciliation between upstream.lock's restated pins and Defold's own declaration.",
-  "generator": "sha256:856052d29fced6de1cd707e0cddf89d58339e202031a9a1f4ebd6ff4082b064c",
+  "generator": "sha256:7a426870ab17fd3dac064a3f9fbd60cce93c5702eba4ce4c7bc13aba73945514",
   "producerPackageVersion": "0.1.0",
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
-  "policyRoot": "032ca75c84c5da64e3f566dfd1334711e462c6cd0b4dd6d8ea4d3e4f21aa849f",
+  "policyRoot": "2576aa1bce30a8f8f3586f7551e62477da407e1d462394ea7d89dba99773535e",
   "layoutVersion": "v1",
   "counts": {
     "subtrees": 105,
     "namespaces": 52,
-    "objectBytes": 21404220,
+    "objectBytes": 21393504,
     "indexEntries": 1
   },
   "toolchainPins": {
@@ -55,8 +55,8 @@
   ],
   "subtrees": {
     "@compiler": {
-      "hash": "8aa710aee1d6a696d1f9884c90ddb5cd9d22062616d9c2a83dff4990b6bcf5d6",
-      "bytes": 65901
+      "hash": "7fe43c4f3a92bc71714ccd197cb7cce42a86c5ec13a4a42d6d07d2a53843ac68",
+      "bytes": 55185
     },
     "@compiler:document:defold-binding-lowering-recipe-facts.json": {
       "hash": "8952b429be1ea40e306f2a57430edf4a7cf9dd1022534d9a881ac6b04d0bdc2b",
