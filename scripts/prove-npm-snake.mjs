@@ -95,6 +95,16 @@ if (candidateProof) {
     "Snake must execute the archive retained by the package-producing job",
   );
   assert.equal(proof.sourceClean, true, "the retained archive was not produced from a clean checkout");
+  assert.equal(
+    proof.commit,
+    run("git", ["rev-parse", "HEAD"]).trim(),
+    "Snake controller source differs from the retained candidate commit",
+  );
+  assert.equal(
+    run("git", ["status", "--porcelain"]).trim(),
+    "",
+    "Exact-candidate gameplay proof requires a clean controller checkout",
+  );
 }
 const root = await mkdtemp(path.join(tmpdir(), "deherm-npm-snake-"));
 try {
