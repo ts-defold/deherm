@@ -59,6 +59,42 @@ jobs:
             build/npm-release-candidate/*.tgz
           if-no-files-found: error
 
+  gameplay-smoke:
+    name: Installed Snake gameplay in Defold
+    needs: package-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: "22", cache: "pnpm" }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25" }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v7
+        with:
+          name: npm-premerge-candidate
+          path: build/gameplay-candidate
+      - name: Install a real software-rendered desktop and image decoder
+        run: sudo apt-get update && sudo apt-get install --yes xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 ffmpeg
+      - name: Play Snake from the retained npm archive
+        run: |
+          revision="$(node --input-type=module -e 'import {resolveDefoldChannelRevision} from "./packages/cli/src/policy-client.mjs"; console.log((await resolveDefoldChannelRevision("stable")).revision)')"
+          archive="$(node -p 'const p=require("./build/gameplay-candidate/npm-consumer-proof.json"); require("node:path").join("build/gameplay-candidate",p.tarball.replace(/^build\//,""))')"
+          xvfb-run -a -s '-screen 0 1280x720x24' node scripts/prove-npm-snake.mjs             "$archive" build/gameplay/npm-snake-proof.json             --candidate-proof=build/gameplay-candidate/npm-consumer-proof.json             --defold-sdk="$revision" --gameplay
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: snake-gameplay-evidence
+          path: build/gameplay/
+          if-no-files-found: warn
+
   portable-tooling:
     name: TUI, VS Code, and release contract (${{ matrix.os }})
     needs: preflight

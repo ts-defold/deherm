@@ -38,18 +38,29 @@ jobs:
         run: pnpm check
       - name: Pack and inventory the candidate without a hosted build
         run: node scripts/prove-npm-consumer.mjs --pack-only
-      - name: Compile a real Snake game from the installed npm tarball
+      - name: Install gameplay desktop and image tools
+        run: sudo apt-get update && sudo apt-get install --yes xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 ffmpeg
+      - id: engine
+        name: Select the current authoritative stable engine once
+        run: |
+          revision="$(node --input-type=module -e 'import {resolveDefoldChannelRevision} from "./packages/cli/src/policy-client.mjs"; console.log((await resolveDefoldChannelRevision("stable")).revision)')"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Compile and play Snake from the installed npm tarball
         run: |
           archive="$(node -p 'require("./build/npm-consumer-proof.json").tarball')"
-          node scripts/prove-npm-snake.mjs "$archive" build/npm-snake-proof.json \
-            --bob-target=wasm-web --bob-target=x86_64-linux
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x720x24' \
+            node scripts/prove-npm-snake.mjs "$archive" build/npm-snake-proof.json \
+            --candidate-proof=build/npm-consumer-proof.json \
+            --defold-sdk="${{ steps.engine.outputs.revision }}" \
+            --bob-target=wasm-web --bob-target=x86_64-linux --gameplay
       - name: Prove tarball installation and Defold browser/native bundles
         run: |
           archive="$(node -p 'require("./build/npm-consumer-proof.json").tarball')"
-          node scripts/prove-npm-consumer.mjs --candidate "$archive"
+          node scripts/prove-npm-consumer.mjs --candidate "$archive" --defold-sdk "${{ steps.engine.outputs.revision }}"
       - name: Reconcile one candidate across both installed-package proofs
         run: node scripts/check-npm-release-candidate.mjs
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: npm-consumer-proof
           path: |
@@ -57,4 +68,5 @@ jobs:
             build/npm-snake-proof.json
             build/npm-release-evidence.json
             build/npm-release-candidate/*.tgz
+            build/snake-gameplay/
           if-no-files-found: error

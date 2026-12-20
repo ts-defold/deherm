@@ -10,6 +10,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { addAutomationBridge, gameplayTarget, runSnakeGameplay } from "./lib/snake-gameplay.mjs";
+
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageVersion = JSON.parse(await readFile(path.join(repositoryRoot, "package.json"), "utf8")).version;
 const archive = path.resolve(
@@ -26,6 +28,12 @@ const buildServer = process.argv
   .find((value) => value.startsWith("--build-server="))
   ?.slice(15);
 const keepWorkdir = process.argv.includes("--keep-workdir");
+const gameplay = process.argv.includes("--gameplay");
+const requestedRevision = process.argv
+  .find((argument) => argument.startsWith("--defold-sdk="))
+  ?.slice("--defold-sdk=".length);
+if (requestedRevision !== undefined)
+  assert.match(requestedRevision, /^[a-f0-9]{40}$/u, "--defold-sdk requires an exact revision");
 const example = path.join(repositoryRoot, "examples", "snake");
 const authoredFiles = [
   ".defignore",
@@ -76,6 +84,18 @@ function run(command, args, options = {}) {
 
 const archiveBytes = await readFile(archive);
 const archiveSha256 = createHash("sha256").update(archiveBytes).digest("hex");
+const candidateProof = process.argv
+  .find((argument) => argument.startsWith("--candidate-proof="))
+  ?.slice("--candidate-proof=".length);
+if (candidateProof) {
+  const proof = JSON.parse(await readFile(candidateProof, "utf8"));
+  assert.equal(
+    proof.tarballSha256,
+    archiveSha256,
+    "Snake must execute the archive retained by the package-producing job",
+  );
+  assert.equal(proof.sourceClean, true, "the retained archive was not produced from a clean checkout");
+}
 const root = await mkdtemp(path.join(tmpdir(), "deherm-npm-snake-"));
 try {
   const game = path.join(root, "snake");
@@ -92,6 +112,12 @@ try {
     await mkdir(path.dirname(destination), { recursive: true });
     await copyFile(path.join(example, relative), destination);
   }
+  if (requestedRevision) {
+    const file = path.join(game, "game.project");
+    const project = await readFile(file, "utf8");
+    assert.match(project, /^defold_sdk\s*=\s*[a-f0-9]{40}\s*$/mu);
+    await writeFile(file, project.replace(/^defold_sdk\s*=\s*[a-f0-9]{40}\s*$/mu, `defold_sdk = ${requestedRevision}`));
+  }
   const manifestFile = path.join(game, "package.json");
   const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
   assert.equal(manifest.devDependencies["@ts-defold/deherm"], "workspace:*");
@@ -103,6 +129,21 @@ try {
   assert.equal((await lstat(installed)).isSymbolicLink(), false, "Snake used a workspace package link");
   assert.equal((await realpath(installed)).startsWith(repositoryRoot), false, "Snake resolved to this checkout");
   const cli = path.join(installed, "bin", "deherm.mjs");
+  if (gameplay) {
+    const contracts = path.join(game, "build", "automation");
+    await mkdir(contracts, { recursive: true });
+    for (const name of ["contract.ts", "tsconfig.json"]) {
+      await copyFile(
+        path.join(repositoryRoot, "tests", "fixtures", "automation-bridge-api", name),
+        path.join(contracts, name),
+      );
+    }
+    run(
+      process.execPath,
+      [path.join(game, "node_modules", "typescript", "bin", "tsc"), "--project", path.join(contracts, "tsconfig.json")],
+      { cwd: game, env: environment },
+    );
+  }
 
   run(process.execPath, ["--experimental-strip-types", "--test", "test/snake.test.mjs"], {
     cwd: game,
@@ -197,6 +238,37 @@ try {
     bundles.push({ target, representation: bundled.representation, bundleOutput: bundled.bundleOutput });
   }
 
+  let gameplayReport;
+  if (gameplay) {
+    const projectFile = path.join(game, "game.project");
+    await writeFile(projectFile, addAutomationBridge(await readFile(projectFile, "utf8")));
+    const args = [
+      cli,
+      "bundle",
+      "--project",
+      game,
+      "--entry",
+      "main/snake.script.ts",
+      "--target",
+      gameplayTarget(),
+      "--variant",
+      "debug",
+      "--application-mode",
+      "dynamic",
+      "--json",
+    ];
+    if (buildServer) args.push("--build-server", buildServer);
+    const debugBundle = JSON.parse(run(process.execPath, args, { cwd: game, env: environment }));
+    gameplayReport = await runSnakeGameplay({
+      repositoryRoot,
+      archive,
+      gameRoot: game,
+      bundleRoot: debugBundle.bundleOutput,
+      evidenceRoot: path.join(path.dirname(output), "snake-gameplay"),
+      environment,
+    });
+  }
+
   const report = {
     schemaVersion: 1,
     kind: "deherm.npm-snake-consumer-proof",
@@ -208,6 +280,7 @@ try {
     bundleBytes: resource.size,
     nativeBytecodeBytes: native.compilation.outputBytes,
     bundles,
+    ...(gameplayReport ? { gameplay: gameplayReport } : {}),
     stages: [
       "tarball-installed",
       "rules-tested",
@@ -219,9 +292,11 @@ try {
       "browser-javascript-projected",
       "generated-verified",
       ...(bundles.length > 0 ? ["bob-bundled"] : []),
+      ...(gameplayReport ? ["native-gameplay-passed"] : []),
     ],
-    limitation:
-      bundles.length === 0
+    limitation: gameplayReport
+      ? "Native debug gameplay passed through Automation Bridge; HTML5 gameplay and release-native runtime were not exercised."
+      : bundles.length === 0
         ? "Compiler and resource proof only; no Defold engine or Bob runtime was executed."
         : "Bob bundled the installed-package game; packaged-game runtime and player input remain separate checks.",
   };

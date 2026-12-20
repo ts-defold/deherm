@@ -28,6 +28,10 @@ export function assertNpmReleaseCandidateEvidence({ consumer, snake, commit, ver
       `${name} did not build both targets`,
     );
   }
+  assert.ok(snake.stages.includes("native-gameplay-passed"), "Snake did not run its native gameplay suite");
+  assert.equal(snake.gameplay?.kind, "deherm.snake-gameplay");
+  assert.equal(snake.gameplay.status, "passed", "Snake gameplay failed");
+  assert.match(snake.gameplay.runId, /^[a-f0-9-]{36}$/u);
   return {
     schemaVersion: 1,
     kind: "deherm.npm-release-candidate-evidence",
@@ -36,8 +40,9 @@ export function assertNpmReleaseCandidateEvidence({ consumer, snake, commit, ver
     tarball: consumer.tarball,
     tarballSha256: consumer.tarballSha256,
     targets: requiredTargets,
-    stages: ["isolated-snake-bundled", "isolated-clean-consumer-bundled"],
-    limitation: "Bob build and link evidence; packaged game runtime remains a separate gate.",
+    stages: ["isolated-snake-bundled", "isolated-clean-consumer-bundled", "native-snake-gameplay-passed"],
+    limitation:
+      "Native debug Snake gameplay passed; HTML5 gameplay and native release runtime remain separate evidence.",
   };
 }
 

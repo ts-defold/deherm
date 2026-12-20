@@ -17,7 +17,13 @@ const consumer = {
   bundles,
   stages: ["bob-bundled"],
 };
-const snake = { kind: "deherm.npm-snake-consumer-proof", tarballSha256, bundles, stages: ["bob-bundled"] };
+const snake = {
+  kind: "deherm.npm-snake-consumer-proof",
+  tarballSha256,
+  bundles,
+  stages: ["bob-bundled", "native-gameplay-passed"],
+  gameplay: { kind: "deherm.snake-gameplay", status: "passed", runId: "12345678-1234-1234-1234-123456789abc" },
+};
 
 test("release evidence accepts two isolated builds of one exact candidate", () => {
   const result = assertNpmReleaseCandidateEvidence({ consumer, snake, commit, version });
@@ -42,5 +48,23 @@ test("release evidence rejects stale commits, differing archives, and incomplete
   assert.throws(
     () => assertNpmReleaseCandidateEvidence(evidence({ consumer: { ...consumer, sourceClean: false } })),
     /dirty/u,
+  );
+});
+
+test("release evidence requires completed gameplay from the same archive, not just successful builds", () => {
+  assert.throws(
+    () =>
+      assertNpmReleaseCandidateEvidence({ consumer, snake: { ...snake, stages: ["bob-bundled"] }, commit, version }),
+    /did not run/u,
+  );
+  assert.throws(
+    () =>
+      assertNpmReleaseCandidateEvidence({
+        consumer,
+        snake: { ...snake, gameplay: { ...snake.gameplay, status: "failed" } },
+        commit,
+        version,
+      }),
+    /gameplay failed/u,
   );
 });

@@ -10552,3 +10552,20 @@ unchanged). Refreshed only the repository's pinned fixture with its owner,
 `generate:api-policy --prune`; its freshness check passes. This is separate from
 the 70 unchanged public-policy before/after tests, which passed before that
 local refresh and required no republication. Full aggregate rerun passed.
+
+## 2026-12-20 — Packaged Snake gameplay through official Defold automation
+
+Researched the official debug-only Automation Bridge versus the built-in engine
+service/editor API. Added a typed npm `testing` export and a real TypeScript
+`node:test` scenario inspecting scene bounds and GUI text, injecting native
+keyboard actions and checking rendered board sprites. An initial installed-game
+macOS/Metal run passed attract scoring/movement, player input, pause/resume,
+wall death, restart and replay in about 9.4 seconds. The first sandboxed attempt
+aborted in AppKit; the same native binary succeeded outside the sandbox.
+
+Added clean-candidate SHA ownership in release-readiness and explicit release
+proof, bounded process teardown, scene-ready waits, run/PID correlation and
+independent board-pixel checks. The hardened final proof and Linux CI remain
+pending. Client/type/lifecycle/visual/release evidence contract tests pass.
+See [the decision](decisions/packaged-gameplay-smoke.md); browser gameplay stays
+separate in [issue 154](https://github.com/ts-defold/deherm/issues/154).
