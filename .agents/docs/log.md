@@ -10628,3 +10628,23 @@ change separately passed all 12 focused automation/generation tests. No generate
 engine bindings were hand-edited. Native installed-package runtime evidence is
 limited to the reported macOS debug Snake run; Linux CI and HTML5 gameplay remain
 separate evidence boundaries.
+
+## Source-derived HTTP payloads — 2026-12-20
+
+Re-read binding-compiler, Semantic Surface IR v2, source resolution, translation
+tokens/trust boundary and generated-binding verification before continuing.
+Discarded the uncommitted standalone C++ interpreter draft. Extended the existing
+Clang fact frontend with opt-in ordered effects and shared its complete-AST
+admission boundary; default fact artifacts retain their schema. Source is the
+sole payload authority. Corrected the stale translation-token paragraph that
+left source/docs conflicts awaiting review; docs now produce diagnostics only.
+
+Reusable JSON effect rules recover nested/nullable/optional/recursive payloads,
+request reader ABI types, boolean output guards, resets, loops and source buffer
+trims without a per-operation schema list. The pinned source emitted all current
+operation payloads with no unresolved shape diagnostics; the separate bounded
+docs cross-check examined 28 fields/examples and reported no discrepancies.
+Generic Clang fixtures/property tests pass; existing scalar fact tests pass.
+Source exposure corrected previously handwritten cursor/frame assumptions.
+Installed-package gameplay and the aggregate regression checks remain pending
+for this payload extension. This is not a new full-game runtime claim yet.

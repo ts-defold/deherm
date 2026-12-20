@@ -58,15 +58,12 @@ source selectors, not a copied route list. The compiler emits `protocol.json`,
 keys such as `"GET /frame"` and `"POST /input/key"`; distinct HTTP methods remain
 distinct even when they share a path. No historical route census gates emission.
 
-```sh
-deherm generate-http-api --source extension.zip \
-  --recipe node_modules/@ts-defold/deherm/packages/cli/src/testing/recipes/automation-bridge.json \
-  --output build/automation
-```
+The full payload command, including source compiler inputs, is shown below.
+
 
 The pinned extension uses
 `API_PREFIX` in its private header and `ROUTES` in its HTTP implementation.
-Those declaration selectors are the only extension-specific generation recipe.
+The recipe selects source declarations, source roots, and serializer ABI roles; it contains no per-operation field/type inventory.
 The installed-package Snake controller generates from the actual resolved ZIP
 in the game's Bob dependency cache, through the installed package CLI, before
 its TypeScript checks or engine launch. It retains the resulting protocol JSON
@@ -75,14 +72,54 @@ second list of upstream routes.
 
 HTTP transport, envelope handling, instance checks, semantic waits, key-release
 polling and capture polling are ordinary testing tooling. The convenience
-`AutomationBridge` class requires the generated protocol and checks every request
-against it. Its narrow health/scene/receipt TypeScript interfaces are maintained
-and runtime-tested tooling contracts, not source-generated payload schemas.
-Generated raw operations return `unknown`: a route table does not declare JSON
-response types. Do not invent response shapes or claim those types were extracted.
-A schema frontend can later provide richer request/response types when upstream
-publishes a schema, or a source analysis rule can establish those shapes. That
-improvement must not prevent access to already-known HTTP operations.
+`AutomationBridge` class requires the generated protocol. Source-derived payload
+schemas drive validation in both this transport and the generated `bind` surface.
+The bound operations expose generated response types and source-observed request
+fields. Request fields are conservatively optional; query/string coercion and
+unclassified structured inputs retain a permissive index instead of withholding
+an operation. Source guards and runtime parameter validation remain authoritative.
+
+Payload inference uses the existing Clang implementation-fact frontend, extended
+with an opt-in ordered-effects representation. The default dmSDK fact schema and
+its emitters are unchanged. Complete compiler ASTs establish local declaration
+identity, ordered writes, branches, loops, helper calls and native parameter
+types. A reusable JSON-builder effect projection recovers nested records,
+arrays, dynamic maps, nullable/optional values, recursive references, printf
+scalar output, buffer trims, boolean-guarded output and loops that reset a
+snapshot. Primitive writer roles come from a library recipe; payload names and
+types come from source. There is no second handwritten C++ interpreter.
+
+The `payload.sourceDirectories` selector discovers adjacent compilation units
+and their header trees, so ordinary added helpers/header includes do not need a
+new per-function list. The caller provides actual include roots and build
+defines (`--include`/`--define`). The test controller obtains the exact game's
+SDK headers and compiles the resolved extension, never a guessed prototype or
+recovery AST. The SDK archive contains large binary libraries, so the test
+bootstrap streams past those entries and retains only bounded headers. This is
+extension source-analysis input; core policy materialization is unchanged and
+no SDK libraries or HTTP tooling enter the game bundle.
+
+The emitted `Responses` and `Operations` types, recursive aliases, and runtime
+validators all project the same JSON shape IR. Opaque application-provided JSON
+remains `unknown` where its source implementation permits arbitrary values;
+known surrounding records still emit. Missing source/unsupported effects emit
+diagnostics and keep the raw operation. No reference-doc statement supplies a
+payload type. Optional documentation cross-checking runs after source emission
+and writes only `documentation-report.json`; disagreement does not rewrite the
+IR, block an operation, or gate publication. A regression deliberately changes
+documentation while asserting byte-identical type/code emission.
+
+```sh
+deherm generate-http-api --source extension.zip \
+  --recipe node_modules/@ts-defold/deherm/packages/cli/src/testing/recipes/automation-bridge.json \
+  --include /path/to/defoldsdk/sdk/include \
+  --include /path/to/defoldsdk/include \
+  --include /path/to/defoldsdk/ext/include \
+  --define DM_PLATFORM_OSX --output build/automation
+```
+
+Use the build-selected platform define for the inspected extension. The
+installed-package smoke supplies the host's actual native test profile.
 
 The source frontend currently recognizes literal C++ table initializers, adjacent
 strings, raw strings and source comments. Unresolved rows produce diagnostics

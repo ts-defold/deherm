@@ -5,7 +5,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-import { AutomationBridge, waitForObservation, type AutomationHealth } from "@ts-defold/deherm/testing";
+import { AutomationBridge, waitForObservation } from "@ts-defold/deherm/testing";
 import { countSnakeWorldPixels } from "./snake-pixels.mjs";
 
 import { protocol, bind } from "./protocol.mjs";
@@ -22,7 +22,7 @@ export type WrongMethod = import("./protocol.mjs").Operations["POST /frame"];
 const stages: string[] = [];
 
 async function hud() {
-  const snapshot = await game.elements({ kind: "gui_node", limit: 100 });
+  const snapshot = await api["GET /elements"]({ query: { kind: "gui_node", limit: 100 } });
   assert.equal(snapshot.truncated, false);
   const texts = snapshot.elements.flatMap((element) => (element.text ? [element.text] : []));
   const scoreText = texts.find((text) => /^SCORE \d+$/u.test(text));
@@ -33,7 +33,9 @@ async function hud() {
 }
 
 async function world() {
-  const snapshot = await game.elements({ kind: "game_object", has_bounds: true, include: "bounds", limit: 500 });
+  const snapshot = await api["GET /elements"]({
+    query: { kind: "game_object", has_bounds: true, include: "bounds", limit: 500 },
+  });
   assert.equal(snapshot.truncated, false);
   const positions = snapshot.elements
     .map((element) => {
@@ -97,10 +99,12 @@ test(
     await mkdir(evidence, { recursive: true });
     const captures = [];
     let failure: unknown;
-    let health: AutomationHealth | undefined;
+    let health: import("./protocol.mjs").Responses["GET /health"] | undefined;
     try {
-      health = await game.ready(["elements", "input.key", "input.receipts", "screenshot", "frame.wait"]);
-      assert.equal(typeof (await api["GET /frame"]()), "object");
+      await game.ready(["elements", "input.key", "input.receipts", "screenshot", "frame.wait"]);
+      health = await api["GET /health"]();
+      const frameNumber: number = (await api["GET /frame"]()).engine_frame;
+      assert.ok(frameNumber >= 0);
       assert.equal(
         health.identity?.process_id,
         Number(process.env.DEHERM_ENGINE_PID),

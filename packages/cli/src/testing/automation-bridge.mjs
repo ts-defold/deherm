@@ -1,3 +1,4 @@
+import { assertJsonPayload } from "../../../compiler/src/json-shape-ir.mjs";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 
@@ -49,6 +50,7 @@ export async function waitForObservation(
 export class AutomationBridge {
   #base;
   #routes;
+  #definitions;
   #timeout;
   #engineId;
   #session = randomUUID();
@@ -64,6 +66,7 @@ export class AutomationBridge {
       throw new TypeError(
         "Automation Bridge requires a generated HTTP protocol; run deherm generate-http-api on its extension sources",
       );
+    this.#definitions = protocol.jsonDefinitions ?? {};
     this.#routes = new Map(protocol.routes.map((route) => [route.key, route]));
     const url = new URL(engineUrl);
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
@@ -111,6 +114,7 @@ export class AutomationBridge {
         endpoint,
       });
     }
+    assertJsonPayload(route.response, data, route.key, this.#definitions);
     return data;
   }
 

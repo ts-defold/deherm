@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
 import { createHash } from "node:crypto";
-import { execFile } from "node:child_process";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { readCompleteClangAst } from "../packages/compiler/src/clang-json-ast.mjs";
 import { extractCppImplementationFacts } from "../packages/compiler/src/cpp-semantic-facts.mjs";
 import { isDmSdkBoundedSpanSourceFactCandidate } from "../packages/compiler/src/dmsdk-bounded-span-plan.mjs";
 
@@ -96,10 +96,6 @@ async function includeRoots(engineRoot) {
   return [...roots].sort(compareCodeUnits);
 }
 
-function normalizeDiagnostics(diagnostics, repositoryRoot) {
-  return diagnostics.replaceAll(repositoryRoot, "<repository>");
-}
-
 export function clangInvocation(file, roots) {
   const extension = path.extname(file).toLowerCase();
   const language = extension === ".mm" ? "objective-c++" : extension === ".c" ? "c" : "c++";
@@ -124,37 +120,7 @@ export function clangInvocation(file, roots) {
 // This function therefore returns an AST only for an error-free translation unit.
 export function clangAst(file, roots, repositoryRoot) {
   const args = clangInvocation(file, roots);
-  return new Promise((resolve, reject) => {
-    execFile(
-      "clang++",
-      args,
-      { cwd: repositoryRoot, encoding: "utf8", maxBuffer: 512 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        const diagnostics = normalizeDiagnostics(stderr, repositoryRoot);
-        if (error) {
-          resolve({ ast: null, diagnostics, complete: false });
-          return;
-        }
-        if (!stdout.trim()) {
-          reject(
-            new Error(
-              `clang produced no AST for ${path.relative(repositoryRoot, file)}: ${stderr.trim().split("\n").at(-1) ?? "no diagnostics"}`,
-            ),
-          );
-          return;
-        }
-        try {
-          resolve({ ast: JSON.parse(stdout), diagnostics, complete: true });
-        } catch (parseError) {
-          reject(
-            new Error(
-              `clang produced invalid AST JSON for ${path.relative(repositoryRoot, file)}: ${parseError.message}`,
-            ),
-          );
-        }
-      },
-    );
-  });
+  return readCompleteClangAst({ args, cwd: repositoryRoot });
 }
 
 async function writeOutput(file, contents, check) {

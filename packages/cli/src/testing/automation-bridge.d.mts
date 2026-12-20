@@ -8,6 +8,7 @@ export interface HttpProtocol {
   readonly schemaVersion: 1;
   readonly basePath: string;
   readonly routes: readonly HttpOperation[];
+  readonly jsonDefinitions?: Readonly<Record<string, unknown>>;
 }
 export interface HttpRequestOptions {
   query?: Readonly<Record<string, string | number | boolean | undefined>>;
@@ -19,7 +20,7 @@ export interface WaitOptions {
   description?: string;
 }
 export interface EngineObservation {
-  engine_instance_id: string;
+  engine_instance_id?: string;
   engine_frame: number;
   scene_sequence: number;
 }
@@ -31,7 +32,7 @@ export interface AutomationHealth extends EngineObservation {
   api_version_min: string;
   api_version_max: string;
   backend: { headless: boolean; graphics: boolean; hid: boolean };
-  identity?: { process_id?: number };
+  identity?: { process_id?: number | null };
   lifecycle?: { current_stage?: string };
   capabilities: string[];
   capability_versions: Record<string, string>;
@@ -52,12 +53,12 @@ export interface ElementSnapshot extends EngineObservation {
   count: number;
   matched: number;
   truncated: boolean;
-  next_cursor: number | null;
+  next_cursor: string | null;
 }
 export interface InputReceipt extends EngineObservation {
   input_id: number;
   state: "released";
-  release_frame: number;
+  release_frame: number | null;
 }
 export interface ScreenshotReceipt extends EngineObservation {
   capture_id: number;

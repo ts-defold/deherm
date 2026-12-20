@@ -251,12 +251,74 @@ function operationFacts(body, parameters) {
   return { operations, returns };
 }
 
+// Ordered source effects are opt-in so existing compact fact artifacts retain
+// their schema. New source consumers share the same Clang expression vocabulary.
+function effectExpression(node, parameters) {
+  const current = unwrap(node);
+  if (!current) return { kind: "unresolved" };
+  if (current.kind === "ConditionalOperator")
+    return {
+      kind: "conditional",
+      condition: effectExpression(current.inner[0], parameters),
+      whenTrue: effectExpression(current.inner[1], parameters),
+      whenFalse: effectExpression(current.inner[2], parameters),
+    };
+  if (current.kind === "FloatingLiteral") return { kind: "number", value: Number(current.value) };
+  const result = declarationReference(current, parameters);
+  if (current.kind === "DeclRefExpr" && current.referencedDecl?.kind === "VarDecl") {
+    const binding = parameters.localBindings?.get(current.referencedDecl.id);
+    if (binding) result.binding = binding;
+  }
+  if (result.kind === "call")
+    result.arguments = current.inner.slice(1).map((child) => effectExpression(child, parameters));
+  if (result.kind === "binary") {
+    result.left = effectExpression(current.inner[0], parameters);
+    result.right = effectExpression(current.inner[1], parameters);
+  }
+  if (result.kind === "unary") result.operand = effectExpression(current.inner[0], parameters);
+  if (result.kind === "member") result.base = effectExpression(current.inner[0], parameters);
+  return result;
+}
+function effectProgram(node, parameters) {
+  if (!node) return { kind: "empty" };
+  const children = node.inner ?? [];
+  if (node.kind === "CompoundStmt" || node.kind === "DeclStmt")
+    return { kind: "sequence", children: children.map((child) => effectProgram(child, parameters)) };
+  if (node.kind === "VarDecl")
+    return {
+      kind: "declare",
+      binding: parameters.localBindings?.get(node.id),
+      name: node.name,
+      type: node.type?.qualType,
+      value: effectExpression(children.at(-1), parameters),
+    };
+  if (node.kind === "IfStmt") {
+    const thenIndex = children.length - (node.hasElse ? 2 : 1);
+    return {
+      kind: "if",
+      condition: effectExpression(children[thenIndex - 1], parameters),
+      whenTrue: effectProgram(children[thenIndex], parameters),
+      whenFalse: node.hasElse ? effectProgram(children[thenIndex + 1], parameters) : { kind: "empty" },
+    };
+  }
+  if (["ForStmt", "WhileStmt", "DoStmt", "CXXForRangeStmt"].includes(node.kind))
+    return {
+      kind: "repeat",
+      minimum: node.kind === "DoStmt" ? 1 : 0,
+      body: effectProgram(node.kind === "DoStmt" ? children[0] : children.at(-1), parameters),
+    };
+  if (node.kind === "ReturnStmt") return { kind: "return", value: effectExpression(children[0], parameters) };
+  if (["BreakStmt", "ContinueStmt"].includes(node.kind)) return { kind: "stop" };
+  if (node.kind === "SwitchStmt") return { kind: "unresolved-control", sourceKind: node.kind };
+  return { kind: "expression", value: effectExpression(node, parameters) };
+}
+
 /**
  * Project a Clang JSON AST into compact, revision-carrying implementation facts.
  * The output intentionally keeps dataflow relationships (parameter forwarding,
  * constants and callees) rather than source text or a compiler-specific AST.
  */
-export function extractCppImplementationFacts(ast, requestedNames, source) {
+export function extractCppImplementationFacts(ast, requestedNames, source, options = {}) {
   const requested = new Set(requestedNames);
   const allDefinitions = [];
 
@@ -270,12 +332,33 @@ export function extractCppImplementationFacts(ast, requestedNames, source) {
         const parameters = new Map(
           parameterNodes.map((parameter, index) => [parameter.id, { index, name: parameter.name ?? `arg${index}` }]),
         );
+        if (options.orderedEffects) {
+          parameters.localBindings = new Map();
+          function indexBindings(node) {
+            if (node.kind === "VarDecl" && node.id)
+              parameters.localBindings.set(node.id, `local${parameters.localBindings.size}`);
+            for (const child of node.inner ?? []) indexBindings(child);
+          }
+          indexBindings(body);
+        }
         const operation = operationFacts(body, parameters);
         allDefinitions.push({
           name: qualifiedName,
           _declarationId: node.id ?? null,
           type: node.type?.qualType ?? "",
           parameterCount: parameterNodes.length,
+          ...(options.orderedEffects
+            ? {
+                parameters: parameterNodes.map((parameter) => ({
+                  name: parameter.name,
+                  type: parameter.type?.qualType ?? "",
+                  ...(parameter.inner?.length
+                    ? { defaultValue: effectExpression(parameter.inner.at(-1), parameters) }
+                    : {}),
+                })),
+                program: effectProgram(body, parameters),
+              }
+            : {}),
           source,
           line: node.loc?.line ?? node.range?.begin?.line ?? null,
           calls: callFacts(body, parameters),
@@ -327,6 +410,7 @@ export function extractCppImplementationFacts(ast, requestedNames, source) {
     normalizeExpressionIdentities(definition.operations);
     normalizeExpressionIdentities(definition.returns);
     normalizeExpressionIdentities(definition.calls);
+    if (definition.program) normalizeExpressionIdentities(definition.program);
     delete definition._declarationId;
   }
   const definitionsByLeaf = new Map();

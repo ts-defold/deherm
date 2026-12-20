@@ -87,11 +87,14 @@ No one Defold artifact answers every question:
 5. the reviewed semantic overlay records the final public TypeScript choice and
    why it is equivalent.
 
-When annotations and implementation disagree, generation emits a claim to be
-resolved; it does not silently choose either. Reading `luaL_check*`,
-`lua_is*`, stack-index tests, and the number and order of `lua_push*` calls is a
-mechanical evidence extractor, but interpreting those branches as an idiomatic
-overload remains a reviewed semantic step.
+When annotations and implementation disagree, the selected source revision is
+authoritative. Generation records the documentation discrepancy without using
+prose to invent names, types, fields, or availability and without withholding
+the source-derived API. Reading `luaL_check*`, `lua_is*`, stack-index tests, and
+the number and order of `lua_push*` calls is a mechanical evidence extractor;
+structural rules project those facts into the semantic IR and language surface.
+Documentation supplies comments and cross-check diagnostics, never a competing
+semantic authority.
 
 # Defold trust boundary and optimization authority
 

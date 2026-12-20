@@ -7,6 +7,68 @@
   "routes": {
     "file": "automation_bridge/src/automation_bridge_http.cpp",
     "symbol": "ROUTES",
-    "columns": { "path": 0, "method": 1, "handler": 2 }
-  }
+    "columns": {
+      "path": 0,
+      "method": 1,
+      "handler": 2
+    }
+  },
+  "payload": {
+    "namespaces": ["dmAutomationBridge"],
+    "sources": [],
+    "defines": ["DM_DEBUG", "DLIB_LOG_DOMAIN=\"AutomationBridge\""],
+    "builder": {
+      "init": "StringBufferInit",
+      "append": "StringBufferAppend",
+      "appendChar": "StringBufferAppendChar",
+      "free": "StringBufferFree",
+      "detach": "StringBufferDetach",
+      "dataMember": "m_Data",
+      "sizeMember": "m_Size"
+    },
+    "format": {
+      "function": "dmSnPrintf",
+      "output": 0,
+      "format": 2
+    },
+    "send": {
+      "function": "RequestSendJson",
+      "buffer": 2,
+      "status": 1
+    },
+    "sourceDirectories": ["automation_bridge/src"],
+    "readers": [
+      {
+        "function": "RequestGetParam",
+        "key": 1,
+        "value": "return"
+      },
+      {
+        "function": "RequestGetFloatParam",
+        "key": 1,
+        "value": 2
+      },
+      {
+        "function": "RequestGetBoolParam",
+        "key": 1,
+        "value": 2
+      },
+      {
+        "function": "RequestGetUIntParam",
+        "key": 1,
+        "value": 2
+      },
+      {
+        "function": "RequestGetUIntParamAllowZero",
+        "key": 1,
+        "value": 2
+      },
+      {
+        "function": "RequestGetUInt64Param",
+        "key": 1,
+        "value": 2
+      }
+    ]
+  },
+  "documentation": ["automation_bridge/README.md"]
 }

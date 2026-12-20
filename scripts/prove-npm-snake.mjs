@@ -273,6 +273,7 @@ try {
       repositoryRoot,
       archive,
       gameRoot: game,
+      defoldRevision: generated.defoldRevision,
       bundleRoot: debugBundle.bundleOutput,
       evidenceRoot: path.join(path.dirname(output), "snake-gameplay"),
       environment,

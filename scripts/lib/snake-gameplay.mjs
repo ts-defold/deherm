@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { prepareGameplaySourceSdk } from "./gameplay-source-sdk.mjs";
 import { findHttpSourceArchive } from "../../packages/cli/src/http-api.mjs";
 
 export const automationBridgeDependency =
@@ -88,6 +89,7 @@ export async function runSnakeGameplay({
   bundleRoot,
   evidenceRoot,
   environment = process.env,
+  defoldRevision,
 }) {
   const executables = await bundleExecutables(bundleRoot);
   assert.equal(executables.length, 1, `Expected one Snake executable in ${bundleRoot}: ${executables}`);
@@ -120,6 +122,15 @@ export async function runSnakeGameplay({
   const installedPackage = path.join(runnerRoot, "node_modules", "@ts-defold", "deherm");
   const recipe = path.join(installedPackage, "packages", "cli", "src", "testing", "recipes", "automation-bridge.json");
   const sourceArchive = await findHttpSourceArchive(path.join(gameRoot, ".internal", "lib"), recipe);
+  const includes = await prepareGameplaySourceSdk({
+    revision: defoldRevision,
+    output: path.join(runnerRoot, "source-sdk"),
+    environment,
+  });
+  const platformDefine = { darwin: "DM_PLATFORM_OSX", linux: "DM_PLATFORM_LINUX", win32: "DM_PLATFORM_WINDOWS" }[
+    process.platform
+  ];
+  assert.ok(platformDefine, "No source build profile for this gameplay host");
   execFileSync(
     process.execPath,
     [
@@ -127,12 +138,21 @@ export async function runSnakeGameplay({
       "generate-http-api",
       "--source",
       sourceArchive,
+      ...includes.flatMap((directory) => ["--include", directory]),
+      "--define",
+      platformDefine,
       "--recipe",
       recipe,
       "--output",
       runnerRoot,
     ],
-    { env: environment, stdio: "inherit", timeout: 60000 },
+    { env: environment, stdio: "inherit", timeout: 120000 },
+  );
+  const extractedProtocol = JSON.parse(await readFile(path.join(runnerRoot, "protocol.json"), "utf8"));
+  assert.equal(
+    extractedProtocol.responseTyping,
+    "source-derived-serializer-effects",
+    "Gameplay requires the source payload frontend",
   );
   await copyFile(path.join(runnerRoot, "protocol.json"), path.join(evidenceRoot, "automation-protocol.json"));
   for (const name of ["contract.ts", "tsconfig.json"]) {

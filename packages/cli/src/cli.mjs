@@ -70,6 +70,8 @@ Options:
   --usage <path>     dmSDK usage (default: project .deherm/generated/dmsdk-usage.json)
   --catalog <path>   Resolved dmSDK policy catalog (defaults to project .deherm/ir)
   --source <path>    Extension source directory or dependency ZIP for generate-http-api
+  --include <path>   Repeatable source compiler include root for payload extraction
+  --define <value>   Repeatable source build define for payload extraction
   --recipe <path>    Source declaration selectors for generate-http-api
   --header <path>    Public C header for generate-extension-api
   --module <name>    C symbol prefix/module name for generate-extension-api
@@ -204,6 +206,8 @@ export function parseArguments(argv) {
     else if (value === "--output") options.output = args.shift();
     else if (value === "--usage") options.usage = args.shift();
     else if (value === "--catalog") options.catalog = args.shift();
+    else if (value === "--include") (options.includeRoots ??= []).push(args.shift());
+    else if (value === "--define") (options.defines ??= []).push(args.shift());
     else if (value === "--source") options.source = args.shift();
     else if (value === "--recipe") options.recipe = args.shift();
     else if (value === "--header") options.header = args.shift();
@@ -796,6 +800,8 @@ export async function run(argv = process.argv.slice(2)) {
       source: path.resolve(options.source),
       recipe: path.resolve(options.recipe),
       output: path.resolve(options.output),
+      includeRoots: (options.includeRoots ?? []).map((value) => path.resolve(value)),
+      defines: options.defines ?? [],
     });
     if (options.json) console.log(JSON.stringify(result, null, 2));
     else
