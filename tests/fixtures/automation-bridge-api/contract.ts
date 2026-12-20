@@ -1,6 +1,7 @@
-import { AutomationBridge, waitForObservation } from "@ts-defold/deherm/testing";
+import { AutomationBridge, waitForObservation, type HttpProtocol } from "@ts-defold/deherm/testing";
 
-const game = new AutomationBridge("http://127.0.0.1:8001", { timeoutMs: 1000 });
+declare const protocol: HttpProtocol;
+const game = new AutomationBridge("http://127.0.0.1:8001", { protocol, timeoutMs: 1000 });
 const health = await game.ready(["elements", "input.key"]);
 const capabilityVersion: string | undefined = health.capability_versions["input.key"];
 const receipt = await game.key("KEY_RIGHT");

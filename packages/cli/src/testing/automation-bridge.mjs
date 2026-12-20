@@ -48,21 +48,38 @@ export async function waitForObservation(
 /** Versioned HTTP adapter. Defold input and application bindings remain engine-owned. */
 export class AutomationBridge {
   #base;
+  #routes;
   #timeout;
   #engineId;
   #session = randomUUID();
 
-  constructor(engineUrl, { timeoutMs = 10000 } = {}) {
+  constructor(engineUrl, { protocol, timeoutMs = 10000 } = {}) {
+    if (
+      protocol?.schemaVersion !== 1 ||
+      !Array.isArray(protocol.routes) ||
+      !protocol.basePath?.startsWith("/") ||
+      protocol.basePath.startsWith("//") ||
+      /[?#\\]/u.test(protocol.basePath)
+    )
+      throw new TypeError(
+        "Automation Bridge requires a generated HTTP protocol; run deherm generate-http-api on its extension sources",
+      );
+    this.#routes = new Map(protocol.routes.map((route) => [route.key, route]));
     const url = new URL(engineUrl);
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
       throw new TypeError("Automation Bridge requires an HTTP(S) engine URL without embedded credentials");
     }
-    this.#base = new URL("/automation-bridge/v2/", url);
+    this.#base = new URL(`${protocol.basePath.replace(/\/$/u, "")}/`, url);
     this.#timeout = timeoutMs;
   }
 
   async #request(endpoint, { method = "GET", query = {}, body } = {}) {
-    const url = new URL(endpoint, this.#base);
+    const route = this.#routes.get(`${method} /${endpoint}`);
+    if (!route)
+      throw new AutomationBridgeError(`The generated extension does not declare ${method} /${endpoint}`, {
+        code: "unsupported_operation",
+      });
+    const url = new URL(route.path.slice(1), this.#base);
     for (const [key, value] of Object.entries(query)) if (value !== undefined) url.searchParams.set(key, String(value));
     const response = await fetch(url, {
       method,
@@ -95,6 +112,16 @@ export class AutomationBridge {
       });
     }
     return data;
+  }
+
+  /** Exact source-declared operation. Unknown JSON is deliberately not assigned an invented schema. */
+  async request(operation, options = {}) {
+    const route = this.#routes.get(operation);
+    if (!route)
+      throw new AutomationBridgeError(`The generated extension does not declare ${operation}`, {
+        code: "unsupported_operation",
+      });
+    return this.#request(route.path.slice(1), { ...options, method: route.method });
   }
 
   async health(requiredCapabilities = []) {

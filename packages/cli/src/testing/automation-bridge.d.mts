@@ -1,3 +1,18 @@
+/** Source-derived routing only; this does not claim a generated JSON response schema. */
+export interface HttpOperation {
+  readonly key: string;
+  readonly method: string;
+  readonly path: string;
+}
+export interface HttpProtocol {
+  readonly schemaVersion: 1;
+  readonly basePath: string;
+  readonly routes: readonly HttpOperation[];
+}
+export interface HttpRequestOptions {
+  query?: Readonly<Record<string, string | number | boolean | undefined>>;
+  body?: unknown;
+}
 export interface WaitOptions {
   timeoutMs?: number;
   intervalMs?: number;
@@ -65,7 +80,9 @@ export function waitForObservation<T>(
   options?: WaitOptions,
 ): Promise<T>;
 export class AutomationBridge {
-  constructor(engineUrl: string | URL, options?: { timeoutMs?: number });
+  constructor(engineUrl: string | URL, options: { protocol: HttpProtocol; timeoutMs?: number });
+  /** Invoke an exact source-declared method/path; response schemas are not inferred from routing. */
+  request(operation: string, options?: HttpRequestOptions): Promise<unknown>;
   /** Inspect API compatibility and capabilities, pinning this client to one engine instance. */
   health(requiredCapabilities?: readonly string[]): Promise<AutomationHealth>;
   /** Wait for the initial scene, then require the requested backend capabilities. */

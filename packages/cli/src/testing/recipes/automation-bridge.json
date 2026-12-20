@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "basePath": {
+    "file": "automation_bridge/src/automation_bridge_private.h",
+    "symbol": "API_PREFIX"
+  },
+  "routes": {
+    "file": "automation_bridge/src/automation_bridge_http.cpp",
+    "symbol": "ROUTES",
+    "columns": { "path": 0, "method": 1, "handler": 2 }
+  }
+}

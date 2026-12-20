@@ -8,12 +8,17 @@ import test from "node:test";
 import { AutomationBridge, waitForObservation, type AutomationHealth } from "@ts-defold/deherm/testing";
 import { countSnakeWorldPixels } from "./snake-pixels.mjs";
 
+import { protocol, bind } from "./protocol.mjs";
+
 const base = process.env.DEHERM_AUTOMATION_URL;
 assert.ok(base, "Run the packaged Snake gameplay driver; DEHERM_AUTOMATION_URL is required");
 const evidence = path.resolve(process.env.DEHERM_GAMEPLAY_EVIDENCE ?? "build/gameplay-evidence");
 const runId = process.env.DEHERM_GAMEPLAY_RUN_ID;
 assert.ok(runId, "The gameplay runner must supply a unique invocation id");
-const game = new AutomationBridge(base);
+const game = new AutomationBridge(base, { protocol });
+const api = bind(game);
+// @ts-expect-error The generated API preserves the method; /frame is GET, not POST.
+type WrongMethod = import("./protocol.mjs").Operations["POST /frame"];
 const stages: string[] = [];
 
 async function hud() {
@@ -95,6 +100,7 @@ test(
     let health: AutomationHealth | undefined;
     try {
       health = await game.ready(["elements", "input.key", "input.receipts", "screenshot", "frame.wait"]);
+      assert.equal(typeof (await api["GET /frame"]()), "object");
       assert.equal(
         health.identity?.process_id,
         Number(process.env.DEHERM_ENGINE_PID),

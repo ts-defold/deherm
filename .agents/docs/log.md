@@ -10595,3 +10595,19 @@ and knowledge validation). After the final additive declaration/docs and consume
 bootstrap edits, the combined focused automation/candidate/policy suite passed
 61 tests; style and knowledge checks also passed. The full CLI suite passed 198
 tests. This does not establish the new Linux/Xvfb CI gameplay run or HTML5 gameplay.
+
+## Automation Bridge generation boundary correction — 2026-12-20
+
+The first gameplay smoke's HTTP wrapper was handwritten. The user rejected
+presenting that as generator dogfooding, then accepted HTTP transport and
+orchestration as tooling while requiring 1:1 generated routing where possible.
+Added a generic source-table HTTP frontend and CLI, with an extension-specific
+recipe containing only declaration selectors. The actual 2.7.0 source ZIP and
+the ZIP retained by Bob both yielded 34 method/path operations with no diagnostic.
+This is an observed source result, never a generation gate. The controller now
+runs that generator from its installed npm package against Bob's dependency ZIP.
+Generated raw operations retain `unknown` payloads; convenience response contracts
+remain handwritten tooling. Do not claim payload-schema extraction or Lua-module
+runtime integration from HTTP route generation. Source interpreter inspection
+independently found all six registered in-game Lua methods; the project metadata
+join still needs that separate source-first integration.

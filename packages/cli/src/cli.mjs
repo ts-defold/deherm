@@ -42,6 +42,7 @@ Commands:
   prepare-bob  Project the runtime bundle Bob may archive for one target/variant
   bundle       Generate, compile, and bundle one Defold target for CI
   materialize-dmsdk  Emit reachable dmSDK provider + exact-call twin from checker usage
+  generate-http-api  Generate exact HTTP operations from an extension source table
   generate-extension-api  Parse a C header and emit native-extension IR, TypeScript, and C ABI glue
   typecheck    Type-check shared, game-object, GUI, and render TypeScript projects
   verify-generated  Verify packaged IR plus generated context/config output sentinels
@@ -68,6 +69,8 @@ Options:
   --output <path>    Conformance harness output directory
   --usage <path>     dmSDK usage (default: project .deherm/generated/dmsdk-usage.json)
   --catalog <path>   Resolved dmSDK policy catalog (defaults to project .deherm/ir)
+  --source <path>    Extension source directory or dependency ZIP for generate-http-api
+  --recipe <path>    Source declaration selectors for generate-http-api
   --header <path>    Public C header for generate-extension-api
   --module <name>    C symbol prefix/module name for generate-extension-api
   --plan <path>      Conformance plan used by the report command
@@ -201,6 +204,8 @@ export function parseArguments(argv) {
     else if (value === "--output") options.output = args.shift();
     else if (value === "--usage") options.usage = args.shift();
     else if (value === "--catalog") options.catalog = args.shift();
+    else if (value === "--source") options.source = args.shift();
+    else if (value === "--recipe") options.recipe = args.shift();
     else if (value === "--header") options.header = args.shift();
     else if (value === "--module") options.module = args.shift();
     else if (value === "--plan") options.plan = args.shift();
@@ -780,6 +785,22 @@ export async function run(argv = process.argv.slice(2)) {
     else
       console.log(
         `${result.checked ? "Verified" : "Materialized"} ${result.materializedCount} dmSDK declaration(s) in ${path.relative(process.cwd(), result.output) || "."}; install with ${result.provider.install}()`,
+      );
+    return 0;
+  }
+  if (options.command === "generate-http-api") {
+    if (!options.source || !options.recipe || !options.output)
+      throw new Error("generate-http-api requires --source, --recipe, and --output");
+    const { generateHttpApi } = await import("./http-api.mjs");
+    const result = await generateHttpApi({
+      source: path.resolve(options.source),
+      recipe: path.resolve(options.recipe),
+      output: path.resolve(options.output),
+    });
+    if (options.json) console.log(JSON.stringify(result, null, 2));
+    else
+      console.log(
+        `Generated ${result.routeCount} HTTP operation(s); ${result.diagnostics.length} source diagnostic(s): ${result.output}`,
       );
     return 0;
   }

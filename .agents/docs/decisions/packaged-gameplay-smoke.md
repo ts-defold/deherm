@@ -43,17 +43,65 @@ version field; those labels differ in the pinned release.
 The first product smoke uses a full Linux debug engine under Xvfb with software
 OpenGL, not `DM_HEADLESS`. Real scene, graphics and HID contexts are required.
 It also runs locally on macOS/Metal. The editor and Python wrapper are unnecessary:
-a small HTTP adapter provides promises usable from TypeScript `node:test`, Vitest
+the HTTP testing tooling provides promises usable from TypeScript `node:test`, Vitest
 or other host-side runners. The package export is `@ts-defold/deherm/testing`.
 It is a Node testing entry point, not a game-runtime import.
 
-Core editor/engine OpenAPI descriptions are useful for generated clients where
-route/schema metadata exists. Do not claim that the whole Automation Bridge is
-schema-generated: its pinned extension registers a plain HTTP handler, and its
-versioned native contract is the authority for this initial focused adapter.
-The adapter covers readiness/health, elements, frames, key receipts, screenshots
-and input cleanup. It does not claim the full application-command, touch or video
-API. Defold engine/Lua bindings remain owned by the normal generator.
+## Generated operations and tooling boundary
+
+Automation Bridge's HTTP API is not a dmSDK C ABI. Its C++ `ROUTES` table is
+nevertheless authoritative, mechanically readable input. `generate-http-api`
+accepts an extension directory or ZIP and a recipe selecting the table, its
+method/path/handler columns, and the base-path declaration. The recipe contains
+source selectors, not a copied route list. The compiler emits `protocol.json`,
+`protocol.mjs`, and `protocol.d.mts`. The generated `bind(transport)` exposes exact
+keys such as `"GET /frame"` and `"POST /input/key"`; distinct HTTP methods remain
+distinct even when they share a path. No historical route census gates emission.
+
+```sh
+deherm generate-http-api --source extension.zip \
+  --recipe node_modules/@ts-defold/deherm/packages/cli/src/testing/recipes/automation-bridge.json \
+  --output build/automation
+```
+
+The pinned extension uses
+`API_PREFIX` in its private header and `ROUTES` in its HTTP implementation.
+Those declaration selectors are the only extension-specific generation recipe.
+The installed-package Snake controller generates from the actual resolved ZIP
+in the game's Bob dependency cache, through the installed package CLI, before
+its TypeScript checks or engine launch. It retains the resulting protocol JSON
+with gameplay evidence. Neither the main package nor the test runner embeds a
+second list of upstream routes.
+
+HTTP transport, envelope handling, instance checks, semantic waits, key-release
+polling and capture polling are ordinary testing tooling. The convenience
+`AutomationBridge` class requires the generated protocol and checks every request
+against it. Its narrow health/scene/receipt TypeScript interfaces are maintained
+and runtime-tested tooling contracts, not source-generated payload schemas.
+Generated raw operations return `unknown`: a route table does not declare JSON
+response types. Do not invent response shapes or claim those types were extracted.
+A schema frontend can later provide richer request/response types when upstream
+publishes a schema, or a source analysis rule can establish those shapes. That
+improvement must not prevent access to already-known HTTP operations.
+
+The source frontend currently recognizes literal C++ table initializers, adjacent
+strings, raw strings and source comments. Unresolved rows produce diagnostics
+without discarding recognized rows. Ambiguous base-path declarations and duplicate
+method/path identities are input contradictions. Do not describe this bounded
+frontend as an interpreter for arbitrary C++ or preprocessor configurations.
+Property tests add source routes, preserve exact methods/paths and check stable
+emission; generated binders are executed against an independently recording
+transport. Archive ingestion reuses the existing extension archive size/safety
+limits. No LLM creates generated operations.
+
+Automation Bridge also registers a separate in-game Lua module. The existing
+source-registration interpreter discovers `emit`, `publish`, `command`,
+`describe`, `acknowledge_input` and `annotate` from its C++ source with no
+registration blockers. Project extension generation still primarily joins
+`.script_api` metadata and public C headers: discovering these Lua registrations
+is not yet equivalent to emitting their runtime bindings. This is a separate
+integration gap; do not force the host HTTP client through Lua or claim the
+HTTP generator closes that in-game extension gap.
 
 ## Scenario and causal completion
 
@@ -115,7 +163,7 @@ import assert from "node:assert/strict";
 import { AutomationBridge, waitForObservation } from "@ts-defold/deherm/testing";
 
 test("pause", async () => {
-  const game = new AutomationBridge("http://127.0.0.1:8001");
+  const game = new AutomationBridge("http://127.0.0.1:8001", { protocol });
   await game.ready(["elements", "input.key", "input.receipts"]);
   try {
     await game.key("KEY_SPACE");

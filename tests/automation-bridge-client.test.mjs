@@ -3,8 +3,8 @@ import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
-import { readFile } from "node:fs/promises";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import YAML from "yaml";
 
 import { addAutomationBridge, gameplayTarget, stopGameProcess } from "../scripts/lib/snake-gameplay.mjs";
@@ -36,8 +36,32 @@ async function bridgeServer(t, handle) {
         server.close(resolve);
       }),
   );
-  return { client: new AutomationBridge(`http://127.0.0.1:${server.address().port}`, { timeoutMs: 5000 }), requests };
+  return {
+    client: new AutomationBridge(`http://127.0.0.1:${server.address().port}`, { protocol, timeoutMs: 5000 }),
+    requests,
+  };
 }
+import * as fc from "fast-check";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { zipSync, strToU8 } from "fflate";
+import { generateHttpApi } from "../packages/cli/src/http-api.mjs";
+import { ingestHttpProtocol, renderHttpProtocol } from "../packages/compiler/src/http-protocol-generator.mjs";
+const protocol = ingestHttpProtocol({
+  sources: {
+    "fixture.cpp": `static const char* PREFIX = "/automation-bridge/v2";
+    static const Route routes[] = {
+      {"/health", "GET", Health}, {"/elements", "GET", Elements}, {"/frame", "GET", Frame},
+      {"/input/key", "POST", Key}, {"/input/status", "GET", Status}, {"/input/flush", "POST", Flush},
+      {"/screenshot", "GET", Capture}, {"/screenshot/status", "GET", CaptureStatus}
+    };`,
+  },
+  recipe: {
+    schemaVersion: 1,
+    basePath: { file: "fixture.cpp", symbol: "PREFIX" },
+    routes: { file: "fixture.cpp", symbol: "routes" },
+  },
+});
 import { countSnakeWorldPixels } from "./product/snake-pixels.mjs";
 
 const health = {
@@ -252,4 +276,84 @@ test("render evidence cannot confuse a colored HUD with missing world sprites", 
   paint(100, 70, [255, 114, 103]);
   assert.deepEqual(countSnakeWorldPixels(image, width, height), { snakePixels: 1, foodPixels: 1 });
   assert.throws(() => countSnakeWorldPixels(image.subarray(3), width, height), /dimensions/u);
+});
+
+test("HTTP table projection survives source evolution with exact methods, paths and callable generated operations", async () => {
+  const recipe = {
+    schemaVersion: 1,
+    basePath: { file: "api.cpp", symbol: "PREFIX" },
+    routes: { file: "api.cpp", symbol: "routes" },
+  };
+  fc.assert(
+    fc.property(fc.uniqueArray(fc.integer({ min: 0, max: 100000 }), { minLength: 1, maxLength: 40 }), (ids) => {
+      const rows = ids.map((id) => ({
+        key: `${id % 2 ? "POST" : "GET"} /added_${id}`,
+        path: `/added_${id}`,
+        method: id % 2 ? "POST" : "GET",
+      }));
+      const source = `// {"/fake", "GET", Fake}\nconst char* PREFIX = "/source/v9";
+      const Route routes[] = { ${rows.map((row) => `{${JSON.stringify(row.path)}, ${JSON.stringify(row.method)}, Handle}`).join(",")} };`;
+      const ir = ingestHttpProtocol({ sources: { "api.cpp": source }, recipe });
+      assert.deepEqual(ir.routes.map(({ key }) => key).sort(), rows.map(({ key }) => key).sort());
+      assert.equal(ir.basePath, "/source/v9");
+      assert.deepEqual(ir.diagnostics, []);
+      assert.deepEqual(
+        renderHttpProtocol(ir),
+        renderHttpProtocol(ingestHttpProtocol({ sources: { "api.cpp": source }, recipe })),
+      );
+    }),
+    { numRuns: 100 },
+  );
+  const root = await mkdtemp(path.join(tmpdir(), "deherm-http-projection-"));
+  try {
+    const recipePath = path.join(root, "recipe.json");
+    await writeFile(recipePath, JSON.stringify(recipe));
+    const source = `const char* PREFIX = "/fixture"; const Route routes[] = {
+      {"/same", "GET", Read}, {"/same", "PUT", Write}, {"/same", "DELETE", Delete}
+    };`;
+    const archive = path.join(root, "extension.zip");
+    await writeFile(archive, zipSync({ "library/api.cpp": strToU8(source) }));
+    await generateHttpApi({ source: archive, recipe: recipePath, output: root });
+    const { bind, protocol: generated } = await import(pathToFileURL(path.join(root, "protocol.mjs")));
+    const calls = [];
+    const api = bind({
+      request: async (operation, options) => {
+        calls.push({ operation, options });
+        return { recorded: true };
+      },
+    });
+    for (const route of generated.routes) await api[route.key]({ body: { retained: "payload" } });
+    assert.deepEqual(
+      calls,
+      generated.routes.map((route) => ({ operation: route.key, options: { body: { retained: "payload" } } })),
+    );
+    const declarations = await readFile(path.join(root, "protocol.d.mts"), "utf8");
+    assert.match(declarations, /Promise<unknown>/u);
+    assert.match(declarations, /"DELETE \/same"/u);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("HTTP source projection reports unresolved rows without losing callable literals and rejects contradictory identities", () => {
+  const recipe = {
+    schemaVersion: 1,
+    basePath: { file: "api.cpp", symbol: "PREFIX" },
+    routes: { file: "api.cpp", symbol: "routes" },
+  };
+  const derive = (rows) =>
+    ingestHttpProtocol({
+      recipe,
+      sources: {
+        "api.cpp": `const char* PREFIX = R"(/real)";
+    /* PREFIX = "/wrong"; */ const Route routes[] = {${rows}};`,
+      },
+    });
+  const result = derive(`{"/ok", "GET", Good}, {DYNAMIC_PATH, "POST", Dynamic}`);
+  assert.deepEqual(
+    result.routes.map((route) => route.key),
+    ["GET /ok"],
+  );
+  assert.equal(result.diagnostics[0].code, "unresolved-http-table-row");
+  assert.throws(() => derive(`{"/same", "GET", A}, {"/same", "GET", B}`), /Duplicate HTTP operation/u);
 });

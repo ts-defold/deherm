@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { findHttpSourceArchive } from "../../packages/cli/src/http-api.mjs";
 
 export const automationBridgeDependency =
   "https://github.com/defold/extension-automation-bridge/archive/refs/tags/2.7.0.zip";
@@ -116,6 +117,24 @@ export async function runSnakeGameplay({
     ],
     { env: environment, stdio: "inherit", timeout: 120000 },
   );
+  const installedPackage = path.join(runnerRoot, "node_modules", "@ts-defold", "deherm");
+  const recipe = path.join(installedPackage, "packages", "cli", "src", "testing", "recipes", "automation-bridge.json");
+  const sourceArchive = await findHttpSourceArchive(path.join(gameRoot, ".internal", "lib"), recipe);
+  execFileSync(
+    process.execPath,
+    [
+      path.join(installedPackage, "bin", "deherm.mjs"),
+      "generate-http-api",
+      "--source",
+      sourceArchive,
+      "--recipe",
+      recipe,
+      "--output",
+      runnerRoot,
+    ],
+    { env: environment, stdio: "inherit", timeout: 60000 },
+  );
+  await copyFile(path.join(runnerRoot, "protocol.json"), path.join(evidenceRoot, "automation-protocol.json"));
   for (const name of ["contract.ts", "tsconfig.json"]) {
     await copyFile(
       path.join(repositoryRoot, "tests", "fixtures", "automation-bridge-api", name),
