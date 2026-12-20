@@ -793,6 +793,16 @@ from the content-addressed user cache when present and fetched from the website
 otherwise; the website is the continuously updated catalogue for every tracked
 engine.
 
+
+The real-engine consumer installs the selected policy surface before provisioning
+native build inputs. Its required bootstrap closure is the Defold checkout,
+Hermes, Extender and the actual SDK archive; it does not download `ref-doc.zip`
+again. Documentation facts and callable contracts have already been materialized
+from authenticated policy objects. A mutable upstream documentation ZIP must not
+prevent this consumer from executing an already-derived surface. Derivation
+still authenticates every source archive it actually consumes; no digest check
+is weakened or bypassed. Parsed workflow coverage enforces this stage boundary.
+
 # Pull-request behavior
 
 A pull request that changes the generator runs the same visible policy graph

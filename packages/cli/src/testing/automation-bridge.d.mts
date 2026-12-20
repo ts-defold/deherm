@@ -11,6 +11,11 @@ export interface EngineObservation {
 export interface AutomationHealth extends EngineObservation {
   version: string;
   debug: true;
+  platform: string;
+  native_version: string;
+  api_version_min: string;
+  api_version_max: string;
+  backend: { headless: boolean; graphics: boolean; hid: boolean };
   identity?: { process_id?: number };
   lifecycle?: { current_stage?: string };
   capabilities: string[];
@@ -53,6 +58,7 @@ export class AutomationBridgeError extends Error {
   readonly endpoint?: string;
   constructor(message: string, details?: { code?: string; status?: number; endpoint?: string });
 }
+/** Wait for a semantic observation with a deadline; request errors are not retried. */
 export function waitForObservation<T>(
   read: () => T | Promise<T>,
   predicate: (observation: T) => boolean,
@@ -60,11 +66,17 @@ export function waitForObservation<T>(
 ): Promise<T>;
 export class AutomationBridge {
   constructor(engineUrl: string | URL, options?: { timeoutMs?: number });
+  /** Inspect API compatibility and capabilities, pinning this client to one engine instance. */
   health(requiredCapabilities?: readonly string[]): Promise<AutomationHealth>;
+  /** Wait for the initial scene, then require the requested backend capabilities. */
   ready(requiredCapabilities?: readonly string[]): Promise<AutomationHealth>;
+  /** Query live elements. Inspect `truncated`/`next_cursor` when reading a large scene. */
   elements(query?: Readonly<Record<string, string | number | boolean | undefined>>): Promise<ElementSnapshot>;
   frame(): Promise<EngineObservation>;
+  /** Inject a native key and await release. Assert the resulting game state separately. */
   key(key: `KEY_${string}`): Promise<InputReceipt>;
+  /** Await a completed post-render PNG receipt. Its path is on the engine host. */
   screenshot(): Promise<ScreenshotReceipt>;
+  /** Flush this session's pending input. Does not terminate the engine process. */
   close(): Promise<void>;
 }

@@ -108,6 +108,18 @@ test("headless conformance freshness is gated and regenerated for selected polic
   const steps = policy.jobs["engine-conformance"].steps;
   const surfaceInstall = steps.findIndex((step) => step.run?.includes("policy-surface.mjs install --archive"));
   const dependenciesInstall = steps.findIndex((step) => step.run === "pnpm install --frozen-lockfile --ignore-scripts");
+  const nativeBootstrap = steps.findIndex((step) =>
+    step.run?.startsWith("bash scripts/bootstrap-upstreams.sh defold "),
+  );
+  assert.ok(nativeBootstrap > surfaceInstall, "the engine lane consumes the selected authenticated surface");
+  const nativeInputs = steps[nativeBootstrap].run.trim().split(/\s+/u).slice(2);
+  assert.equal(
+    nativeInputs.includes("ref-doc"),
+    false,
+    "engine execution must not redownload documentation already materialized in the policy",
+  );
+  for (const input of ["defold", "hermes", "defold-sdk"]) assert.ok(nativeInputs.includes(input));
+
   const properties = steps.findIndex((step) => step.run?.includes("--test-name-pattern='randomized|oracle'"));
   assert.ok(properties > dependenciesInstall, "synthetic source properties need the installed compiler dependencies");
   assert.equal(
@@ -190,7 +202,7 @@ test("policy host parity reproduces the Linux policy projection without obsolete
   assert.match(parity, /check-policy-site-parity\.mjs --root build\/policy-site/u);
   assert.match(parity, /--expected "\$RUNNER_TEMP\/policy-surface\/policy-site-parity\.json"/u);
   assert.doesNotMatch(parity, /bootstrap-upstreams\.sh|import-defold-sdk\.py/u);
-  assert.match(engine, /bootstrap-upstreams\.sh defold hermes extender ref-doc defold-sdk/u);
+  assert.match(engine, /bootstrap-upstreams\.sh defold hermes extender defold-sdk/u);
   assert.match(engine, /key: defold-sdk-\$\{\{ steps\.defold-sdk\.outputs\.digest \}\}/u);
   assert.match(checksumHelper, /deherm_require_node[\s\S]*command -v node/u);
   assert.match(checksumHelper, /createHash\("sha256"\)/u);

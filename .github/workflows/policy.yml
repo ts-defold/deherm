@@ -434,7 +434,7 @@ jobs:
         with:
           path: upstream/defoldsdk.zip
           key: defold-sdk-${{ steps.defold-sdk.outputs.digest }}
-      - run: bash scripts/bootstrap-upstreams.sh defold hermes extender ref-doc defold-sdk
+      - run: bash scripts/bootstrap-upstreams.sh defold hermes extender defold-sdk
       - name: Exercise synthetic source evolution and fallback properties
         env:
           FC_SEED: ${{ github.run_number }}

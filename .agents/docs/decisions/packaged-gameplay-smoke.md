@@ -24,7 +24,7 @@ sources:
     title: Installed-package HTML5 gameplay counterpart
 generated:
   by: process:codex
-  at: 2026-12-20T14:36:50Z
+  at: 2026-12-20T14:52:12Z
 ---
 
 # Packaged gameplay smoke through Defold automation
@@ -142,9 +142,13 @@ An initial real macOS/Metal run of the installed-package game passed the complet
 scenario in about 9.4 seconds with two rendered captures. The first sandboxed
 attempt built successfully but aborted in AppKit application registration; the
 same binary ran outside the sandbox. This was not classified as missing Metal or
-as passing gameplay. The final typed/PID/run-identity hardened proof and Linux CI
-result are recorded in the log when complete; do not promote the earlier run to
-those later stages.
+as passing gameplay. The final clean retained archive from `aed7667e` passed public-export and
+controller typechecking, cold-cache generation, game compilation, both resource
+projections and real native gameplay in about 9.5 seconds. Its SHA-256 was
+`445292bff62b837c78e940340baa51468b4ffb69a4010b6cf608dcbc61c8101f`.
+The run UUID and engine PID matched, and board-only visual checks found snake
+and food pixels in both completed captures. Linux CI remains separate evidence
+until its newly wired job completes.
 
 Browser HTML5 tests use Playwright or the existing scoped CDP browser host with
 actual canvas input and explicit game observations. The native HTTP extension is

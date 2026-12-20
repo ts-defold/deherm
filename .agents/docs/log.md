@@ -10569,3 +10569,29 @@ independent board-pixel checks. The hardened final proof and Linux CI remain
 pending. Client/type/lifecycle/visual/release evidence contract tests pass.
 See [the decision](decisions/packaged-gameplay-smoke.md); browser gameplay stays
 separate in [issue 154](https://github.com/ts-defold/deherm/issues/154).
+
+Final gameplay proof: clean retained archive from signed commit `aed7667e`
+(SHA-256 `445292bff62b837c78e940340baa51468b4ffb69a4010b6cf608dcbc61c8101f`)
+installed into a fresh Snake project and a separate typed test controller. Public
+positive/negative type contracts and the controller typechecked. Cold generation,
+game/bytecode/JS preparation, a debug native Bob build and all gameplay phases
+passed on macOS/Metal; the scenario took 9.54 seconds. Run UUID and PID matched.
+Board-only captures contained 2884/2240 snake pixels and 1024 food pixels,
+respectively. Temporary successful proof workspaces were removed by the driver.
+Linux CI and HTML5 gameplay are not claimed from this local result.
+
+CI diagnostic during this wave: previous main policy run `50633957815` failed
+before engine execution in job `156243574839`: selected alpha `37c615d0`
+ref-doc.zip changed from expected `9e500f56…` to `cf19fe97…`, with mirror 404.
+The consumer had already installed its authenticated surface and does not need
+raw reference docs. Removed only that redundant engine-lane bootstrap input;
+kept producer/archive integrity and the required SDK archive. A parsed-workflow
+regression preserves the input-closure boundary. This is separate from passing
+gameplay evidence; the next CI run must verify the corrected engine lane.
+
+Final local gates: `pnpm check` completed successfully (including generated-state,
+clean rooms, type checks, native-extension checks, LSP, example/network suites,
+and knowledge validation). After the final additive declaration/docs and consumer
+bootstrap edits, the combined focused automation/candidate/policy suite passed
+61 tests; style and knowledge checks also passed. The full CLI suite passed 198
+tests. This does not establish the new Linux/Xvfb CI gameplay run or HTML5 gameplay.

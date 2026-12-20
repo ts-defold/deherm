@@ -120,10 +120,14 @@ test("release candidate proof binds the exact retained tarball, source commit, a
 test("release workflow gives Snake and the isolated consumer one packed archive", async () => {
   const workflow = YAML.parse(await readFile(path.join(root, ".github/workflows/npm-release-candidate.yml"), "utf8"));
   const steps = workflow.jobs["clean-consumer"].steps;
-  const snake = steps.find((step) => step.name?.startsWith("Compile a real Snake"));
-  const consumer = steps.find((step) => step.name?.startsWith("Prove tarball installation"));
+  const snake = steps.find((step) => step.run?.includes("node scripts/prove-npm-snake.mjs"));
+  const consumer = steps.find((step) => step.run?.includes("prove-npm-consumer.mjs --candidate"));
   assert.match(snake.run, /require\("\.\/build\/npm-consumer-proof\.json"\)\.tarball/u);
   assert.match(consumer.run, /require\("\.\/build\/npm-consumer-proof\.json"\)\.tarball/u);
   assert.match(consumer.run, /prove-npm-consumer\.mjs --candidate "\$archive"/u);
   assert.doesNotMatch(snake.run, /0\.1\.0\.tgz/u);
+  assert.match(snake.run, /--gameplay/u);
+  assert.match(snake.run, /xvfb-run/u);
+  assert.ok(snake.run.includes("${{ steps.engine.outputs.revision }}"));
+  assert.ok(consumer.run.includes("${{ steps.engine.outputs.revision }}"));
 });

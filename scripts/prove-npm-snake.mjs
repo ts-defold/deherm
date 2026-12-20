@@ -185,7 +185,7 @@ try {
   );
   assert.match(build, /"type":"build-succeeded"/u, "tarball-installed Snake did not compile");
   for (const route of ["factory.create", "go.set_position", "msg.post", "gui.set_text"]) {
-    assert.ok(build.includes(`"id":"script:${route}"`), `Snake did not reach the real ${route} route`);
+    assert.ok(build.includes(`"id":"script:${route}"`), `Snake bundle omitted the expected ${route} route`);
   }
   const resource = await stat(path.join(game, "deherm", "app.dehermc"));
   assert.ok(resource.size > 0, "Snake produced an empty runtime bundle");

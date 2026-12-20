@@ -43,6 +43,11 @@ import { countSnakeWorldPixels } from "./product/snake-pixels.mjs";
 const health = {
   version: "2.0.0",
   debug: true,
+  platform: "linux",
+  native_version: "2.0.0",
+  api_version_min: "1",
+  api_version_max: "1",
+  backend: { headless: false, graphics: true, hid: true },
   engine_instance_id: "engine-one",
   engine_frame: 10,
   scene_sequence: 1,
