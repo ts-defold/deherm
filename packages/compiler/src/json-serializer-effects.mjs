@@ -344,8 +344,8 @@ export function extractJsonSerializerShapes(definitions, routes, config) {
     return env;
   }
   function requestShape(root) {
-    const properties = {};
-    const strengths = {};
+    const properties = Object.create(null);
+    const strengths = Object.create(null);
     const visited = new Set();
     const readers = new Map((config.readers ?? []).map((reader) => [reader.function, reader]));
     function subst(expression, args) {
@@ -394,6 +394,7 @@ export function extractJsonSerializerShapes(definitions, routes, config) {
     return { type: "object", properties, required: [], additionalProperties: { type: "unknown" } };
   }
   const output = routes.map((route) => {
+    const start = diagnostics.length;
     const captures = [];
     invoke(
       route.handler,
@@ -411,7 +412,17 @@ export function extractJsonSerializerShapes(definitions, routes, config) {
       response = joinJsonShapes(response, shape ?? { type: "unknown" });
     }
     if (!response) diagnostics.push({ code: "unresolved-json-response", operation: route.key });
-    return { ...route, request: requestShape(resolve(route.handler)), response: response ?? { type: "unknown" } };
+    const issues = diagnostics.slice(start);
+    for (const issue of issues) issue.operation ??= route.key;
+    const proven = issues.length === 0;
+    return {
+      ...route,
+      request: requestShape(resolve(route.handler)),
+      response: proven ? (response ?? { type: "unknown" }) : { type: "unknown" },
+      payloadSelection: proven
+        ? { pattern: "source-json-shape" }
+        : { pattern: "generic-json", reasons: issues.map((issue) => issue.code), candidate: response },
+    };
   });
   return {
     routes: output,

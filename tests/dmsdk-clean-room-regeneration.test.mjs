@@ -1,3 +1,4 @@
+import { build } from "esbuild";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,6 +15,7 @@ import {
 } from "../scripts/check-dmsdk-clean-room-regeneration.mjs";
 import {
   dmSdkGeneratorSources,
+  dmSdkPinnedInputs,
   generatedDmSdkArtifacts,
   generatedDmSdkArtifactsFor,
 } from "../scripts/lib/dmsdk-generator-pipeline.mjs";
@@ -184,4 +186,35 @@ test("all generated dmSDK runtime artifacts regenerate byte-for-byte from pinned
   assert.deepEqual(Object.keys(report.artifactSha256).sort(), expectedArtifacts);
   assert.match(report.aggregateInputSha256, /^[0-9a-f]{64}$/);
   assert.equal(report.groundTruth.defoldRevision, report.defoldRevision);
+});
+
+test("clean-room generator sources declare their complete local ESM import closure", async () => {
+  const declared = new Set([...dmSdkGeneratorSources, ...dmSdkPinnedInputs]);
+  const missing = [];
+  await build({
+    absWorkingDir: repositoryRoot,
+    entryPoints: dmSdkGeneratorSources.filter((file) => file.endsWith(".mjs")),
+    outdir: "build/clean-room-import-closure",
+    bundle: true,
+    write: false,
+    platform: "node",
+    format: "esm",
+    packages: "external",
+    logLevel: "silent",
+    plugins: [
+      {
+        name: "declared-local-imports",
+        setup(builder) {
+          builder.onResolve({ filter: /^\./ }, (args) => {
+            if (args.kind === "entry-point") return;
+            const owner = path.relative(repositoryRoot, args.importer).split(path.sep).join("/");
+            const target = path.posix.normalize(path.posix.join(path.posix.dirname(owner), args.path));
+            if (!declared.has(target)) missing.push(`${owner} -> ${target}`);
+            return { path: args.path, external: true };
+          });
+        },
+      },
+    ],
+  });
+  assert.deepEqual(missing, [], "new shared helpers must be registered before isolated regeneration runs");
 });

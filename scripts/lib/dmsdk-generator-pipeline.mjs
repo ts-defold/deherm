@@ -63,6 +63,7 @@ export const dmSdkGeneratorSources = Object.freeze([
   "packages/compiler/src/dmsdk-scratch-scalar-out-plan.mjs",
   "packages/compiler/src/dmsdk-scratch-scalar-out-output-emitter.mjs",
   "packages/compiler/src/cpp-semantic-facts.mjs",
+  "packages/compiler/src/clang-json-ast.mjs",
   "packages/compiler/src/cpp-ownership-effect-facts.mjs",
   "packages/compiler/src/dmsdk-cpp-ownership-effect-frontend.mjs",
   "packages/compiler/src/defold-source-include-aliases.mjs",

@@ -42,7 +42,9 @@ export function crossCheckHttpDocumentation(protocol, markdown) {
     }
     if (kind === "object")
       for (const [name, value] of Object.entries(example)) {
-        const field = schema.properties[name] ?? schema.additionalProperties;
+        const field = Object.prototype.hasOwnProperty.call(schema.properties, name)
+          ? schema.properties[name]
+          : schema.additionalProperties;
         if (field) compare(field, value, `${location}.${name}`);
         else findings.push({ operation, location: `${location}.${name}`, code: "documentation-field-not-in-source" });
       }
@@ -66,8 +68,16 @@ export function crossCheckHttpDocumentation(protocol, markdown) {
     if (bullet && context.some((text) => /response\s+`?data`?\s+includes/iu.test(text))) {
       for (const name of bullet[1].matchAll(/`([^`]+)`/gu)) {
         const possible = alternatives(routes.get(operation)).filter((shape) => shape?.type === "object");
+        if (!possible.length || alternatives(routes.get(operation)).some((shape) => shape?.type === "unknown")) {
+          unresolved++;
+          continue;
+        }
         checked++;
-        if (!possible.some((shape) => shape.properties[name[1]] || shape.additionalProperties))
+        if (
+          !possible.some(
+            (shape) => Object.prototype.hasOwnProperty.call(shape.properties, name[1]) || shape.additionalProperties,
+          )
+        )
           findings.push({ operation, location: `data.${name[1]}`, code: "documentation-field-not-in-source" });
       }
     }

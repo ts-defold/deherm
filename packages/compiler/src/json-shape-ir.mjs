@@ -7,7 +7,12 @@ export function joinJsonShapes(a, b) {
   if (a.type === "object" && b.type === "object") {
     const properties = { ...a.properties };
     for (const [name, value] of Object.entries(b.properties))
-      properties[name] = joinJsonShapes(properties[name], value);
+      Object.defineProperty(properties, name, {
+        value: joinJsonShapes(Object.prototype.hasOwnProperty.call(properties, name) ? properties[name] : null, value),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
     return {
       type: "object",
       properties,
@@ -50,7 +55,15 @@ function attach(state, shape) {
     node.additionalProperties = joinJsonShapes(node.additionalProperties, shape);
     return null;
   }
-  node.properties[name] = joinJsonShapes(node.properties[name], shape);
+  Object.defineProperty(node.properties, name, {
+    value: joinJsonShapes(
+      Object.prototype.hasOwnProperty.call(node.properties, name) ? node.properties[name] : null,
+      shape,
+    ),
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
   if (!node.required.includes(name)) node.required.push(name);
   return true;
 }
@@ -213,7 +226,9 @@ export function assertJsonPayload(shape, value, location = "payload", definition
         if (!Object.prototype.hasOwnProperty.call(value, name))
           throw new TypeError(`${location}.${name}: source-required field is missing`);
       for (const [name, item] of Object.entries(value)) {
-        const field = shape.properties[name] ?? shape.additionalProperties;
+        const field = Object.prototype.hasOwnProperty.call(shape.properties, name)
+          ? shape.properties[name]
+          : shape.additionalProperties;
         if (field) assertJsonPayload(field, item, `${location}.${name}`, definitions);
       }
       return;

@@ -10665,3 +10665,17 @@ rejected the stale archive, then serial packing and the fresh proof succeeded.
 Source-only payload schema artifacts are retained with gameplay evidence. This
 extends native debug coverage; browser gameplay and native release execution
 remain outside this evidence claim.
+
+Payload hardening retained callable generic JSON replies when an effect is
+unresolved, with the candidate shape and reason attached to the route audit.
+Documentation uncertainty is not reported as a source contradiction. Property
+coverage preserves arbitrary source field names (including `__proto__`) through
+both IR and emitted JavaScript, and checks overload declaration identity. All
+23 focused source/transport tests and style validation passed.
+
+The aggregate first stopped at isolated dmSDK regeneration because the new
+shared Clang helper was missing from its declared source closure. Registered the
+helper and added a parser-based import-closure regression, rather than another
+symbol inventory. The corrected clean-room runtime regeneration and resumed
+remaining aggregate phases passed; core SDK outputs were byte-identical. The
+original aggregate exit was a failure, not retrospectively a clean full run.

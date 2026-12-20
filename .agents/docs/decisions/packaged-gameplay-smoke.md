@@ -268,3 +268,9 @@ the original declaration/report files directly. All current operations had
 source-derived payloads, with no unresolved source diagnostics. The bounded docs
 report checked 28 fields/examples and found no disagreement. These observations
 are not a fixed API census or a claim that prose parsing establishes truth.
+
+Unresolved serializer effects select generic JSON transport with a per-route
+reason and candidate facts; they do not impose a speculative validator on live
+responses. Arbitrary JSON property names are preserved as data through the IR,
+generated declarations and runtime descriptor. Documentation checks distinguish
+unresolved extraction from an actual disagreement with source facts.

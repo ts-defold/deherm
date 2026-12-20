@@ -106,17 +106,38 @@ test(
       fc.asyncProperty(
         fc.uniqueArray(fc.integer({ min: 1, max: 9999 }), { minLength: 1, maxLength: 8 }),
         async (ids) => {
-          const fields = ids
+          const names = ["constructor", "__proto__", ...ids.map((id) => `field_${id}`)];
+          const fields = names
             .map(
-              (id) =>
-                `Write(&response,${JSON.stringify(`${id === ids[0] ? "" : ","}"field_${id}":`)});Numeric(&response,${id});`,
+              (name, index) =>
+                `Write(&response,${JSON.stringify(`${index ? "," : ""}"${name}":`)});Numeric(&response,${index});`,
             )
             .join("\n");
           const result = await derive(
             `void Handler(void* context){Buffer response;Init(&response);Write(&response,"{\\"ok\\":true,\\"data\\":{");${fields}Write(&response,"}}");Send(context,200,&response);}`,
           );
-          assert.deepEqual(Object.keys(result.shape.properties).sort(), ids.map((id) => `field_${id}`).sort());
+          assert.deepEqual(Object.keys(result.shape.properties).sort(), names.sort());
           assert.ok(Object.values(result.shape.properties).every((shape) => shape.type === "number"));
+          const protocol = {
+            schemaVersion: 1,
+            basePath: "/v1",
+            routes: result.projection.routes,
+            jsonDefinitions: result.projection.jsonDefinitions,
+          };
+          const emitted = renderHttpProtocol(protocol);
+          const loaded = await import(
+            `data:text/javascript;base64,${Buffer.from(emitted.javascript).toString("base64")}`
+          );
+          assert.deepEqual(
+            loaded.protocol,
+            JSON.parse(JSON.stringify(protocol)),
+            "schema keys must remain data when emitted as JavaScript",
+          );
+          const payload = Object.fromEntries(names.map((name) => [name, 1]));
+          const bound = loaded.bind({ request: async () => payload });
+          await bound["GET /sample"]();
+          payload.__proto__ = "wrong";
+          await assert.rejects(bound["GET /sample"](), /source type number/u);
         },
       ),
       { numRuns: 12 },
@@ -165,6 +186,7 @@ test(
         `
   bool ReadUnsigned(void*,const char*,unsigned* value){*value=1;return true;}
   void Tree(Buffer* output,unsigned depth){Write(output,"{\\"count\\":");Numeric(output,depth);if(depth){Write(output,",\\"child\\":");Tree(output,depth-1);}Write(output,"}");}
+  void Tree(Buffer* output,const char* other){Write(output,"{\\"text\\":");Quoted(output,other);Write(output,"}");}
   void Handler(void* context){unsigned count=0;ReadUnsigned(context,"limit",&count);Buffer response;Init(&response);Write(&response,"{\\"ok\\":true,\\"data\\":");
     {Buffer response;Init(&response);Write(&response,"ignored");}
     Tree(&response,count);Write(&response,"}");Send(context,200,&response);}
@@ -195,5 +217,26 @@ test(
     } finally {
       await rm(root, { recursive: true, force: true });
     }
+  },
+);
+
+test(
+  "an unseen serializer keeps a callable JSON fallback and audits the missing rule",
+  { skip: !hasClang },
+  async () => {
+    const result = await derive(`void ExternalWriter(Buffer*);
+ void Handler(void* context){Buffer response;Init(&response);Write(&response,"{\\"ok\\":true,\\"data\\":{");ExternalWriter(&response);Write(&response,"}}");Send(context,200,&response);}`);
+    const route = result.projection.routes[0];
+    assert.equal(route.key, "GET /sample");
+    assert.equal(route.response.type, "unknown");
+    assert.equal(route.payloadSelection.pattern, "generic-json");
+    assert.ok(route.payloadSelection.reasons.includes("unresolved-json-helper"));
+    assertJsonPayload(route.response, { whatever: "the upstream serializer returns" });
+    const docs = crossCheckHttpDocumentation(
+      { basePath: "/v1", routes: [route] },
+      "### `GET /v1/sample`\nResponse data includes:\n- `new_field`: string.",
+    );
+    assert.equal(docs.findings.length, 0, "absence of extraction evidence is not proof of documentation error");
+    assert.equal(docs.unresolved, 1);
   },
 );
