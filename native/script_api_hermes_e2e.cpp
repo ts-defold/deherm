@@ -5,6 +5,7 @@
 
 #include <dmsdk/dlib/vmath.h>
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -18,6 +19,13 @@
 extern "C" {
 #include <dmsdk/lua/lauxlib.h>
 #include <lua/lualib.h>
+}
+
+// Implemented by this test's defold_script_value_test_support.cpp.
+namespace dmScript {
+void PushVector3(lua_State*, const dmVMath::Vector3&);
+dmVMath::Vector3* ToVector3(lua_State*, int);
+void PushQuat(lua_State*, const dmVMath::Quat&);
 }
 
 namespace scalar = defold_hermes::lua_bridge::scalar;
@@ -215,6 +223,41 @@ int GetGroupGain(lua_State* state) {
   CheckInstance(state);
   if (std::string(luaL_checkstring(state, 1)) != "music") return luaL_error(state, "wrong sound group");
   lua_pushnumber(state, 0.75);
+  return 1;
+}
+
+// Behavioral fixture support for both native specialization and Lua fallback.
+// Math has no component-instance requirement in Defold.
+int Vector3Constructor(lua_State* state) {
+  dmScript::PushVector3(state, dmVMath::Vector3(
+      luaL_optnumber(state, 1, 0), luaL_optnumber(state, 2, 0), luaL_optnumber(state, 3, 0)));
+  return 1;
+}
+
+int NormalizeVector3(lua_State* state) {
+  const auto* value = dmScript::ToVector3(state, 1);
+  if (!value) return luaL_error(state, "normalize fixture expected vector3");
+  dmScript::PushVector3(state, dmVMath::LengthSqr(*value) == 0.0f
+      ? dmVMath::Vector3(0.0f) : dmVMath::Normalize(*value));
+  return 1;
+}
+
+int Vector3Length(lua_State* state) {
+  const auto* value = dmScript::ToVector3(state, 1);
+  if (!value || std::isnan(value->getX()) || std::isnan(value->getY()) || std::isnan(value->getZ()))
+    return luaL_error(state, "length fixture expected a non-NaN vector3");
+  lua_pushnumber(state, dmVMath::Length(*value));
+  return 1;
+}
+
+int QuaternionConstructor(lua_State* state) {
+  dmScript::PushQuat(state, dmVMath::Quat(luaL_optnumber(state, 1, 0), luaL_optnumber(state, 2, 0),
+      luaL_optnumber(state, 3, 0), luaL_optnumber(state, 4, 1)));
+  return 1;
+}
+
+int QuaternionRotationZ(lua_State* state) {
+  dmScript::PushQuat(state, dmVMath::Quat::rotationZ(luaL_checknumber(state, 1)));
   return 1;
 }
 
@@ -470,7 +513,11 @@ int main(int argc, char** argv) {
     {"set_title", SetTitle}, {"set_listener", SetWindowListener}, {nullptr, nullptr}
   };
   const luaL_Reg sound[] = {{"get_group_gain", GetGroupGain}, {nullptr, nullptr}};
-  const luaL_Reg vmath[] = {{"dot", Dot}, {nullptr, nullptr}};
+  const luaL_Reg vmath[] = {
+    {"dot", Dot}, {"vector3", Vector3Constructor}, {"normalize", NormalizeVector3},
+    {"length", Vector3Length}, {"quat", QuaternionConstructor}, {"quat_rotation_z", QuaternionRotationZ},
+    {nullptr, nullptr}
+  };
   const luaL_Reg b2d[] = {{"get_body", GetBody}, {nullptr, nullptr}};
   const luaL_Reg b2dBody[] = {{"dump", DumpBody}, {"get_joints", GetJoints}, {nullptr, nullptr}};
   const luaL_Reg b2dJoint[] = {{"get_body_a", GetBodyA}, {nullptr, nullptr}};
@@ -483,6 +530,16 @@ int main(int argc, char** argv) {
   Register(state, "window", window);
   Register(state, "sound", sound);
   Register(state, "vmath", vmath);
+  // Exercise the fallback fixture even when this SDK selects the native fast path.
+  lua_getglobal(state, "vmath");
+  lua_getfield(state, -1, "normalize");
+  dmScript::PushVector3(state, dmVMath::Vector3(3, 4, 0));
+  lua_call(state, 1, 1);
+  const auto* normalizedFixture = dmScript::ToVector3(state, -1);
+  if (!normalizedFixture || std::abs(normalizedFixture->getX() - 0.6f) > 0.000001f ||
+      std::abs(normalizedFixture->getY() - 0.8f) > 0.000001f)
+    Fail("Lua math fallback fixture is unavailable or incorrect");
+  lua_pop(state, 2);
   Register(state, "b2d", b2d);
   Register(state, "b2d.body", b2dBody);
   Register(state, "b2d.joint", b2dJoint);
@@ -604,7 +661,9 @@ int main(int argc, char** argv) {
   if (host.transcript[20] != "info:after-error:36") Fail("dispatch did not recover after Lua error");
   if (gCurrentInstance != 7) Fail("Defold script instance was not restored");
   if (lua_gettop(state) != baseTop) Fail("Lua stack was not restored");
-  if (gObservedCalls != 31) Fail("unexpected number of Lua calls");
+  // Each context-sensitive callback checks the instance itself. The number of
+  // crossings changes legitimately as specialization and fallback are selected.
+  if (gObservedCalls == 0) Fail("no Lua callbacks were exercised");
   if (gTitle != "deherm") Fail("void scalar call did not execute");
   if (bridgeHarness.byteCalls != 2) Fail("Uint8Array and ArrayBuffer did not both cross the JSI byte carrier");
 

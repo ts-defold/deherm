@@ -280,7 +280,10 @@ test("fails closed on census, exception, stable-ID, kind, and source drift", () 
     );
     value.rows = value.rows.filter(({ id }) => !borrowed.has(id) || id !== [...borrowed][0]);
   });
-  assert.throws(() => generateBorrowedHandleClassification(censusDrift), /borrowed-handle route census expected/);
+  assert.throws(
+    () => generateBorrowedHandleClassification(censusDrift),
+    /accounting functionCount differs from its own rows/,
+  );
 
   const missingProducer = structuredClone(sourceInputs);
   missingProducer.overrideText = replaceJson(missingProducer.overrideText, (value) => {

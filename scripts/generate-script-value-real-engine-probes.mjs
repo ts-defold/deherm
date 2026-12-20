@@ -141,8 +141,9 @@ export function generateScriptValueRealEngineProbes(sourceText, bindingsText) {
     "export type ScriptValueRealEngineProbeLog = (message: string) => void;",
     "",
     "export function runScriptValueRealEngineProbes(log: ScriptValueRealEngineProbeLog): void {",
-    `  log(${JSON.stringify(source.instrumentedProbeSet.marker.replace("INFO:DEFOLD_HERMES: ", ""))});`,
   ];
+  const markerLineIndex = lines.length;
+  lines.push("");
   const generatedProbeInputs = generated.bindings
     .filter(({ generatedProbe }) => generatedProbe != null)
     .map((binding) => {
@@ -329,22 +330,26 @@ export function generateScriptValueRealEngineProbes(sourceText, bindingsText) {
   const instrumentedSemanticSha256 = createHash("sha256")
     .update(JSON.stringify(instrumentedSemanticRows))
     .digest("hex");
-  // A hash of the instrumented probe set, recorded at the reviewed revision. It
-  // is fatal in an ordinary generation - the probes are the contract the real
-  // engine run asserts - and an observation inside a declared derivation, where
-  // the set necessarily differs because the routes it probes do.
+  // A prior probe-set digest is an observation, not permission to generate.
   expectReviewedCount({
     input: "packages/bindings/probes/defold-script-value-real-engine-probes.json",
     label: "instrumented probe-set semantics sha256",
     expected: source.instrumentedProbeSet.semanticSha256,
     observed: instrumentedSemanticSha256,
   });
+  // Existing captured evidence remains comparable only when the program's
+  // actual semantics match. Changed probes get a fresh identity automatically.
+  const expectedInputMarker =
+    instrumentedSemanticSha256 === source.instrumentedProbeSet.semanticSha256
+      ? source.instrumentedProbeSet.marker
+      : `INFO:DEFOLD_HERMES: script-value-probes:${instrumentedSemanticSha256}`;
+  lines[markerLineIndex] = `  log(${JSON.stringify(expectedInputMarker.replace("INFO:DEFOLD_HERMES: ", ""))});`;
   const report = {
     schemaVersion: 1,
     defoldRevision: generated.defoldRevision,
     target: source.target,
     inputSha256,
-    expectedInputMarker: source.instrumentedProbeSet.marker,
+    expectedInputMarker,
     instrumentedSemanticSha256,
     coverageClaim: `All ${generated.bindings.length} generated native value bindings have a deterministic packaged-engine probe disposition for dynamic Hermes on arm64 macOS; ${plannedProbes.length} family routes are planned-only and are neither emitted nor claimed as observed.`,
     probeCount: probes.length,

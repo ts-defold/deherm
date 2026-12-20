@@ -39,16 +39,19 @@ test("opaque blocker package emitter reproduces the snapshot and rejects unsafe 
     /Unsupported opaque-record blocker recipe facts/,
   );
 });
-test("opaque blocker generator reports stale evidence and rejects incomplete coverage", async () => {
+test("opaque blocker generator reports stale evidence and reports partial optimization coverage", async () => {
   const inputs = await loadInputs();
   const stale = new Map(inputs.sourceTexts);
   const [path, text] = stale.entries().next().value;
   stale.set(path, `${text}\n`);
   assert.doesNotThrow(() => generate({ ...inputs, sourceTexts: stale }));
   const incomplete = JSON.parse(inputs.policyText);
-  incomplete.routes.pop();
-  assert.throws(
-    () => generate({ ...inputs, policyText: JSON.stringify(incomplete) }),
-    /frontier coverage expected 2, found 1|does not cover the complete frontier/,
+  const omitted = incomplete.routes.pop();
+  const result = generate({ ...inputs, policyText: JSON.stringify(incomplete) }).report;
+  assert.equal(result.routeCount, incomplete.routes.length);
+  assert.equal(
+    result.routes.some(({ id }) => id === omitted.id),
+    false,
   );
+  assert.deepEqual(result.routes.map(({ id }) => id).sort(), incomplete.routes.map(({ id }) => id).sort());
 });

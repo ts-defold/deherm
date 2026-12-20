@@ -331,6 +331,7 @@ export function generateScriptTableTupleSchemas(texts) {
   const ir = JSON.parse(texts.ir);
   const patterns = JSON.parse(texts.patterns);
   const accounting = JSON.parse(texts.accounting);
+  assert(accounting.functionCount === accounting.rows.length, "accounting functionCount differs from its own rows");
   const overrideDocument = JSON.parse(texts.overrides);
   expectSameRevision({
     label: "script table/tuple schemas",

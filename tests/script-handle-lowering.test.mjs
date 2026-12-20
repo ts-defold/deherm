@@ -415,7 +415,15 @@ test("rejects shape, semantic-kind, availability, and pinned-revision drift", ()
       row.signature.parameters[0].value = { kind: "sequence", element: row.signature.parameters[0].value };
     }),
   };
-  assert.throws(() => generateScriptHandleLowering(shapeDrift), /algebraic handle route census expected/);
+  const changed = generateScriptHandleLowering(shapeDrift);
+  assert.equal(
+    changed.routes.some(({ id }) => id === generated.routes[0].id),
+    false,
+  );
+  assert.deepEqual(
+    changed.routes.map(({ id }) => id),
+    generated.routes.slice(1).map(({ id }) => id),
+  );
 
   const kindDrift = {
     ...inputs,

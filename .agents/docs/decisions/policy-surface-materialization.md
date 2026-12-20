@@ -6,7 +6,7 @@ tags: [decision, generator, policy, compiler, sdk, distribution]
 status: accepted
 generated:
   by: process:codex
-  at: 2026-12-20T02:57:58Z
+  at: 2026-12-20T03:36:31Z
 ---
 
 # Decision
@@ -560,3 +560,18 @@ These stand-ins abort if invoked: linking an unrelated standalone script test
 is not evidence that the engine function executed. Generated exact-call twins
 and real Defold builds provide their own execution evidence. The library shipped
 inside Defold continues to compile the real generated per-module wrappers.
+
+## Regression fixtures follow the same authority boundary
+
+Historical review counts do not become required totals in tests. Evolution tests
+assert the resulting source-derived route sets, preserved unaffected fast paths,
+and changed availability. A report's count must still equal its own row count;
+duplicate identities and mismatched ABI/provenance remain negative cases.
+
+An instrumented probe program gets a new evidence marker automatically when its
+semantics change. A prior capture stays comparable only when those semantics
+match; generation is not refused to preserve the old capture identity. Focused
+behavior fixtures supply their selected Lua function vocabulary as well as native
+specializations, and count crossings observationally. They must work when a
+specialization is declined. These fixtures test transport and mock-backend
+behavior, independently of Defold's selected implementation semantics.

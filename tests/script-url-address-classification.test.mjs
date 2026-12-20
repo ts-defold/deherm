@@ -172,9 +172,14 @@ test("fails closed on route, shape, partition, and pinned-source drift", () => {
   const patternsForRoute = JSON.parse(routeDrift.patternsText);
   patternsForRoute.bindings.find(({ id }) => id === "script:physics.set_group").loweringFamily = "lua-table";
   routeDrift.patternsText = `${JSON.stringify(patternsForRoute, null, 2)}\n`;
-  assert.throws(
-    () => generateScriptUrlAddressClassification(routeDrift),
-    /census (?:drifted|expected .* found)|route count drifted/,
+  const changed = generateScriptUrlAddressClassification(routeDrift);
+  assert.equal(
+    changed.rows.some(({ id }) => id === "script:physics.set_group"),
+    false,
+  );
+  assert.deepEqual(
+    changed.rows.map(({ id }) => id),
+    generated.rows.filter(({ id }) => id !== "script:physics.set_group").map(({ id }) => id),
   );
 
   const shapeDrift = structuredClone(sourceInputs);

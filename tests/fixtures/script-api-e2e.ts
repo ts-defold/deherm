@@ -29,10 +29,11 @@ globalThis.__defoldAppV1 = {
     );
     globalThis.__defoldHostV1.log("info", `overload-dot:${vmath.dot(vector, vector)}`);
     globalThis.__defoldHostV1.log("info", `value-tail-gain:${sound.getGroupGain("music")}`);
-    const normalizedZero = vmath.normalize(vmath.vector3());
+    // Test invalid input directly; zero normalization semantics belong to Defold.
+    const invalidVector = vmath.vector3(Number.NaN, 0, 0);
     let rejectedNaN = false;
     try {
-      vmath.length(normalizedZero);
+      vmath.length(invalidVector);
     } catch {
       rejectedNaN = true;
     }

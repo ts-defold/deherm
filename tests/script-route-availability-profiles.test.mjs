@@ -126,7 +126,7 @@ test("the six pinned profiles are inferred from Defold manifests and cover full 
   assert(v3Audit.registrationOnlyNames.every((rawName) => rawName.startsWith("b2d.shape.")));
 });
 
-test("canonical registration facts ignore formatting and private bodies but fail closed on registration withdrawal", async () => {
+test("canonical registration facts ignore formatting and private bodies and follow registration withdrawal", async () => {
   const outputRoot = await mkdtemp(join(tmpdir(), "deherm-route-profile-registration-surface-"));
   try {
     const baseline = JSON.parse(await generate(generatorInputs));
@@ -157,10 +157,12 @@ test("canonical registration facts ignore formatting and private bodies but fail
     );
     const withdrawnSurface = join(outputRoot, "withdrawn-surface.json");
     await writeFile(withdrawnSurface, `${JSON.stringify(withdrawn, null, 2)}\n`);
-    await assert.rejects(
-      generate({ ...generatorInputs, registrationSurface: withdrawnSurface }),
-      /box2d-v3 expectedRegisteredDocumentedCounts expected 219, found 218/,
+    const removed = JSON.parse(await generate({ ...generatorInputs, registrationSurface: withdrawnSurface }));
+    assert.equal(
+      removed.profiles["v3-no-bullet"].availableRoutes.some(({ id }) => id === "script:b2d.body.apply_force"),
+      false,
     );
+    assert.deepEqual(stableIds(removed.profiles["no-physics"]), stableIds(baseline.profiles["no-physics"]));
   } finally {
     await rm(outputRoot, { recursive: true, force: true });
   }
@@ -215,7 +217,7 @@ test("runtime capability handshake contracts are complete generated material", a
   }
 });
 
-test("source hash drift is reported while census drift still aborts generation", async () => {
+test("source hash and historical census drift preserve current source-derived profiles", async () => {
   const outputRoot = await mkdtemp(join(tmpdir(), "deherm-route-profile-drift-"));
   try {
     const policy = await readFile(
@@ -236,16 +238,11 @@ test("source hash drift is reported while census drift still aborts generation",
 
     const countDriftPolicy = join(outputRoot, "count-drift.json");
     await writeFile(countDriftPolicy, policy.replace('"box2d-v3": 187', '"box2d-v3": 188'));
-    assert.throws(
-      () =>
-        run([
-          "scripts/generate-script-route-availability-profiles.mjs",
-          "--policy",
-          countDriftPolicy,
-          "--out-root",
-          outputRoot,
-        ]),
-      /box2d-v3 expectedAvailableFeatureCounts expected 188, found 187|box2d-v3: expected 188 registered handle routes, found 187/,
+    const changed = JSON.parse(await generate({ ...generatorInputs, policy: countDriftPolicy }));
+    const baseline = JSON.parse(await generate(generatorInputs));
+    assert.deepEqual(
+      Object.fromEntries(Object.entries(changed.profiles).map(([id, profile]) => [id, stableIds(profile)])),
+      Object.fromEntries(Object.entries(baseline.profiles).map(([id, profile]) => [id, stableIds(profile)])),
     );
   } finally {
     await rm(outputRoot, { recursive: true, force: true });

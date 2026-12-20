@@ -1,5 +1,35 @@
 # Defold Hermes knowledge log
 
+## 2026-12-19 - Align every test group with advisory evolution
+
+The Linux release aggregate ran test groups beyond `pnpm check` and found twelve
+old expected-throw assertions for historical census/evidence changes. Reproduced
+and updated them to assert the actual changed classifications, preserved route
+sets and unaffected specializations. Preserved duplicate/provenance/signature
+negative tests. Added explicit checks that accounting.functionCount matches its
+own rows; changed the corresponding corruption tests to isolate count corruption
+from duplicate identities. Copied/opaque optimization coverage can be partial
+without pretending missing explanations are supplied. Probe programs now derive
+a fresh marker for changed semantics rather than refusing generation or reusing
+an old capture identity. All 71 focused cases pass. The full `pnpm test` command,
+including `pnpm check`, coverage partitions, compiler contracts, runtime codegen,
+CLI/package, development and usage groups, passes locally.
+
+Engine job `156054414899` then compiled/linked successfully and passed generated
+recording, Lua exact-call, POD and bridge executions. Its focused script behavior
+fixture assumed vmath.normalize always specialized, and supplied no Lua backend
+for it. Source inspection confirms the selected Defold now uses NormalizeOrZero
+for vector inputs, so declining the old specialization was correct. Completed
+that scenario's fake Lua math vocabulary and directly exercised its normalization
+backend even on SDKs retaining the specialization. Removed its fixed crossing
+count; callbacks validate context individually and output assertions remain.
+The negative NaN-input test constructs NaN directly instead of depending on
+zero normalization producing it. The fixture tests mock-backend transport
+semantics, not a historical zero-normalization behavior. The rebuilt native
+integration runner passes.
+No production optimization was forced to preserve the fixture's assumptions.
+
+
 ## 2026-12-19 - Generate standalone link support from the current ABI
 
 The core policy wave passed store generation, discovery coverage and Linux,

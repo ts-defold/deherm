@@ -668,9 +668,19 @@ test("value operation templates fail closed for unknown and mismatched metadata"
   const missingEnumCodec = mutateFamily(fixture.inputs, "gui-node-setters", (family) => {
     delete family.selector.typeCodecs["gui.PIVOT"];
   });
-  assert.throws(
-    () => generate(fixture.irText, fixture.scalarDispatchText, fixture.patternsText, missingEnumCodec),
-    /gui-node-setters route census expected 39, found 38/,
+  const baseline = JSON.parse(
+    generate(fixture.irText, fixture.scalarDispatchText, fixture.patternsText, fixture.inputs).report,
+  );
+  const codecChanged = JSON.parse(
+    generate(fixture.irText, fixture.scalarDispatchText, fixture.patternsText, missingEnumCodec).report,
+  );
+  assert.equal(
+    codecChanged.bindings.some(({ id }) => id === "script:gui.set_pivot"),
+    false,
+  );
+  assert.deepEqual(
+    codecChanged.bindings.map(({ id }) => id),
+    baseline.bindings.filter(({ id }) => id !== "script:gui.set_pivot").map(({ id }) => id),
   );
 
   const wrongVmathCount = mutateFamily(fixture.inputs, "vmath-fixed-pod", (family) => {
@@ -702,10 +712,17 @@ test("value operation templates fail closed for unknown and mismatched metadata"
 
   const reclassifiedPatterns = JSON.parse(fixture.patternsText);
   reclassifiedPatterns.bindings.find(({ id }) => id === "script:vmath.cross").loweringFamily = "scalar";
-  assert.throws(
-    () =>
-      generate(fixture.irText, fixture.scalarDispatchText, `${JSON.stringify(reclassifiedPatterns)}\n`, fixture.inputs),
-    /vmath-fixed-pod route census expected 11, found 10/,
+  const reclassified = JSON.parse(
+    generate(fixture.irText, fixture.scalarDispatchText, `${JSON.stringify(reclassifiedPatterns)}\n`, fixture.inputs)
+      .report,
+  );
+  assert.equal(
+    reclassified.bindings.some(({ id }) => id === "script:vmath.cross"),
+    false,
+  );
+  assert.deepEqual(
+    reclassified.bindings.map(({ id }) => id),
+    baseline.bindings.filter(({ id }) => id !== "script:vmath.cross").map(({ id }) => id),
   );
 
   const wrongMatrixCount = mutateFamily(fixture.inputs, "vmath-matrix4", (family) => {
@@ -921,8 +938,17 @@ test("value probes reject unimplemented overloads and marker aliases", async () 
 
   const changedInstrumentedSemantics = JSON.parse(probeText);
   changedInstrumentedSemantics.probes.find(({ id }) => id === "script:vmath.length").expectation.value = 6;
-  assert.throws(
-    () => generateScriptValueRealEngineProbes(`${JSON.stringify(changedInstrumentedSemantics)}\n`, bindingsText),
-    /instrumented probe-set semantics sha256 expected/,
+  const changed = generateScriptValueRealEngineProbes(
+    `${JSON.stringify(changedInstrumentedSemantics)}\n`,
+    bindingsText,
+  );
+  const baseline = JSON.parse(generateScriptValueRealEngineProbes(probeText, bindingsText).report);
+  const report = JSON.parse(changed.report);
+  assert.notEqual(report.expectedInputMarker, baseline.expectedInputMarker);
+  assert.equal(report.instrumentedSemanticSha256, report.expectedInputMarker.split(":").at(-1));
+  assert.ok(changed.typescript.includes(report.expectedInputMarker.replace("INFO:DEFOLD_HERMES: ", "")));
+  assert.deepEqual(
+    report.probes.map(({ id }) => id),
+    baseline.probes.map(({ id }) => id),
   );
 });

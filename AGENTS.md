@@ -54,9 +54,11 @@ and Hermes runtime integration for Defold.
   local generated-file verification. Key realized caches by compiler code as
   well as policy/options. Test unchanged published policies across emitter
   changes; regenerating both sides of a golden is not that compatibility test.
-- Standalone host link shims must be generated from the selected ABI facts,
-  never a handwritten inventory of engine symbols. They are fixture support,
-  not engine implementations; unexpected invocation must be explicit.
+- Standalone runtime-wide link closure must be generated from selected ABI
+  facts, never a handwritten engine-symbol inventory. Focused behavior doubles
+  remain scenario-owned; they must not supply global closure for an evolving
+  SDK. Link stand-ins are not engine implementations; unexpected invocation
+  must be explicit.
 - Historical source/optimization censuses are observations in every mode, not
   release permissions. Internal report counts must still match their own rows.
 - Product examples and game-specific probes consume generated bindings; they

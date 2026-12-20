@@ -404,6 +404,7 @@ function validateExceptionalRoutes(override, borrowedById) {
 export function generateBorrowedHandleClassification(inputs) {
   const ir = parse(inputs.irText, "script API IR");
   const accounting = parse(inputs.accountingText, "script API accounting");
+  assert(accounting.functionCount === accounting.rows.length, "accounting functionCount differs from its own rows");
   const patterns = parse(inputs.patternsText, "script binding patterns");
   const override = parse(inputs.overrideText, "borrowed-handle override");
 

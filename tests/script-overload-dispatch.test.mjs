@@ -224,7 +224,7 @@ test("overload-dispatch rejects already-owned report provenance and identity dri
   count.bindingCount = 77;
   assert.throws(
     () => generate({ ...inputs, ownedText: JSON.stringify(count) }),
-    /already-owned value-binding census expected 78/,
+    /already-owned report binding array\/count drifted/,
   );
 
   const duplicate = JSON.parse(inputs.ownedText);

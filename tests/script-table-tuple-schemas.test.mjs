@@ -48,12 +48,13 @@ test("rejects missing and duplicate accounting classifications", async () => {
       value.rows = value.rows.filter(({ id }) => id !== "script:b2d.body.compute_aabb");
     }),
   };
-  assert.throws(() => generateScriptTableTupleSchemas(missing), /table\/tuple route census:lua-table expected/);
+  assert.throws(() => generateScriptTableTupleSchemas(missing), /accounting functionCount differs from its own rows/);
 
   const duplicate = {
     ...source,
     accounting: mutateJson(source.accounting, (value) => {
       value.rows.push(value.rows.find(({ id }) => id === "script:b2d.body.compute_aabb"));
+      value.functionCount = value.rows.length;
     }),
   };
   assert.throws(() => generateScriptTableTupleSchemas(duplicate), /Duplicate accounting route/);
@@ -68,10 +69,14 @@ test("rejects structural and reviewed semantic drift", async () => {
       type.fields.find(({ rawName }) => rawName === "center").rawType = "vector3[]";
     }),
   };
-  assert.throws(
-    () => generateScriptTableTupleSchemas(structural),
-    /table\/tuple bucket census:flat-record expected 57, found 54/,
+  const baseline = generateScriptTableTupleSchemas(source);
+  const changed = generateScriptTableTupleSchemas(structural);
+  assert.notDeepEqual(changed.bucketCounts, baseline.bucketCounts);
+  assert.deepEqual(
+    changed.rows.map(({ id }) => id),
+    baseline.rows.map(({ id }) => id),
   );
+  assert.equal(changed.routeCount, changed.rows.length);
 
   const semantic = {
     ...source,

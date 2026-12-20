@@ -51,16 +51,19 @@ test("copied-value blocker package emitter reproduces the snapshot and rejects u
     /not unique and ordered/,
   );
 });
-test("copied-value generator tolerates source drift but rejects incomplete blocker coverage", async () => {
+test("copied-value generator tolerates source drift but reports partial optimization coverage", async () => {
   const inputs = await loadInputs();
   const stale = new Map(inputs.sourceTexts);
   const [path, text] = stale.entries().next().value;
   stale.set(path, `${text}\n`);
   assert.doesNotThrow(() => generate({ ...inputs, sourceTexts: stale }));
   const incomplete = JSON.parse(inputs.policyText);
-  incomplete.routes.pop();
-  assert.throws(
-    () => generate({ ...inputs, policyText: JSON.stringify(incomplete) }),
-    /frontier coverage expected 9, found 8|does not cover the complete frontier/,
+  const omitted = incomplete.routes.pop();
+  const result = generate({ ...inputs, policyText: JSON.stringify(incomplete) }).report;
+  assert.equal(result.routeCount, incomplete.routes.length);
+  assert.equal(
+    result.routes.some(({ id }) => id === omitted.id),
+    false,
   );
+  assert.deepEqual(result.routes.map(({ id }) => id).sort(), incomplete.routes.map(({ id }) => id).sort());
 });
