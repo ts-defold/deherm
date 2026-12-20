@@ -18,7 +18,7 @@ assert.ok(runId, "The gameplay runner must supply a unique invocation id");
 const game = new AutomationBridge(base, { protocol });
 const api = bind(game);
 // @ts-expect-error The generated API preserves the method; /frame is GET, not POST.
-type WrongMethod = import("./protocol.mjs").Operations["POST /frame"];
+export type WrongMethod = import("./protocol.mjs").Operations["POST /frame"];
 const stages: string[] = [];
 
 async function hud() {
