@@ -10648,3 +10648,20 @@ Generic Clang fixtures/property tests pass; existing scalar fact tests pass.
 Source exposure corrected previously handwritten cursor/frame assumptions.
 Installed-package gameplay and the aggregate regression checks remain pending
 for this payload extension. This is not a new full-game runtime claim yet.
+
+Installed-package payload proof passed from clean producer `e60079fe`, archive
+`94b92733edbcf8a7f4483e468a15f219f3ab129455eae74d90dcc75a5de80e05`.
+The controller automatically streamed the exact game's SDK archive, retained only
+headers, generated from Bob's real resolved extension ZIP using the installed
+CLI, typechecked the source-derived API and validated the live native responses.
+All six gameplay phases and rendered pixels passed in 9.45s; invocation
+`a47af5f9-e783-432a-b178-ae6828ed4b25`. Source extraction reported no unresolved
+shapes; the separate docs report checked 28 fields/examples with no discrepancy.
+These are observed counts, not release admission constants. All 205 CLI tests
+and the 22 focused source/automation tests passed. The full aggregate is still
+running through existing source imports. A first local pack overlapped package
+smoke tests, which also stage Hermes headers; the retained-candidate guard
+rejected the stale archive, then serial packing and the fresh proof succeeded.
+Source-only payload schema artifacts are retained with gameplay evidence. This
+extends native debug coverage; browser gameplay and native release execution
+remain outside this evidence claim.

@@ -253,3 +253,18 @@ run identity `a95a6cda-f374-4fa1-8b4e-9e828faa0609`. The protocol IR is retained
 route authority of the first experiment, while retaining transport and semantic
 waits as explicitly maintained testing tooling. It does not establish browser
 execution or source-derived JSON payload schemas.
+
+Payload generation was exercised from installed archive
+`94b92733edbcf8a7f4483e468a15f219f3ab129455eae74d90dcc75a5de80e05`
+(producer `e60079fe`) on the same exact game revision. No workspace link or
+repository generator supplied the controller API. Its installed CLI compiled
+the actual resolved extension with the exact SDK headers, emitted typed payloads
+and validated the real HTTP responses. All six native phases and pixel checks
+passed in 9.45s, run `a47af5f9-e783-432a-b178-ae6828ed4b25`.
+Generated payload IR and declarations are available under `build/snake-gameplay/`;
+the doc report is a separate artifact. Initial declarations were rematerialized
+from the actual retained IR with the same emitter; subsequent harness runs retain
+the original declaration/report files directly. All current operations had
+source-derived payloads, with no unresolved source diagnostics. The bounded docs
+report checked 28 fields/examples and found no disagreement. These observations
+are not a fixed API census or a claim that prose parsing establishes truth.

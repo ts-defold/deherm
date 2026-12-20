@@ -154,7 +154,12 @@ export async function runSnakeGameplay({
     "source-derived-serializer-effects",
     "Gameplay requires the source payload frontend",
   );
-  await copyFile(path.join(runnerRoot, "protocol.json"), path.join(evidenceRoot, "automation-protocol.json"));
+  for (const [source, target] of [
+    ["protocol.json", "automation-protocol.json"],
+    ["protocol.d.mts", "automation-protocol.d.mts"],
+    ["documentation-report.json", "automation-docs-report.json"],
+  ])
+    await copyFile(path.join(runnerRoot, source), path.join(evidenceRoot, target));
   for (const name of ["contract.ts", "tsconfig.json"]) {
     await copyFile(
       path.join(repositoryRoot, "tests", "fixtures", "automation-bridge-api", name),
