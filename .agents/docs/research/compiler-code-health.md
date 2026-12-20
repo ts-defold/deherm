@@ -18,7 +18,7 @@ sources:
     title: Remaining bounded complexity slices
 generated:
   by: process:codex
-  at: 2026-12-20T13:40:01Z
+  at: 2026-12-20T13:54:17Z
 ---
 
 # Compiler code health and bounded cleanup
@@ -98,6 +98,14 @@ excluded from this byte-equivalence assertion because compiler code changed.
 No policy refresh or generated golden update was used to make the comparison
 pass. The frozen old-pipeline fixture checks remain in the suite.
 
+The aggregate freshness check subsequently detected that the local pinned policy
+fixture still named the previous producer fingerprint: the producer source
+registry includes the materializer implementation. An explicit old/new root
+comparison proved all 105 fact subtrees unchanged and only `generator` different.
+Regenerated this repository fixture through `generate:api-policy --prune`; this
+is local producer-provenance bookkeeping, not a requirement to update any of
+the 70 public graphs or to restore their old output digests.
+
 The materializer suite passes 14 tests. Its new property alters one byte without
 changing file length across SDK and native output paths. Explicit verification
 must reject each edit; materialization must restore the exact original bytes,
@@ -108,8 +116,19 @@ the cleanup. This is an explicit verification test; it adds no per-output hashin
 to the ordinary fast development path.
 
 The 62 policy-client, policy-workflow and compiler-boundary tests also pass.
-Repository aggregate and installed-package results are recorded in the log only
-when completed. Existing CI for preceding commit `312674a7` is green, including
+The retained npm archive from clean commit `009d05ea` also passed an isolated
+installation against stable `6e41e89f` and published alpha `3869b5a3`: public
+imports, scaffold, typecheck, generation verification, dev bundle, bundle
+verification and release preparation for browser JavaScript and Linux Hermes
+bytecode. This is pre-Bob preparation, not native linkage or a running game.
+Current live alpha `37c615d0` returned index HTTP 404 during this proof; it was
+not silently replaced by an older revision. The separate historical-alpha run
+passed. Its publication/engine outcome belongs to the next policy workflow,
+not to this installed-package result.
+
+The complete `pnpm check` aggregate, formatting/lint and knowledge checks passed
+after the local producer-provenance fixture refresh.
+Existing CI for preceding commit `312674a7` is green, including
 policy, release readiness, end-to-end, provenance and the publication-triggered
 end-to-end follow-on; those results do not certify this subsequent cleanup.
 

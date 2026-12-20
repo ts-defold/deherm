@@ -10535,3 +10535,20 @@ and idempotence) and 62 policy/client/public-boundary tests pass. No generated
 golden or policy refresh was used. Broader existing hotspots remain visible and
 tracked in [issue 153](https://github.com/ts-defold/deherm/issues/153); see
 [the audit](research/compiler-code-health.md) for scope, measurements and limits.
+
+Isolated npm archive proof from clean signed commit `009d05ea` passed for
+stable `6e41e89f` and previously published alpha `3869b5a3`: public imports,
+scaffold, typecheck, explicit generation verification, dev bundle verification
+and browser-JS/Linux-Hermes-bytecode release preparation. No Bob, native link
+or game execution was claimed. The first attempt selected current live alpha
+`37c615d0` and stopped on its published index HTTP 404 after passing the stable
+stages; that fresh alpha remains pending policy publication and was not counted
+as a passing package test.
+
+The first aggregate stopped at local policy freshness after the materializer
+source changed its declared producer fingerprint. An independent comparison
+proved the complete root equal apart from `generator` (all 105 fact subtrees
+unchanged). Refreshed only the repository's pinned fixture with its owner,
+`generate:api-policy --prune`; its freshness check passes. This is separate from
+the 70 unchanged public-policy before/after tests, which passed before that
+local refresh and required no republication. Full aggregate rerun passed.

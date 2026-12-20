@@ -21,8 +21,8 @@
   "entries": [
     {
       "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
-      "policyRoot": "2576aa1bce30a8f8f3586f7551e62477da407e1d462394ea7d89dba99773535e",
-      "generator": "sha256:7a426870ab17fd3dac064a3f9fbd60cce93c5702eba4ce4c7bc13aba73945514",
+      "policyRoot": "e45a6a0f4aab02360a7b2733eb5d073fa68ebf0fb71639ea5697b26e2776278c",
+      "generator": "sha256:d467aca2ecee784560291af3f78988ad1c13f223b0394a3e50d99360bfd221fe",
       "realizer": {
         "minimumPackageVersion": "0.1.0",
         "requiredCapabilities": [

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "deherm.policy.manifest",
   "comment": "A reviewable statement of what this checkout's policy store holds. It is NOT a policy object: it names the revision, which no content-addressed object may, and it records the reconciliation between upstream.lock's restated pins and Defold's own declaration.",
-  "generator": "sha256:7a426870ab17fd3dac064a3f9fbd60cce93c5702eba4ce4c7bc13aba73945514",
+  "generator": "sha256:d467aca2ecee784560291af3f78988ad1c13f223b0394a3e50d99360bfd221fe",
   "producerPackageVersion": "0.1.0",
   "defoldRevision": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05",
-  "policyRoot": "2576aa1bce30a8f8f3586f7551e62477da407e1d462394ea7d89dba99773535e",
+  "policyRoot": "e45a6a0f4aab02360a7b2733eb5d073fa68ebf0fb71639ea5697b26e2776278c",
   "layoutVersion": "v1",
   "counts": {
     "subtrees": 105,
