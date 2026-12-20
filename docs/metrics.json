@@ -339,8 +339,8 @@
   "sourceInputs": [
     {
       "path": "package.json",
-      "bytes": 58189,
-      "sha256": "8983c8779e403623a8b8a993c2031d549d4244965c75ab4c9ce7fc9ce80f4030"
+      "bytes": 58292,
+      "sha256": "58bf8ee65c45a09b13f61d2acd30fcac29a29fcc954964d095137f42ab44d301"
     },
     {
       "path": "packages/bindings/generated/defold-script-api-accounting.json",
