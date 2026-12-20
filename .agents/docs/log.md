@@ -10620,3 +10620,11 @@ protocol IR retained alongside screenshots. The full CLI suite passes 200 tests,
 and focused CLI/automation/release contracts pass 62. The first aggregate attempt
 caught an unused negative-test type alias; exporting that test type corrected lint
 without changing package/runtime behavior. The aggregate rerun is still pending.
+
+Final aggregate rerun passed: `pnpm check` exit 0, including SDK/source imports,
+exact-call/fallback suites, both clean rooms, lowering properties, types, LSP,
+example evidence checks and knowledge validation. The final HTTP diagnostic text
+change separately passed all 12 focused automation/generation tests. No generated
+engine bindings were hand-edited. Native installed-package runtime evidence is
+limited to the reported macOS debug Snake run; Linux CI and HTML5 gameplay remain
+separate evidence boundaries.
