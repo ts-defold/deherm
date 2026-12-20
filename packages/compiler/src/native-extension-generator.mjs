@@ -103,7 +103,11 @@ function normalizeType(spelling, enums, records, scope = []) {
       ts: typeScriptName(declared),
     };
   }
-  if (text.endsWith("*")) return { kind: "pointer", nativeType: text, ts: "NativeAddress" };
+  if (text.endsWith("*")) {
+    const base = text.replace(/\b(?:const|volatile|struct|class|enum)\b/gu, "").replace(/[ *&]/gu, "");
+    const declared = declaredType(records, base, scope) ?? declaredType(enums, base, scope);
+    return { kind: "pointer", nativeType: declared ? text.replace(base, declared.name) : text, ts: "NativeAddress" };
+  }
   return { kind: "unsupported", nativeType: text, ts: "never" };
 }
 
@@ -119,7 +123,7 @@ function enumValues(nodes) {
     });
 }
 function typeSupported(type) {
-  return !["record", "unsupported", "pointer"].includes(type.kind);
+  return !["record", "unsupported"].includes(type.kind);
 }
 
 function routeIdentity(module, symbol, parameters, result, variadic) {
@@ -337,7 +341,7 @@ function tag(type) {
   if (["f32", "f64"].includes(type.kind)) return "DEHERM_DMSDK_UNIVERSAL_F64";
   if (["i8", "i16", "i32", "i64", "enum"].includes(type.kind)) return "DEHERM_DMSDK_UNIVERSAL_I64";
   if (["u8", "u16", "u32", "u64"].includes(type.kind)) return "DEHERM_DMSDK_UNIVERSAL_U64";
-  if (type.kind === "cstring") return "DEHERM_DMSDK_UNIVERSAL_ADDRESS";
+  if (type.kind === "cstring" || type.kind === "pointer") return "DEHERM_DMSDK_UNIVERSAL_ADDRESS";
   return type.kind === "void" ? "DEHERM_DMSDK_UNIVERSAL_VOID" : null;
 }
 function condition(type, index, ir) {
@@ -352,6 +356,7 @@ function condition(type, index, ir) {
     return `${tagged}&&(${domain.map(({ value }) => `deherm_ext_unpack_i64(arguments[${index}].payload)==INT64_C(${value})`).join("||") || "false"})`;
   }
   if (type.kind === "cstring") return `${tagged}&&arguments[${index}].payload!=0`;
+  if (type.kind === "pointer") return `${tagged}&&arguments[${index}].payload<=UINTPTR_MAX`;
   return tagged;
 }
 function decode(type, index) {
@@ -364,6 +369,8 @@ function decode(type, index) {
     return `static_cast<${type.nativeType}>(arguments[${index}].payload)`;
   if (type.kind === "cstring")
     return `reinterpret_cast<const char*>(static_cast<uintptr_t>(arguments[${index}].payload))`;
+  if (type.kind === "pointer")
+    return `reinterpret_cast<${type.nativeType}>(static_cast<uintptr_t>(arguments[${index}].payload))`;
 }
 function encodeResult(type, call) {
   if (type.kind === "void") return `${call}; result->tag=DEHERM_DMSDK_UNIVERSAL_VOID;`;
@@ -377,6 +384,8 @@ function encodeResult(type, call) {
     return `auto value=${call};result->tag=DEHERM_DMSDK_UNIVERSAL_U64;result->payload=static_cast<uint64_t>(value);`;
   if (type.kind === "cstring")
     return `const char* value=${call};result->tag=DEHERM_DMSDK_UNIVERSAL_ADDRESS;result->payload=reinterpret_cast<uintptr_t>(value);result->auxiliary=value?strlen(value):0;`;
+  if (type.kind === "pointer")
+    return `auto value=${call};result->tag=DEHERM_DMSDK_UNIVERSAL_ADDRESS;result->payload=reinterpret_cast<uintptr_t>(value);result->auxiliary=0;`;
 }
 
 function routeNames(namespace, route) {
@@ -403,6 +412,7 @@ function fakeDeclaration(route) {
 }
 
 function sampleFor(type, position, ir, role) {
+  if (type.kind === "pointer") return { kind: type.kind, tag: tag(type), value: 4096 + position * 16 };
   if (type.kind === "void") return { kind: "void", tag: tag(type), value: null };
   if (type.kind === "bool") return { kind: type.kind, tag: tag(type), value: true };
   if (["u8", "u16", "u32", "u64"].includes(type.kind))
@@ -431,6 +441,7 @@ function sampleFor(type, position, ir, role) {
 }
 
 function nativeLiteral(type, sample) {
+  if (type.kind === "pointer") return `reinterpret_cast<${type.nativeType}>(static_cast<uintptr_t>(${sample.value}))`;
   if (type.kind === "bool") return sample.value ? "true" : "false";
   if (["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"].includes(type.kind))
     return `static_cast<${type.nativeType}>(${sample.value})`;
@@ -449,6 +460,7 @@ function nativeComparison(type, expression, sample) {
 
 function renderCellSetup(sample, index) {
   const slot = `arguments[${index}]`;
+  if (sample.kind === "pointer") return `${slot}.tag=${sample.tag};${slot}.payload=UINT64_C(${sample.value});`;
   if (sample.kind === "bool") return `${slot}.tag=${sample.tag};${slot}.payload=${sample.value ? 1 : 0};`;
   if (["u8", "u16", "u32", "u64"].includes(sample.kind))
     return `${slot}.tag=${sample.tag};${slot}.payload=UINT64_C(${sample.value});`;
@@ -462,6 +474,8 @@ function renderCellSetup(sample, index) {
 }
 
 function renderResultCheck(type, sample) {
+  if (type.kind === "pointer")
+    return `result.tag==${sample.tag}&&result.payload==UINT64_C(${sample.value})&&result.auxiliary==0`;
   if (type.kind === "void") return `result.tag==${sample.tag}`;
   if (type.kind === "bool") return `result.tag==${sample.tag}&&result.payload==${sample.value ? 1 : 0}`;
   if (["u8", "u16", "u32", "u64"].includes(type.kind))
@@ -478,17 +492,23 @@ function renderResultCheck(type, sample) {
 function extensionDeclaredOwnershipContract(route) {
   const parameters = route.parameters.map(({ position, type }) => ({
     position,
-    transport: type.kind === "cstring" ? "address" : "value",
+    transport: ["cstring", "pointer"].includes(type.kind) ? "address" : "value",
     direction: "value",
-    effect: type.kind === "cstring" ? "in-address-borrowed-for-call" : "copied-value",
+    effect:
+      type.kind === "pointer"
+        ? "caller-managed-address"
+        : type.kind === "cstring"
+          ? "in-address-borrowed-for-call"
+          : "copied-value",
   }));
   const result = {
-    transport: route.result.kind === "void" ? "none" : route.result.kind === "cstring" ? "address" : "value",
+    transport:
+      route.result.kind === "void" ? "none" : ["cstring", "pointer"].includes(route.result.kind) ? "address" : "value",
     direction: "return",
     effect:
       route.result.kind === "void"
         ? "no-result"
-        : route.result.kind === "cstring"
+        : ["cstring", "pointer"].includes(route.result.kind)
           ? "returned-identity-unowned"
           : "copied-result",
   };

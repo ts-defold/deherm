@@ -14,6 +14,68 @@ import {
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const fixture = path.join(root, "tests/fixtures/native-extension/sample_extension.h");
 
+test("thirty evolving source revisions parse and compile through structural ABI templates", async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), "deherm-source-evolution-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const sources = [];
+  for (let release = 1; release <= 30; release += 1) {
+    const namespace = `revision_${release}`;
+    const header = path.join(directory, `${namespace}.h`);
+    // Namespace moves, overloads, enum expansion, renamed arguments and API
+    // additions/removals use the same shapes, with no per-revision recipe.
+    await writeFile(
+      header,
+      `#pragma once
+#include <stdint.h>
+namespace ${namespace} {
+enum State : uint32_t { Idle = 0, Ready = ${release + 1} };
+struct Token;
+int32_t read(int32_t value_${release});
+double read(double value_${release});
+State state(uint32_t flags_${release});
+void update(Token* token, uint32_t* output, uint32_t count);
+Token* token(uint32_t id);
+${release % 2 ? "const char* label(uint32_t id);" : "bool enabled(uint32_t id);"}
+}
+`,
+    );
+    const ir = ingestNativeExtensionHeader({ header, moduleName: namespace, language: "c++" });
+    assert.equal(ir.routes.length, 6, namespace);
+    const generated = renderNativeExtensionBindings(ir);
+    assert.equal(generated.generatedRouteCount, ir.routes.length, namespace);
+    assert.equal(generated.verification.vectorCount, ir.routes.length, namespace);
+    const source = path.join(directory, `${namespace}.cpp`);
+    await writeFile(source, generated.source);
+    sources.push(source);
+    const exactSource = path.join(directory, `${namespace}.verify.cpp`);
+    const exactDriver = path.join(directory, `${namespace}.driver.cpp`);
+    const executable = path.join(directory, `${namespace}.run`);
+    await writeFile(exactSource, generated.verificationSource);
+    await writeFile(exactDriver, generated.verificationDriver);
+    execFileSync(
+      process.env.CXX ?? "clang++",
+      [
+        "-std=c++17",
+        "-I",
+        directory,
+        "-I",
+        path.join(root, "defold/defold_hermes/include"),
+        exactSource,
+        exactDriver,
+        "-o",
+        executable,
+      ],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+    execFileSync(executable, [], { encoding: "utf8", stdio: "pipe" });
+  }
+  execFileSync(
+    process.env.CXX ?? "clang++",
+    ["-std=c++17", "-fsyntax-only", "-I", directory, "-I", path.join(root, "defold/defold_hermes/include"), ...sources],
+    { encoding: "utf8", stdio: "pipe" },
+  );
+});
+
 test("arbitrary extension headers deterministically produce ABI IR, TypeScript, C glue, and explicit blockers", async () => {
   const first = ingestNativeExtensionHeader({ header: fixture, moduleName: "sample" });
   const second = ingestNativeExtensionHeader({ header: fixture, moduleName: "sample" });
