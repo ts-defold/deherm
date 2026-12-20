@@ -132,7 +132,7 @@ export function ingestHttpProtocol({ sources, recipe }) {
         code: "unresolved-http-table-row",
         file: recipe.routes.file,
         offset: row[0]?.offset,
-        detail: "Literal method/path could not be recovered; generic HTTP transport remains available.",
+        detail: "Literal method/path could not be recovered; recognized operations remain available.",
       });
       continue;
     }
