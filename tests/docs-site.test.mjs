@@ -35,7 +35,7 @@ test("docs lead with truthful new- and existing-project quick starts", async () 
   assert.match(page, /Build, launch, inspect, reload/u);
   assert.match(page, /Your game, alive in the editor/u);
   assert.match(page, /Native module directory/u);
-  assert.match(page, /Portable capability, with receipts/u);
+  assert.match(page, /Choose extensions with confidence/u);
   assert.match(page, /deherm module report &lt;package&gt; --directory/u);
   assert.match(page, /<summary>Target evidence<\/summary>/u);
   assert.match(page, /blob\/main\/\.agents\/docs\/log\.md#2026-09-23/u);
@@ -70,6 +70,31 @@ test("docs lead with truthful new- and existing-project quick starts", async () 
   assert.ok(metrics.sourceInputs.every((input) => input.bytes > 0 && /^[0-9a-f]{64}$/u.test(input.sha256)));
 });
 
+test("the ts-defold adoption path distinguishes preview, migration and runtime capabilities", async () => {
+  const output = await mkdtemp(path.join(tmpdir(), "deherm-docs-adoption-"));
+  await buildDocsSite({ output });
+  const page = await readFile(path.join(output, "index.html"), "utf8");
+  const site = JSON.parse(await readFile("docs/site/site.json", "utf8"));
+  assert.equal(site.availability.npmPublished, false);
+  assert.match(page, /id="why-deherm"/u);
+  assert.match(page, /TypeScriptToLua/u);
+  assert.match(page, /truthiness and null values/u);
+  assert.match(page, /runtime migration/u);
+  assert.match(page, /docs\/guides\/from-ts-defold\.md/u);
+  assert.match(page, /The package is not published to npm yet/u);
+  assert.match(page, /After npm publication/u);
+  assert.match(page, /Try Snake from source today/u);
+  assert.ok(page.indexOf("Try Snake from source today") < page.indexOf("After npm publication"));
+  assert.match(page, /release alone does not imply AOT/u);
+  assert.match(page, /not automatically compatible with Defold/u);
+  assert.match(page, /work-in-progress multiplayer tank game/u);
+  assert.match(page, /Size sample recorded 2026-09-29/u);
+  assert.doesNotMatch(page, /Playable in four commands|A complete Defold game written in TypeScript/u);
+  for (const item of site.navigation) {
+    assert.ok(page.includes(`id="${item.href.slice(1)}"`), `missing navigation target ${item.href}`);
+  }
+});
+
 test("docs ship the exact TUI and VS Code evidence images", async () => {
   const output = await mkdtemp(path.join(tmpdir(), "deherm-docs-assets-"));
   await buildDocsSite({ output });
@@ -99,6 +124,8 @@ test("the policy landing page links to docs without changing immutable policy pa
   const page = await readFile(path.join(output, "index.html"), "utf8");
   assert.match(page, /href="docs\/"/u);
   assert.match(page, /0\.1 preview/u);
+  assert.match(page, /Native targets use Hermes; HTML5 uses/u);
+  assert.doesNotMatch(page, /Use TypeScript anywhere Defold runs|www\.npmjs\.com\/package\/@ts-defold\/deherm/u);
   assert.match(page, /v1\/policy\/&lt;root-hash&gt;/u);
 });
 

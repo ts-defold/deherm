@@ -10691,3 +10691,22 @@ the separate documentation report are retained with the run. Source diagnostics
 were empty; the bounded docs report had no unresolved fields or discrepancies.
 The final six-test dmSDK clean-room file passed in full, including its new import
 closure regression. No browser gameplay or release-native execution is claimed.
+
+## 2026-12-22 - Source-backed developer marketing pass
+
+Reviewed Defold's homepage, building-block manuals and official release/web
+blogs, the original ts-defold site/extension workflow, TSTL caveats, and current
+CLI/editor/runtime implementation. Repositioned the site around existing
+customers: JavaScript semantics, project-generated bindings, and the connected
+TUI/VS Code loop while retaining Defold's visual workflow. Added a migration
+guide with an incremental adoption path and explicit dependency boundaries.
+The registry currently returns E404, so source preview setup precedes separately
+labelled post-publication npm commands. Corrected blanket Hermes/platform and
+implicit-AOT claims, labelled dated release measurements, and described War
+Battles as work in progress. No runtime behavior or benchmark data changed.
+
+Site/deployment tests passed, including preview/migration/default-runtime
+boundaries and unchanged policy URL behavior. Focused lint/format and knowledge
+checks passed. Browser review verified the migration disclosure, setup CTA,
+scroll navigation and 390px layout without page overflow. The local preview
+is served on port 4174; no new runtime or game test was needed for copy/layout.

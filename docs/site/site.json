@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "product": "déherm",
   "repository": "https://github.com/ts-defold/deherm",
-  "tagline": "TypeScript for Defold. Native where it matters.",
-  "description": "Write Defold games in TypeScript with generated engine APIs, a fast local development loop, Hermes on native targets, and the browser's JavaScript engine on HTML5.",
+  "tagline": "Defold games. TypeScript all the way.",
+  "description": "Build Defold games in TypeScript with a JavaScript runtime, generated engine bindings, and a development loop built around VS Code. Keep the game objects, components, and visual tools you already know.",
   "quickStart": {
     "newProject": {
       "label": "New game",
@@ -22,15 +22,40 @@
         "pnpm exec deherm generate",
         "pnpm exec deherm dev"
       ]
+    },
+    "sourcePreview": {
+      "label": "Try Snake from source today",
+      "commands": [
+        "git clone https://github.com/ts-defold/deherm.git",
+        "cd deherm",
+        "pnpm install",
+        "pnpm bootstrap",
+        "cd examples/snake",
+        "pnpm dev"
+      ]
     }
   },
   "navigation": [
-    { "label": "Quick start", "href": "#quick-start" },
-    { "label": "Developer tools", "href": "#developer-tools" },
-    { "label": "Performance", "href": "#performance" },
-    { "label": "Targets", "href": "#targets" },
-    { "label": "Modules", "href": "#modules" },
-    { "label": "Examples", "href": "#examples" }
+    {
+      "label": "Why déherm",
+      "href": "#why-deherm"
+    },
+    {
+      "label": "Get started",
+      "href": "#quick-start"
+    },
+    {
+      "label": "Tools",
+      "href": "#developer-tools"
+    },
+    {
+      "label": "Performance",
+      "href": "#performance"
+    },
+    {
+      "label": "Learn",
+      "href": "#examples"
+    }
   ],
   "links": {
     "repository": "https://github.com/ts-defold/deherm",
@@ -38,6 +63,13 @@
     "discord": "https://discord.gg/eukcq5m",
     "vscode": "https://github.com/ts-defold/deherm/tree/main/editors/vscode",
     "warBattles": "https://github.com/ts-defold/deherm/tree/main/examples/war-battles-online",
-    "webTransport": "https://github.com/ts-defold/deherm/tree/main/extensions/defold-webtransport"
+    "webTransport": "https://github.com/ts-defold/deherm/tree/main/extensions/defold-webtransport",
+    "migration": "https://github.com/ts-defold/deherm/blob/main/docs/guides/from-ts-defold.md",
+    "snake": "https://github.com/ts-defold/deherm/tree/main/examples/snake",
+    "setup": "https://github.com/ts-defold/deherm#working-on-déherm"
+  },
+  "availability": {
+    "stage": "0.1 developer preview",
+    "npmPublished": false
   }
 }
