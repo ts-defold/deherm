@@ -10821,3 +10821,34 @@ attachment before movement resumed. All seven gameplay stages passed. The ten
 DAP/source-map tests, including physical-path aliases and the actual dehermc
 class-source round trip, also pass. The earlier failed debugger attempts are
 superseded by this receipt; they were not passed off as package success.
+
+### Final gates and package-template cache fix
+
+Full `pnpm check` passed locally (receipt:
+`/private/tmp/deherm-class-full-check2.log`). Subsequent Linux release-readiness
+found a stale generated SDK copy whose TSDoc predated the source template; macOS,
+Windows, installed Snake and push E2E passed. The cache key had included only
+`generate.mjs`, omitting the five package-owned SDK templates it copies.
+Generation identity now includes those small source inputs, and the copier uses
+the same declared list. A regression edits each template independently and
+requires a different key, then restores it and requires the original key.
+No generated-output hashing was added to the fast reuse path. War Battles was
+regenerated/recompiled through the owner; its source-lock and closed release
+route tests pass. All 44 CLI tests pass, including the new invalidation test.
+
+### Release video capture status
+
+Recorded actual installed CLI PTY output with incremental UTF-8 decoding and
+rendered its timed asciicast to a 20-second video; recorded 20 seconds of native
+Snake engine frames via the source-generated Automation Bridge client. Neither
+uses synthesized runtime values. Raw clips/receipts are in
+`build/release-media/raw/`. Superseded temporary npm workdirs from this task were
+removed after the disk filled; the current verified consumer was retained.
+The direct screen-recording attempt captured the OS privacy cover, so it is not
+usable footage. The user explicitly approved trusting the isolated Snake VS Code
+workspace; trust was confirmed and the real `= 0.13` class-property inlay was
+visible. Desktop-control requests then timed out repeatedly, blocking VS Code
+motion capture. That remains a capture limitation, not proof that editor UI
+footage exists. Opus alias resolved to `claude-opus-5-5` and was given only the
+real TUI/game clips to edit, with instructions to label this a preview and not
+fabricate missing VS Code footage or claim npm publication.

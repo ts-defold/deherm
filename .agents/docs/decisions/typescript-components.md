@@ -126,6 +126,10 @@ state synchronization or extra allocation.
 
 # Class authoring and verification
 
+Project generation keys include the package-owned component SDK template along
+with the other copied SDK templates, so compatible adapter updates invalidate
+stale generated copies automatically. The hash and copy inventory share one list.
+
 Classes are the default in the README, site quick start, project scaffold, Snake
 and War Battles. `defineComponent` remains a documented equivalent option.
 Lifecycle methods receive `this` automatically, with no `self` parameter or

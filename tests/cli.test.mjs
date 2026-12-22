@@ -13,6 +13,7 @@ import {
   buildScriptContextCapabilities,
   generateExtensionTypes as renderExtensionTypes,
   generatedProjectCacheMatches,
+  projectGenerationIdentity,
   installNativeExtension,
   installProjectWebTransportExtension,
   shouldResolvePublishedPolicy,
@@ -2696,4 +2697,31 @@ test("project profile resolution follows renamed policy profile IDs", async () =
   );
   assert.equal(resolved.defaultProfileId, "default-legacy-bullet-renamed");
   assert.deepEqual(new Set(Object.values(resolved.platforms)), new Set(["default-legacy-bullet-renamed"]));
+});
+
+test("project cache keys follow every package-owned SDK template without hashing outputs", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "deherm-sdk-template-key-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const templates = ["address.ts", "component.ts", "host.ts", "hmr-state.ts", "module-runtime.ts"];
+  for (const name of templates) await writeFile(path.join(root, name), `// ${name}\n`);
+  const inputs = {
+    inventory: {},
+    outputDirectory: ".deherm",
+    core: { sdkTemplateRoot: root, packageVersion: "0.1.0", inputs: {} },
+    engineProfiles: {},
+    nativeExtensionClang: {},
+    staticHermesInputs: { outputSources: {} },
+  };
+  const baseline = await projectGenerationIdentity(inputs);
+  assert.deepEqual(await projectGenerationIdentity(inputs), baseline);
+  for (const name of templates) {
+    const file = path.join(root, name);
+    const original = await readFile(file, "utf8");
+    await writeFile(file, `${original}// compatible package emitter change\n`);
+    const changed = await projectGenerationIdentity(inputs);
+    assert.notEqual(changed.cacheKey, baseline.cacheKey, name);
+    assert.notEqual(changed.projectGeneratorSha256, baseline.projectGeneratorSha256, name);
+    await writeFile(file, original);
+    assert.deepEqual(await projectGenerationIdentity(inputs), baseline);
+  }
 });

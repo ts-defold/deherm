@@ -237,7 +237,9 @@ async function revisionOutputDigest(repositoryRoot) {
   return hash.digest("hex");
 }
 
-async function projectGenerationIdentity({
+const projectSdkTemplateNames = ["address.ts", "component.ts", "host.ts", "hmr-state.ts", "module-runtime.ts"];
+
+export async function projectGenerationIdentity({
   inventory,
   outputDirectory,
   core,
@@ -245,7 +247,17 @@ async function projectGenerationIdentity({
   nativeExtensionClang,
   staticHermesInputs,
 }) {
-  const projectGeneratorSha256 = sha256(await readFile(fileURLToPath(import.meta.url)));
+  const projectGeneratorSha256 = sha256(
+    JSON.stringify({
+      generator: sha256(await readFile(fileURLToPath(import.meta.url))),
+      sdkTemplates: await Promise.all(
+        projectSdkTemplateNames.map(async (name) => [
+          name,
+          sha256(await readFile(path.join(core.sdkTemplateRoot, name))),
+        ]),
+      ),
+    }),
+  );
   const nativeExtensionGeneratorSha256 = sha256(
     Buffer.concat(
       await Promise.all([
@@ -2365,11 +2377,9 @@ export async function writeGeneratedProject(inventory, outputDirectory = ".deher
   await rm(contextsRoot, { recursive: true, force: true });
   await mkdir(modulesRoot, { recursive: true });
   await mkdir(contextsRoot, { recursive: true });
-  await cp(path.join(core.sdkTemplateRoot, "address.ts"), path.join(sdkRoot, "address.ts"));
-  await cp(path.join(core.sdkTemplateRoot, "component.ts"), path.join(sdkRoot, "component.ts"));
-  await cp(path.join(core.sdkTemplateRoot, "host.ts"), path.join(sdkRoot, "host.ts"));
-  await cp(path.join(core.sdkTemplateRoot, "hmr-state.ts"), path.join(sdkRoot, "hmr-state.ts"));
-  await cp(path.join(core.sdkTemplateRoot, "module-runtime.ts"), path.join(sdkRoot, "module-runtime.ts"));
+  for (const name of projectSdkTemplateNames) {
+    await cp(path.join(core.sdkTemplateRoot, name), path.join(sdkRoot, name));
+  }
   await cp(path.join(core.sdkSourceRoot, "generated", "script"), path.join(sdkRoot, "generated", "script"), {
     recursive: true,
   });

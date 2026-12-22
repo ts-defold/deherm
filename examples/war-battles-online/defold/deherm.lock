@@ -504,7 +504,7 @@
   },
   "generation": {
     "schemaVersion": 1,
-    "projectGeneratorSha256": "ed8b1e06c8d89ceb915cc437b714f7b71a375cd6eee3de331c6b8e5b5a30efc4",
+    "projectGeneratorSha256": "cde04f6d5d4b3e6fe55364cf6d0a0022aa7051bb0367d8618832fc93e18ae763",
     "nativeExtensionGeneratorSha256": "0d005298c9045da6621ac9959ab7cb664746befb63987192487fe368f526bff7",
     "nativeExtensionClang": {
       "required": false
@@ -515,7 +515,7 @@
         "script-typed-native-bridge.ts": "8a538821437a3f8512c324f6d0b0655d8eff599f5bc43df2404d38ac43d5a3f9"
       }
     },
-    "cacheKey": "cd0035ec91b45225209f6785999d177019c9402452ce61ff35f467241061270f"
+    "cacheKey": "630a7ee5dfc10cdb17de8c6008908dd1d20e72576b4038ef7c141f49bffa6859"
   },
   "defoldResolution": {
     "schemaVersion": 1,
@@ -537,7 +537,7 @@
     "schemaVersion": 1,
     "engineRoot": "09e834b304c9e02f52ed6727862f60fb26f280b1457e964c76faef1f0aee2610",
     "nativeRoot": "ece4919f47d946e3499304d9a706fb626e97d7f85dfad41a07b2f3c76959725a",
-    "root": "1669e710934bcff913ec72b633e6af0e64a0649fd2613b70326e4666a32b5585"
+    "root": "e27eeab49decc6758bd87a489bcbbf00074058743f027182d7402c4ac6e211fc"
   },
   "inputs": {
     "valueLayoutsSha256": "a70876547c5c36d0dde6d6a3bf2e51c46dc0d00de6e46918eb01f82b149c7de3",
@@ -564,7 +564,7 @@
   "generatedOutputs": {
     "output": {
       "script-contexts.json": "96c480e6299156addcc66f0bce17158f55937ab94806cc99d9a8d21ffd7e09bc",
-      "generated/native-extensions/index.json": "a9345cadb4403af3a5a70463ae9e1483f467c248d2d7400de39886cfb070b4c1",
+      "generated/native-extensions/index.json": "9523a71f4c8a0db24c115107f3869a788b74629e080d54c4f32b699a4d77df1e",
       "sdk/contexts/shared.ts": "e0b43727cad1a334e6d175868002d3338ef2b2c2942884c7a3d754d4c888a928",
       "sdk/contexts/game-object.ts": "ca052dc88c29c0a88aaa168d3ea5eb62c0d00d00f86454f045ee03dd421d5d58",
       "sdk/contexts/gui.ts": "3f2d965cb4eb3f0d8625d7edcb92c8b552b2a68db74a80d78178c91723f262b1",
@@ -583,13 +583,13 @@
       "tsconfig.deherm.json": "0666a9440af963a2797ddb9ecea8cebd95783bfe0ce2f6a6b8c614b25ce4c6ba"
     }
   },
-  "generatedSdkSha256": "2e1dc9c2bdc23529889e80ca5db6bfecec35446269328b77da15deec81f3e126",
+  "generatedSdkSha256": "126dc5ee179559d5012285ab15006368339d111d5db29e02314a0844fb09c602",
   "nativeExtensions": {
     "headerCount": 0,
     "generatedRouteCount": 0,
     "blockedRouteCount": 0,
-    "keyedOutput": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05/cd0035ec91b45225209f6785999d177019c9402452ce61ff35f467241061270f",
-    "treeSha256": "13798fddae8ee65dffb38ff3386ef4cd077f61d6c2484e5862c78fc05cdedea3"
+    "keyedOutput": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05/630a7ee5dfc10cdb17de8c6008908dd1d20e72576b4038ef7c141f49bffa6859",
+    "treeSha256": "57be12758d0a97374789ee8ad44b4036c9ca3d1d4ab6ec2c542fd4412cb3037a"
   },
   "engineProfiles": {
     "source": "defold-default",
@@ -669,7 +669,7 @@
           "syntheticInputCount": 1
         },
         "sources": {
-          "digest": "1542bd05b1429fd1a16354ff4319d78781a2afa0c60c1a5fa091e8e68e6ad086",
+          "digest": "a26cca8c07405a6a3178353622e0eb91d2edccfc9097c1d7814084ed10dda2ce",
           "fileCount": 92,
           "files": {
             ".deherm/generated/components/registry.ts": "665cc00f39e2842364d402567dc2d350c4c83fdaf8c0efa5c30092929d55399b",
@@ -677,7 +677,7 @@
             ".deherm/generated/resource-symbols.json": "b317f5de054c85904a8f400601374a669a510a95139d0a418355428161aa6ff7",
             ".deherm/generated/script-route-symbol-index.json": "6d2622a7c0267dde74814b589a4536deca812d262df30f81e7f6e0c3648d2d8c",
             ".deherm/sdk/address.ts": "78595c555cfff5fd054010b275a071c8f37887711bdd7e7c215f2b4a8c80cfcc",
-            ".deherm/sdk/component.ts": "33062867ceebce24c9d578fa165737dc45e5caae7fe816e8c583d54f1c9ecc8a",
+            ".deherm/sdk/component.ts": "ca43d396671f0ce7d4c59340291ffce412ed1ae68a6e8f2918aed4cacb533d65",
             ".deherm/sdk/contexts/game-object.ts": "ca052dc88c29c0a88aaa168d3ea5eb62c0d00d00f86454f045ee03dd421d5d58",
             ".deherm/sdk/contexts/gui.ts": "3f2d965cb4eb3f0d8625d7edcb92c8b552b2a68db74a80d78178c91723f262b1",
             ".deherm/sdk/contexts/render.ts": "2c1edda77cd85f97769cdf3b9e8d093237275a80e1ba96f1eae62dd2cab58cd7",
