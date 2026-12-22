@@ -1,4 +1,4 @@
-import { defineComponent, hashLiteral, msg, property, type DefoldHash } from "@deherm/project";
+import { component, ScriptComponent, hashLiteral, msg, property, type DefoldHash } from "@deherm/project";
 
 const LANDMARKS: readonly DefoldHash[] = [
   hashLiteral("#landmark-field-bunker"),
@@ -43,13 +43,17 @@ interface LandmarkSelf {
   kind: number;
 }
 
-export default defineComponent({
-  properties: {
-    kind: property.number(0),
-  },
+class ArenaLandmarkComponent extends ScriptComponent implements LandmarkSelf {
+  declare kind: number;
 
-  init(self: LandmarkSelf): void {
-    const index = Math.max(0, Math.min(LANDMARKS.length - 1, Math.trunc(self.kind)));
+  static readonly properties = {
+    kind: property.number(0),
+  } as const;
+
+  override init(): void {
+    const index = Math.max(0, Math.min(LANDMARKS.length - 1, Math.trunc(this.kind)));
     msg.post("#sprite", "play_animation", { id: LANDMARKS[index]! });
-  },
-});
+  }
+}
+
+export default component(ArenaLandmarkComponent);

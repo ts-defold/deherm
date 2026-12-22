@@ -38,7 +38,7 @@ function templateFiles({ name, packageVersion, defoldRevision, channel }) {
     ["input/game.input_binding", ""],
     [
       "src/main.script.ts",
-      `import { defold, defineComponent } from "@deherm/project";\n\nexport default defineComponent({\n  init(): void {\n    defold.log("info", "${title.replaceAll("\\", "\\\\").replaceAll('"', '\\"')} is running with déherm");\n  },\n\n  update(_self, _dt: number): void {\n    // Game logic lives here. This file generates /src/main.script.\n  },\n});\n`,
+      `import { defold, component, ScriptComponent } from "@deherm/project";\n\nclass Main extends ScriptComponent {\n  override init(): void {\n    defold.log("info", "${title.replaceAll("\\", "\\\\").replaceAll('"', '\\"')} is running with déherm");\n  }\n\n  override update(_dt: number): void {\n    // Game logic lives here. This file generates /src/main.script.\n  }\n}\n\nexport default component(Main);\n`,
     ],
     [
       "package.json",

@@ -145,39 +145,57 @@ is not yet available through this Action and fails closed when requested.
 Save this as `src/player.script.ts`:
 
 ```ts
-import { defold, defineComponent, go, property, vmath } from "@deherm/project";
+import { component, ScriptComponent, go, property, vmath } from "@deherm/project";
 
-interface Player {
-  speed: number;
+class Player extends ScriptComponent {
+  static readonly properties = { speed: property.number(180) } as const;
+  declare speed: number;
+
+  override update(dt: number): void {
+    const p = go.getPosition();
+    go.setPosition(vmath.vector3(p.x + this.speed * dt, p.y, p.z));
+  }
 }
 
-export default defineComponent({
-  properties: {
-    speed: property.number(180),
-  },
-
-  init(): void {
-    defold.log("info", "TypeScript is running in Defold");
-  },
-
-  update(self: Player, dt: number): void {
-    const position = go.getPosition();
-    go.setPosition(vmath.vector3(position.x + self.speed * dt, position.y, position.z));
-  },
-});
+export default component(Player);
 ```
 
 Generation creates `/src/player.script`, which is the proxy attached to a game
 object in Defold. The proxy binds the engine instance to the TypeScript
 component and projects its declared properties into the editor.
 
+Classes use ordinary `this` and lifecycle methods such as `update(dt)`.
+`static properties` expose editor values; `declare speed: number` provides the
+field type without replacing the editor's value. GUI and render classes extend
+`GuiComponent` and `RenderComponent` in `.gui.ts` and `.render.ts` files.
+
+Prefer the object style? It remains supported through the same runtime:
+
+```ts
+import { defineComponent, property } from "@deherm/project";
+
+export default defineComponent({
+  properties: { speed: property.number(180) },
+  update(self: { speed: number }, dt: number): void {
+    // Explicit state is available when a function-oriented style fits better.
+  },
+});
+```
+
+During compatible HMR, classes are reconstructed with their new helpers and
+callbacks, then plain own data fields are carried over. Constructors/field
+initializers run again; `init` does not. JavaScript `#private` state reinitializes
+with its new brand. Put engine setup in `init`, refresh external subscriptions
+in `onReload`, and dispose them in `final`. The class is the runtime's state
+object, so class property mutations appear in live values directly.
+
 ## How it runs
 
-| Target | Application code | Engine bridge | Why |
-| --- | --- | --- | --- |
-| Native development | Hermes bytecode | generated JSI/Lua adapters | fast iteration and reload without relinking |
-| Native release | Static Hermes typed subset or dynamic profile | generated direct C ABI plus bounded fallbacks | native code where the reachable shape supports it |
-| HTML5 | bundled browser JavaScript | generated Wasm memory/host adapters | use the browser VM; do not ship a second JS engine |
+| Target             | Application code                              | Engine bridge                                 | Why                                                |
+| ------------------ | --------------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
+| Native development | Hermes bytecode                               | generated JSI/Lua adapters                    | fast iteration and reload without relinking        |
+| Native release     | Static Hermes typed subset or dynamic profile | generated direct C ABI plus bounded fallbacks | native code where the reachable shape supports it  |
+| HTML5              | bundled browser JavaScript                    | generated Wasm memory/host adapters           | use the browser VM; do not ship a second JS engine |
 
 The policy for a Defold revision carries facts derived from that revision. The
 npm package carries version-independent parsers, recipes, emitters, and runtime
@@ -259,11 +277,11 @@ profile files that can also be opened in existing browser developer tools.
 Current unprofiled Release microbenchmarks over stub providers measure the
 generated transport itself, not Defold engine work:
 
-| Boundary | Median/best | Relative to fastest direct ABI |
-| --- | ---: | ---: |
-| direct generated C ABI | 3.8 ns best | 1.0× |
-| Static Hermes typed-native | 64.6 ns median | 17.0× |
-| complete generated Lua crossing | 283.2 ns median | 74.5× |
+| Boundary                        |     Median/best | Relative to fastest direct ABI |
+| ------------------------------- | --------------: | -----------------------------: |
+| direct generated C ABI          |     3.8 ns best |                           1.0× |
+| Static Hermes typed-native      |  64.6 ns median |                          17.0× |
+| complete generated Lua crossing | 283.2 ns median |                          74.5× |
 
 The protected Lua call in that fixture costs 211.0 ns by itself; déherm owns a
 70.9 ns median staging and transport layer around it. These are boundary

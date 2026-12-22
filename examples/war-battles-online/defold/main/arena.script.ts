@@ -1,6 +1,7 @@
 import {
   defold,
-  defineComponent,
+  component,
+  ScriptComponent,
   factory,
   go,
   hashLiteral,
@@ -1165,33 +1166,73 @@ function fallbackWebSocketUrl(httpUrl: string, config: WarBattlesRuntimeConfig |
   }
 }
 
-export default defineComponent({
-  properties: {
+class ArenaComponent extends ScriptComponent implements ArenaSelf {
+  declare players: number;
+  declare botSkill: number;
+  declare mapSeed: number;
+  declare autoEngageSeconds: number;
+  declare match: ArenaMatch;
+  declare engaged: boolean;
+  declare elapsed: number;
+  declare event: BattleEvent;
+  declare eventCursor: number;
+  declare spawnedProjectile: Uint16Array;
+  declare spawnedPickup: Uint8Array;
+  declare coverIds?: Array<DefoldHash | undefined>;
+  declare coverMapSeed?: number;
+  declare visualMapSeed?: number;
+  declare visualTheme?: number;
+  declare visualGroundRoles?: Uint16Array;
+  declare visualDecorRoles?: Uint8Array;
+  declare visualMarkRoles?: Uint8Array;
+  declare visualPropCoverage?: Uint8Array;
+  declare visualGroundScratch?: Uint16Array;
+  declare visualDecorScratch?: Uint8Array;
+  declare visualMarkScratch?: Uint8Array;
+  declare visualPropScratch?: Uint8Array;
+  declare depotIds: DefoldHash[];
+  declare depotMapSeed?: number;
+  declare markerIds?: DefoldHash[];
+  declare markerMapSeed?: number;
+  declare depotMarkerId?: DefoldHash;
+  declare depotMarkerSite?: number;
+  declare landmarkIds: DefoldHash[];
+  declare landmarkMapSeed?: number;
+  declare visibleProjectiles: number;
+  declare effectIds: DefoldHash[];
+  declare effectTicks: number[];
+  declare impact: CameraImpactMessage;
+  declare online: boolean;
+  declare onlineAttempts?: OnlineConnectionAttempts;
+  declare sfxMask: number;
+  declare telemetry: WarBattlesRuntimeTelemetry;
+
+  static readonly properties = {
     // Mirror DEFAULT_ROSTER_SIZE; Defold editor properties require literals.
     players: property.number(16),
     botSkill: property.number(1),
     mapSeed: property.number(0),
     autoEngageSeconds: property.number(0),
-  },
+  } as const;
 
-  init(self: ArenaSelf): void {
-    self.engaged = false;
-    self.elapsed = 0;
-    self.eventCursor = 0;
-    self.event = createBattleEvent();
-    self.spawnedProjectile = new Uint16Array(MAX_PROJECTILES);
-    self.spawnedPickup = new Uint8Array(MAX_PICKUPS);
-    self.coverIds = Array.from({ length: MAX_COVER_PANELS }, () => undefined);
-    self.visibleProjectiles = 0;
-    self.effectIds = [];
-    self.effectTicks = [];
-    self.depotIds = [];
-    self.markerIds = [];
-    self.depotMarkerSite = -1;
-    self.landmarkIds = [];
-    self.impact = { x: 0, y: 0, strength: 0 };
-    self.sfxMask = 0;
-    self.telemetry = {
+  override init(): void {
+    this.engaged = false;
+    this.elapsed = 0;
+    this.eventCursor = 0;
+    this.event = createBattleEvent();
+    this.spawnedProjectile = new Uint16Array(MAX_PROJECTILES);
+    this.spawnedPickup = new Uint8Array(MAX_PICKUPS);
+    this.coverIds = Array.from({ length: MAX_COVER_PANELS }, () => undefined);
+    this.visibleProjectiles = 0;
+    this.effectIds = [];
+    this.effectTicks = [];
+    this.depotIds = [];
+    this.markerIds = [];
+    this.depotMarkerSite = -1;
+    this.landmarkIds = [];
+    this.impact = { x: 0, y: 0, strength: 0 };
+    this.sfxMask = 0;
+    this.telemetry = {
       mode: "offline",
       state: "initializing",
       transport: null,
@@ -1248,13 +1289,13 @@ export default defineComponent({
       localMode: 0,
       localCooldownTicks: 0,
     };
-    browserGlobals().__warBattlesTelemetryV1 = self.telemetry;
-    const players = Math.max(2, Math.min(32, Math.trunc(self.players)));
-    self.players = players;
-    self.match = startArena({
+    browserGlobals().__warBattlesTelemetryV1 = this.telemetry;
+    const players = Math.max(2, Math.min(32, Math.trunc(this.players)));
+    this.players = players;
+    this.match = startArena({
       players,
-      botSkill: Math.max(0, Math.min(3, Math.trunc(self.botSkill))),
-      mapSeed: self.mapSeed > 0 ? Math.trunc(self.mapSeed) : 0,
+      botSkill: Math.max(0, Math.min(3, Math.trunc(this.botSkill))),
+      mapSeed: this.mapSeed > 0 ? Math.trunc(this.mapSeed) : 0,
     });
     const galleryChassis = browserGlobals().__warBattlesConfigV1?.artGalleryChassis;
     if (artGalleryEnabled() && galleryChassis !== undefined) {
@@ -1264,7 +1305,7 @@ export default defineComponent({
       // This is a frozen visual fixture, not a player purchase. Use the
       // world's administrative roster method so health/weapon compatibility
       // follows the same chassis contract as a real match.
-      const galleryWorld = self.match.world;
+      const galleryWorld = this.match.world;
       if (galleryWorld === undefined) throw new Error("art gallery has no offline world");
       galleryWorld.setChassis(1, galleryChassis);
       defold.log("info", `war-battles:art-gallery-chassis:${galleryChassis}`);
@@ -1274,7 +1315,7 @@ export default defineComponent({
       const hullIndex = galleryConfig?.artGalleryHullDirection;
       const turretIndex = galleryConfig?.artGalleryTurretDirection ?? hullIndex;
       if (hullIndex !== undefined || turretIndex !== undefined) {
-        const galleryWorld = self.match.world;
+        const galleryWorld = this.match.world;
         if (galleryWorld === undefined) throw new Error("art gallery has no offline world");
         const [hullX, hullY] = galleryWorldDirection(hullIndex ?? turretIndex!);
         const [turretX, turretY] = galleryWorldDirection(turretIndex ?? hullIndex!);
@@ -1288,22 +1329,22 @@ export default defineComponent({
         );
       }
     }
-    syncGalleryHeroPose(self);
-    syncArenaVisualMap(self);
-    if (!artGalleryEnabled()) syncTankDepots(self);
-    if (!artGalleryEnabled()) syncFloorMarkers(self);
-    syncWorldLandmarks(self);
-    self.online = connectOnline(self);
-    updateTelemetry(self);
-    defold.log("info", `war-battles:arena-init:players=${players}:online=${self.online ? 1 : 0}`);
-    logHmrState(self, "initial");
-  },
+    syncGalleryHeroPose(this);
+    syncArenaVisualMap(this);
+    if (!artGalleryEnabled()) syncTankDepots(this);
+    if (!artGalleryEnabled()) syncFloorMarkers(this);
+    syncWorldLandmarks(this);
+    this.online = connectOnline(this);
+    updateTelemetry(this);
+    defold.log("info", `war-battles:arena-init:players=${players}:online=${this.online ? 1 : 0}`);
+    logHmrState(this, "initial");
+  }
 
-  onMessage(self: ArenaSelf, messageId: DefoldHash, message: RemoteLifecycleCueMessage): void {
-    if (messageId === ENGAGE) engage(self);
-    else if (messageId === RESTART) restart(self);
+  override onMessage(messageId: DefoldHash, message: RemoteLifecycleCueMessage): void {
+    if (messageId === ENGAGE) engage(this);
+    else if (messageId === RESTART) restart(this);
     else if (messageId === RETRY_ONLINE) {
-      const client = self.match.client;
+      const client = this.match.client;
       if (
         client === undefined ||
         !(
@@ -1312,81 +1353,81 @@ export default defineComponent({
         )
       )
         return;
-      if (self.onlineAttempts !== undefined) invalidateOnlineAttempts(self.onlineAttempts);
+      if (this.onlineAttempts !== undefined) invalidateOnlineAttempts(this.onlineAttempts);
       client.close(1000, "retrying full room admission");
-      self.match.client = undefined;
-      self.online = connectOnline(self);
-      defold.log("info", `war-battles:arena-online-retry:${self.online ? "started" : "unavailable"}`);
+      this.match.client = undefined;
+      this.online = connectOnline(this);
+      defold.log("info", `war-battles:arena-online-retry:${this.online ? "started" : "unavailable"}`);
     } else if (messageId === REMOTE_LIFECYCLE_CUE) {
       if (!Number.isFinite(message?.x) || !Number.isFinite(message?.y)) return;
       if (message.cue === REMOTE_CUE_EJECT) {
-        if (spawnEffect(self, true, message.x, message.y)) self.telemetry.remoteEjectEffects += 1;
+        if (spawnEffect(this, true, message.x, message.y)) this.telemetry.remoteEjectEffects += 1;
       } else if (message.cue === REMOTE_CUE_REARM) {
-        if (spawnEffect(self, false, message.x, message.y)) self.telemetry.remoteRearmEffects += 1;
+        if (spawnEffect(this, false, message.x, message.y)) this.telemetry.remoteRearmEffects += 1;
       }
     }
-  },
+  }
 
-  // This small marker is intentionally observable from the native dev session:
-  // it proves that the live match kept advancing between compatible reloads.
-  onReload(self: ArenaSelf): void {
-    logHmrState(self, "baseline");
-  },
+  override onReload(): void {
+    logHmrState(this, "baseline");
+  }
 
-  update(self: ArenaSelf, dt: number): void {
-    self.elapsed += dt;
-    syncGalleryHeroPose(self);
-    syncArenaVisualMap(self);
-    if (!artGalleryEnabled()) syncTankDepots(self);
-    if (!artGalleryEnabled()) syncFloorMarkers(self);
-    syncWorldLandmarks(self);
+  override update(dt: number): void {
+    this.elapsed += dt;
+    syncGalleryHeroPose(this);
+    syncArenaVisualMap(this);
+    if (!artGalleryEnabled()) syncTankDepots(this);
+    if (!artGalleryEnabled()) syncFloorMarkers(this);
+    syncWorldLandmarks(this);
     // Native transports are poll-driven because their worker threads may not
     // call Hermes, Lua, or Defold. Pump before the engagement gate: the first
     // restored snapshot, not the welcome's guessed roster, begins presentation.
-    if (!self.engaged) {
-      if (self.match.mode === "online") {
-        self.match.advanceOnline(dt);
-        if (self.match.client?.hasAuthoritativeSnapshot === true) engage(self);
-      } else if (self.autoEngageSeconds > 0 && self.elapsed >= self.autoEngageSeconds) engage(self);
-      updateTelemetry(self);
+    if (!this.engaged) {
+      if (this.match.mode === "online") {
+        this.match.advanceOnline(dt);
+        if (this.match.client?.hasAuthoritativeSnapshot === true) engage(this);
+      } else if (this.autoEngageSeconds > 0 && this.elapsed >= this.autoEngageSeconds) engage(this);
+      updateTelemetry(this);
       return;
     }
     // Gallery captures compare material frames at one fixed camera/world pose.
     // Keep rendering (and the coast material's engine TIME constant) running,
     // but do not let offline bots or combat move the reference pixels.
     if (artGalleryEnabled()) {
-      updateTelemetry(self);
+      updateTelemetry(this);
       return;
     }
-    if (self.match.advance(dt) === 0 && self.match.world === undefined) {
-      updateTelemetry(self);
+    if (this.match.advance(dt) === 0 && this.match.world === undefined) {
+      updateTelemetry(this);
       return;
     }
-    syncProjectiles(self);
-    syncPickups(self);
-    syncCoverSprites(self);
-    drainEvents(self);
-    ageEffects(self);
-    updateTelemetry(self);
-  },
+    syncProjectiles(this);
+    syncPickups(this);
+    syncCoverSprites(this);
+    drainEvents(this);
+    ageEffects(this);
+    updateTelemetry(this);
+  }
 
-  final(self: ArenaSelf): void {
-    for (const id of self.effectIds) go.delete(id);
-    for (const id of self.depotIds) go.delete(id);
-    for (const id of self.markerIds ?? []) go.delete(id);
-    if (self.depotMarkerId !== undefined) go.delete(self.depotMarkerId);
-    for (const id of self.landmarkIds) go.delete(id);
-    for (const id of self.coverIds ?? []) if (id !== undefined) go.delete(id);
-    self.effectIds.length = 0;
-    self.depotIds.length = 0;
-    if (self.markerIds !== undefined) self.markerIds.length = 0;
-    self.depotMarkerId = undefined;
-    self.depotMarkerSite = -1;
-    self.landmarkIds.length = 0;
-    self.effectTicks.length = 0;
-    if (self.onlineAttempts !== undefined) invalidateOnlineAttempts(self.onlineAttempts);
-    self.match.client?.close(1000, "scene teardown");
+  override final(): void {
+    for (const id of this.effectIds) go.delete(id);
+    for (const id of this.depotIds) go.delete(id);
+    for (const id of this.markerIds ?? []) go.delete(id);
+    if (this.depotMarkerId !== undefined) go.delete(this.depotMarkerId);
+    for (const id of this.landmarkIds) go.delete(id);
+    for (const id of this.coverIds ?? []) if (id !== undefined) go.delete(id);
+    this.effectIds.length = 0;
+    this.depotIds.length = 0;
+    if (this.markerIds !== undefined) this.markerIds.length = 0;
+    this.depotMarkerId = undefined;
+    this.depotMarkerSite = -1;
+    this.landmarkIds.length = 0;
+    this.effectTicks.length = 0;
+    if (this.onlineAttempts !== undefined) invalidateOnlineAttempts(this.onlineAttempts);
+    this.match.client?.close(1000, "scene teardown");
     browserGlobals().__warBattlesTelemetryV1 = undefined;
     defold.log("info", "war-battles:arena-final");
-  },
-});
+  }
+}
+
+export default component(ArenaComponent);

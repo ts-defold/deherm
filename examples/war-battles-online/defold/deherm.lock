@@ -505,7 +505,7 @@
   "generation": {
     "schemaVersion": 1,
     "projectGeneratorSha256": "ed8b1e06c8d89ceb915cc437b714f7b71a375cd6eee3de331c6b8e5b5a30efc4",
-    "nativeExtensionGeneratorSha256": "2cd99f9dcdc15a3756ff2aacd7695ef7416eb1b3602df871bd447c9e0f3a34ad",
+    "nativeExtensionGeneratorSha256": "0d005298c9045da6621ac9959ab7cb664746befb63987192487fe368f526bff7",
     "nativeExtensionClang": {
       "required": false
     },
@@ -515,7 +515,7 @@
         "script-typed-native-bridge.ts": "8a538821437a3f8512c324f6d0b0655d8eff599f5bc43df2404d38ac43d5a3f9"
       }
     },
-    "cacheKey": "1e903dc1942c599cb70cdd57078bd3c3b393dd5b9a7c2c36aad3b4ff0c65c5c1"
+    "cacheKey": "cd0035ec91b45225209f6785999d177019c9402452ce61ff35f467241061270f"
   },
   "defoldResolution": {
     "schemaVersion": 1,
@@ -564,7 +564,7 @@
   "generatedOutputs": {
     "output": {
       "script-contexts.json": "96c480e6299156addcc66f0bce17158f55937ab94806cc99d9a8d21ffd7e09bc",
-      "generated/native-extensions/index.json": "d6c14a1e28adf9e31ab5071a4c239cc542ddc8b4909d76c5d78707321e187557",
+      "generated/native-extensions/index.json": "a9345cadb4403af3a5a70463ae9e1483f467c248d2d7400de39886cfb070b4c1",
       "sdk/contexts/shared.ts": "e0b43727cad1a334e6d175868002d3338ef2b2c2942884c7a3d754d4c888a928",
       "sdk/contexts/game-object.ts": "ca052dc88c29c0a88aaa168d3ea5eb62c0d00d00f86454f045ee03dd421d5d58",
       "sdk/contexts/gui.ts": "3f2d965cb4eb3f0d8625d7edcb92c8b552b2a68db74a80d78178c91723f262b1",
@@ -583,13 +583,13 @@
       "tsconfig.deherm.json": "0666a9440af963a2797ddb9ecea8cebd95783bfe0ce2f6a6b8c614b25ce4c6ba"
     }
   },
-  "generatedSdkSha256": "1b6b00fd3d9722b953e3f51f9615654ee35daf41b204125664a22e8144fcae15",
+  "generatedSdkSha256": "2e1dc9c2bdc23529889e80ca5db6bfecec35446269328b77da15deec81f3e126",
   "nativeExtensions": {
     "headerCount": 0,
     "generatedRouteCount": 0,
     "blockedRouteCount": 0,
-    "keyedOutput": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05/1e903dc1942c599cb70cdd57078bd3c3b393dd5b9a7c2c36aad3b4ff0c65c5c1",
-    "treeSha256": "430078c88b663f6efd7f00ac1e1b0efbd6750cbc588be53a4a65a76becf5199e"
+    "keyedOutput": "7f0f554f41f9dce1e0ddff99bf08200657d1ee05/cd0035ec91b45225209f6785999d177019c9402452ce61ff35f467241061270f",
+    "treeSha256": "13798fddae8ee65dffb38ff3386ef4cd077f61d6c2484e5862c78fc05cdedea3"
   },
   "engineProfiles": {
     "source": "defold-default",

@@ -1,3 +1,4 @@
+import { proveInstalledClassReload } from "./class-hmr.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -94,11 +95,12 @@ function passed(name: string) {
 
 test(
   "installed-package Snake plays through attract, input, pause, death and restart in a real Defold engine",
-  { timeout: 90000 },
+  { timeout: 180000 },
   async () => {
     await mkdir(evidence, { recursive: true });
     const captures = [];
     let failure: unknown;
+    let classHmr: unknown;
     let health: import("./protocol.mjs").Responses["GET /health"] | undefined;
     try {
       await game.ready(["elements", "input.key", "input.receipts", "screenshot", "frame.wait"]);
@@ -163,6 +165,27 @@ test(
       });
       await moves();
       passed("restart-and-replay");
+      await game.key("KEY_SPACE");
+      await waitForObservation(hud, (value) => value.hint.startsWith("PAUSED"), {
+        description: "pause before class HMR",
+      });
+      const beforeReloadWorld = await world();
+      const beforeReloadHud = await hud();
+      assert.ok(process.env.DEHERM_DEV_SESSION_FILE && process.env.DEHERM_SNAKE_PROJECT);
+      classHmr = await proveInstalledClassReload({
+        sessionFile: process.env.DEHERM_DEV_SESSION_FILE,
+        gameRoot: process.env.DEHERM_SNAKE_PROJECT,
+        evidenceRoot: evidence,
+      });
+      const afterReloadWorld = await world();
+      const afterReloadHud = await hud();
+      assert.equal(afterReloadWorld.ids, beforeReloadWorld.ids, "class HMR respawned game objects");
+      assert.equal(afterReloadWorld.positions, beforeReloadWorld.positions, "paused world moved during class HMR");
+      assert.equal(afterReloadHud.score, beforeReloadHud.score, "class HMR reset game state");
+      assert.ok(afterReloadHud.hint.startsWith("PAUSED"), "class HMR lost pause state");
+      await game.key("KEY_SPACE");
+      await moves();
+      passed("class-helper-hmr-live-values-and-retained-game-state");
     } catch (error) {
       failure = error;
     } finally {
@@ -182,6 +205,7 @@ test(
             health,
             stages,
             captures,
+            classHmr,
             failure: failure ? String(failure) : null,
           },
           null,

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { build } from "esbuild";
+import path from "node:path";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
@@ -921,4 +923,59 @@ test("navigation reset removes the development entry point and clears component 
   assert.equal(navigated.runtimeId, 2);
   assert.equal(navigated.sequence, 1);
   assert.equal(navigated.instances.length, 0);
+});
+
+test("class factories share live snapshot state and refresh HMR behavior on the browser host", async () => {
+  const { context } = await loadedBridge({ bundleSource: bundle({ fingerprint: fingerprintA, components: "{}" }) });
+  const compiled = await build({
+    stdin: {
+      loader: "ts",
+      resolveDir: process.cwd(),
+      contents: `
+      import { component, ScriptComponent, property } from "@ts-defold/deherm/component";
+      class First extends ScriptComponent {
+        static properties = { speed: property.number(1) };
+        #brand = 1;
+        read = () => this.speed;
+        helper() { return 1; }
+        update() { this.speed += this.helper(); globalThis.brand = this.#brand; }
+      }
+      class Second extends ScriptComponent {
+        static properties = { speed: property.number(1) };
+        #brand = 9;
+        read = () => this.speed;
+        helper() { return 10; }
+        update() { this.speed += this.helper(); globalThis.brand = this.#brand; }
+      }
+      globalThis.classFirst = component(First);
+      globalThis.classSecond = component(Second);
+    `,
+    },
+    alias: { "@ts-defold/deherm/component": path.resolve("packages/sdk/src/component.ts") },
+    bundle: true,
+    format: "iife",
+    write: false,
+  });
+  vm.runInContext(compiled.outputFiles[0].text, context);
+  const registry = (name) =>
+    `{ player: { schemaFingerprint: "class-schema", contextKind: "game-object", definition: globalThis.${name} } }`;
+  context.DEFOLD_HERMES_BRIDGE.activate(bundle({ fingerprint: fingerprintB, components: registry("classFirst") }));
+  const host = context.DEFOLD_HERMES_COMPONENTS;
+  const handle = host.attach("player", "class-schema", "game-object");
+  host.setProperty(handle.slot, handle.generation, "speed", 5);
+  host.dispatch(handle.slot, handle.generation, "init", []);
+  host.dispatch(handle.slot, handle.generation, "update", [0]);
+  const previous = host.resolve(handle.slot, handle.generation).self;
+  const before = context.__defoldHermesDevV1.componentSnapshot();
+  assert.equal(before.instances[0].properties[0].value.value, 6);
+  context.DEFOLD_HERMES_BRIDGE.activate(bundle({ fingerprint: "c".repeat(64), components: registry("classSecond") }));
+  host.dispatch(handle.slot, handle.generation, "update", [0]);
+  const current = host.resolve(handle.slot, handle.generation).self;
+  const after = context.__defoldHermesDevV1.componentSnapshot();
+  assert.notEqual(current, previous);
+  assert.equal(current.speed, 16);
+  assert.equal(current.read(), 16);
+  assert.equal(context.brand, 9);
+  assert.equal(after.instances[0].properties[0].value.value, 16);
+  assert.deepEqual(after.instances[0].instanceId, before.instances[0].instanceId);
 });

@@ -7,7 +7,7 @@ import { build } from "esbuild";
 
 const componentSdk = path.resolve("packages/sdk/src/component.ts");
 
-test("class adapter creates one instance, copies properties, and retains state across definition reload", async () => {
+test("class factories retain plain state while refreshing helpers, callbacks and private brands", async () => {
   const result = await build({
     absWorkingDir: process.cwd(),
     stdin: {
@@ -22,7 +22,12 @@ test("class adapter creates one instance, copies properties, and retains state a
 
         class First extends ScriptComponent<typeof properties> {
           static readonly properties = properties;
+          declare speed: number;
           counter = 0;
+          #brand = 2;
+          read = () => this.counter;
+          helper(): number { return 1; }
+          brand(): number { return this.#brand; }
           constructor() { super(); constructors += 1; }
           init(): void { this.counter = this.props.speed; }
           update(dt: number): void { this.counter += dt; }
@@ -32,8 +37,12 @@ test("class adapter creates one instance, copies properties, and retains state a
         class Reloaded extends ScriptComponent<typeof properties> {
           static readonly properties = properties;
           counter = -1000;
+          #brand = 9;
+          read = () => this.counter * 2;
+          helper(): number { return 10; }
+          brand(): number { return this.#brand; }
           constructor() { super(); constructors += 1; }
-          update(dt: number): void { this.counter += dt * 10; }
+          update(dt: number): void { this.counter += dt * this.helper(); this.props.speed += 1; }
           onReload(): void { this.counter += 100; }
         }
 
@@ -44,17 +53,20 @@ test("class adapter creates one instance, copies properties, and retains state a
         const first = component(First);
         const reloaded = component(Reloaded);
         const constructorOnly = component(ConstructorOnly);
-        const backing = { speed: 7 };
+        const backing = first.createState!() as First;
+        backing.speed = 7;
         first.init?.(backing);
         first.update?.(backing, 2);
         const consumed = first.onInput?.(backing, 1n as never, {});
-        reloaded.update?.(backing, 3);
-        reloaded.onReload?.(backing);
+        const refreshed = reloaded.reloadState!(backing) as Reloaded;
+        reloaded.update?.(refreshed, 3);
+        reloaded.onReload?.(refreshed);
 
-        const secondBacking = { speed: 4 };
+        const secondBacking = first.createState!() as First;
+        secondBacking.props.speed = 4;
         first.init?.(secondBacking);
         first.update?.(secondBacking, 1);
-        constructorOnly.init?.({});
+        constructorOnly.init?.(constructorOnly.createState!());
 
         const objectDefinition = defineComponent({ init(self: { value?: number }) { self.value = 9; } });
         const objectSelf: { value?: number } = {};
@@ -63,9 +75,13 @@ test("class adapter creates one instance, copies properties, and retains state a
         (globalThis as any).__classAdapterResult = {
           constructors,
           consumed,
-          retainedCounter: (backing as any).__deherm_component_class_instance_v1.counter,
-          secondCounter: (secondBacking as any).__deherm_component_class_instance_v1.counter,
-          enumerableBackingKeys: Object.keys(backing),
+          retainedCounter: refreshed.counter,
+          secondCounter: secondBacking.counter,
+          liveSpeed: Object.getOwnPropertyDescriptor(refreshed, "speed")?.value,
+          callbackValue: refreshed.read(),
+          privateBrand: refreshed.brand(),
+          oldInstanceUnchanged: backing.counter,
+          differentGeneration: refreshed !== backing,
           objectIdentity: objectSelf.value,
         };
       `,
@@ -83,11 +99,15 @@ test("class adapter creates one instance, copies properties, and retains state a
   context.globalThis = context;
   vm.runInNewContext(result.outputFiles[0].text, context);
   assert.deepEqual(JSON.parse(JSON.stringify(context.__classAdapterResult)), {
-    constructors: 3,
+    constructors: 4,
     consumed: true,
     retainedCounter: 139,
     secondCounter: 5,
-    enumerableBackingKeys: ["speed"],
+    liveSpeed: 8,
+    callbackValue: 278,
+    privateBrand: 9,
+    oldInstanceUnchanged: 9,
+    differentGeneration: true,
     objectIdentity: 9,
   });
 });

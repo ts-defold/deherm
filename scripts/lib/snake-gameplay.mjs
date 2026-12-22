@@ -1,3 +1,4 @@
+import { startInstalledSnakeDev } from "./snake-gameplay-dev.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -90,6 +91,7 @@ export async function runSnakeGameplay({
   evidenceRoot,
   environment = process.env,
   defoldRevision,
+  compiledRoot,
 }) {
   const executables = await bundleExecutables(bundleRoot);
   assert.equal(executables.length, 1, `Expected one Snake executable in ${bundleRoot}: ${executables}`);
@@ -118,6 +120,10 @@ export async function runSnakeGameplay({
       "--ignore-scripts",
     ],
     { env: environment, stdio: "inherit", timeout: 120000 },
+  );
+  await copyFile(
+    path.join(repositoryRoot, "scripts/lib/snake-gameplay-dev.mjs"),
+    path.join(runnerRoot, "class-hmr.mjs"),
   );
   const installedPackage = path.join(runnerRoot, "node_modules", "@ts-defold", "deherm");
   const recipe = path.join(installedPackage, "packages", "cli", "src", "testing", "recipes", "automation-bridge.json");
@@ -181,12 +187,18 @@ export async function runSnakeGameplay({
     { env: environment, stdio: "inherit", timeout: 60000 },
   );
   const log = createWriteStream(path.join(evidenceRoot, "engine.log"));
+  const devLog = createWriteStream(path.join(evidenceRoot, "dev.log"));
+  const dev = await startInstalledSnakeDev({ installedPackage, gameRoot, compiledRoot, environment, log: devLog });
   const engine = spawn(
     executables[0],
-    ["--config=engine.run_while_iconified=1", "--config=defold_hermes.inspector_port=0"],
+    [
+      "--config=engine.run_while_iconified=1",
+      `--config=defold_hermes.inspector_port=${dev.session.enginePort}`,
+      `--config=resource.uri=${dev.resourceUri}`,
+    ],
     {
       cwd: path.dirname(executables[0]),
-      env: environment,
+      env: { ...environment, DM_SERVICE_PORT: String(dev.servicePort) },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
@@ -198,6 +210,8 @@ export async function runSnakeGameplay({
         cwd: runnerRoot,
         env: {
           ...environment,
+          DEHERM_SNAKE_PROJECT: gameRoot,
+          DEHERM_DEV_SESSION_FILE: path.join(gameRoot, ".deherm/dev/inspector.json"),
           DEHERM_AUTOMATION_URL: `http://127.0.0.1:${port}`,
           DEHERM_GAMEPLAY_EVIDENCE: evidenceRoot,
           DEHERM_ENGINE_PID: String(engine.pid),
@@ -205,7 +219,7 @@ export async function runSnakeGameplay({
         },
         stdio: "inherit",
       });
-      const timeout = setTimeout(() => runner.kill("SIGKILL"), 110000);
+      const timeout = setTimeout(() => runner.kill("SIGKILL"), 200000);
       runner.once("error", (error) => {
         clearTimeout(timeout);
         reject(error);
@@ -221,9 +235,12 @@ export async function runSnakeGameplay({
     assert.equal(report.kind, "deherm.snake-gameplay");
     assert.equal(report.runId, runId, "gameplay completion belongs to a different invocation");
     assert.equal(report.health.identity.process_id, engine.pid, "gameplay evidence belongs to a different process");
+    await writeFile(path.join(evidenceRoot, "gameplay.json"), `${JSON.stringify(report, null, 2)}\n`);
     return report;
   } finally {
     await stopGameProcess(engine);
+    await stopGameProcess(dev.child);
+    await new Promise((resolve) => devLog.end(resolve));
     await new Promise((resolve, reject) => {
       log.once("error", reject);
       log.end(resolve);

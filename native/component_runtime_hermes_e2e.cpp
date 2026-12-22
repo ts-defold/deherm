@@ -323,6 +323,10 @@ int main(int argc, char** argv) {
   initialDt.value.kind = defold_hermes::Runtime::ComponentValueKind::kNumber;
   initialDt.value.number = 0.25;
   hmrRuntime.dispatchComponent(hmrHandle, "update", &initialDt, 1);
+  if (hmrRuntime.inspectorAvailable() &&
+      hmrRuntime.sampleComponentSnapshot().find(
+          R"("name":"speed","value":{"kind":"number","value":120.25})") == std::string::npos)
+    Fail("class state mutation did not reach the native live snapshot");
   const size_t hmrStart = host.transcript.size();
   const uint32_t baselineComponents = hmrRuntime.liveComponents();
   const uint32_t baselineCallbacks = hmrRuntime.liveCallbacks();

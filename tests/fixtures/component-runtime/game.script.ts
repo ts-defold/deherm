@@ -1,22 +1,27 @@
-function defineComponent<const Definition>(definition: Definition): Definition { return definition; }
-const property = { number(value: number): number { return value; } };
+import { component, ScriptComponent, property, type DefoldHash, type DefoldUrl } from "@ts-defold/deherm/component";
 const host = (globalThis as typeof globalThis & {
   __defoldHostV1: { log(level: string, message: string): void };
 }).__defoldHostV1;
 
-export default defineComponent({
-  properties: { speed: property.number(120) },
-  init(self: { speed?: number; reloads?: number; total?: number }): void {
-    host.log("info", `game:init:${self.speed ?? 0}`);
-  },
-  update(self: { total?: number }, dt: number): void {
-    self.total = (self.total ?? 0) + dt;
-    host.log("info", `game:update:${self.total.toFixed(2)}`);
-  },
-  onMessage(_self: unknown, messageId: string, message: { damage: number }, sender: string): void {
+class Game extends ScriptComponent {
+  static readonly properties = { speed: property.number(120) };
+  declare speed: number;
+  #frames = 0;
+  total = 0;
+  reloads = 0;
+  override init(): void {
+    host.log("info", `game:init:${this.speed ?? 0}`);
+  }
+  override update(dt: number): void {
+    this.#frames += 1;
+    this.speed += dt;
+    this.total = (this.total ?? 0) + dt;
+    host.log("info", `game:update:${this.total.toFixed(2)}`);
+  }
+  override onMessage(messageId: DefoldHash, message: { damage: number }, sender: DefoldUrl): void {
     host.log("info", `game:message:${messageId}:${message.damage}:${sender}`);
-  },
-  onInput(_self: unknown, actionId: string, action: {
+  }
+  override onInput(actionId: DefoldHash, action: {
     pressed: boolean;
     nested?: { label: string };
     samples?: readonly number[];
@@ -26,10 +31,12 @@ export default defineComponent({
     }
     host.log("info", `game:input:${actionId}:${action.pressed}`);
     return action.pressed;
-  },
-  onReload(self: { reloads?: number }): void {
-    self.reloads = (self.reloads ?? 0) + 1;
-    host.log("info", `game:reload:${self.reloads}`);
-  },
-  final(): void { host.log("info", "game:final:true"); }
-});
+  }
+  override onReload(): void {
+    this.reloads = (this.reloads ?? 0) + 1;
+    host.log("info", `game:reload:${this.reloads}`);
+  }
+  override final(): void { host.log("info", "game:final:true"); }
+}
+
+export default component(Game);

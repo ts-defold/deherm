@@ -1,4 +1,4 @@
-import { defineComponent, go, msg, property, vmath, type DefoldHash } from "@deherm/project";
+import { component, ScriptComponent, go, msg, property, vmath, type DefoldHash } from "@deherm/project";
 
 import { arenaMatch, projectedX, projectedY } from "../src/arena-match";
 import {
@@ -73,30 +73,48 @@ function showHero(show: boolean): void {
   msg.post("#turret", show ? "disable" : "enable");
 }
 
-export default defineComponent({
-  properties: {
-    slot: property.number(0),
-  },
+class TankComponent extends ScriptComponent implements TankSelf {
+  declare slot: number;
+  declare colour: number;
+  declare mode: number;
+  declare generation: number;
+  declare chassis: number;
+  declare direction: number;
+  declare turretDirection: number;
+  declare moving: boolean;
+  declare heroDirection: number;
+  declare heroMoving: boolean;
+  declare heroFiring: boolean;
+  declare heroHitActive: boolean;
+  declare heroHitSeconds: number;
+  declare heroPreviousHealth: number;
+  declare heroDead: boolean;
+  declare z: number;
+  declare transform: PlayerTransform;
 
-  init(self: TankSelf): void {
-    self.mode = -1;
-    self.generation = -1;
+  static readonly properties = {
+    slot: property.number(0),
+  } as const;
+
+  override init(): void {
+    this.mode = -1;
+    this.generation = -1;
     // The first authoritative update selects the real chassis. Keeping an
     // invalid sentinel here also makes a respawn and a chassis change follow
     // the same deterministic selection path.
-    self.chassis = 0;
-    self.direction = -1;
-    self.turretDirection = -1;
-    self.moving = false;
-    self.heroDirection = -1;
-    self.heroMoving = false;
-    self.heroFiring = false;
-    self.heroHitActive = false;
-    self.heroHitSeconds = 0;
-    self.heroPreviousHealth = 0;
-    self.heroDead = false;
-    self.z = go.getPosition().z;
-    self.transform = {
+    this.chassis = 0;
+    this.direction = -1;
+    this.turretDirection = -1;
+    this.moving = false;
+    this.heroDirection = -1;
+    this.heroMoving = false;
+    this.heroFiring = false;
+    this.heroHitActive = false;
+    this.heroHitSeconds = 0;
+    this.heroPreviousHealth = 0;
+    this.heroDead = false;
+    this.z = go.getPosition().z;
+    this.transform = {
       x: 0,
       y: 0,
       hullX: 0,
@@ -112,130 +130,130 @@ export default defineComponent({
     };
     const match = arenaMatch();
     const world = match?.world;
-    const team = world === undefined ? 0 : world.playerTeam[Math.trunc(self.slot)]!;
-    self.colour = tankColour(Math.trunc(self.slot), team, match === undefined ? -1 : match.localSlot);
+    const team = world === undefined ? 0 : world.playerTeam[Math.trunc(this.slot)]!;
+    this.colour = tankColour(Math.trunc(this.slot), team, match === undefined ? -1 : match.localSlot);
     msg.post("#hero", "disable");
     msg.post("#turret", "disable");
-    play(tankHullIdleAnimation(self.colour, 1, 4));
-  },
+    play(tankHullIdleAnimation(this.colour, 1, 4));
+  }
 
-  update(self: TankSelf, dt: number): void {
+  override update(dt: number): void {
     const match = arenaMatch();
     const world = match?.world;
     if (world === undefined) return;
-    const slot = Math.trunc(self.slot);
-    if (!(match?.samplePlayerTransform(slot, self.transform) ?? false)) return;
-    if (self.transform.active === 0) {
+    const slot = Math.trunc(this.slot);
+    if (!(match?.samplePlayerTransform(slot, this.transform) ?? false)) return;
+    if (this.transform.active === 0) {
       go.delete();
       return;
     }
     const colour = tankColour(slot, world.playerTeam[slot]!, match === undefined ? -1 : match.localSlot);
-    const colourChanged = colour !== self.colour;
-    self.colour = colour;
-    const chassis = self.transform.chassis;
-    const chassisChanged = chassis !== self.chassis;
-    self.chassis = chassis;
-    const mode = self.transform.mode;
-    const modeChanged = mode !== self.mode;
+    const colourChanged = colour !== this.colour;
+    this.colour = colour;
+    const chassis = this.transform.chassis;
+    const chassisChanged = chassis !== this.chassis;
+    this.chassis = chassis;
+    const mode = this.transform.mode;
+    const modeChanged = mode !== this.mode;
     if (match?.mode === "online") {
-      const cue = remoteLifecycleCue(self.mode, self.generation, mode, self.transform.generation);
+      const cue = remoteLifecycleCue(this.mode, this.generation, mode, this.transform.generation);
       if (cue !== REMOTE_CUE_NONE) {
         msg.post("/arena#arena", "remote_lifecycle_cue", {
-          x: self.transform.x,
-          y: self.transform.y,
+          x: this.transform.x,
+          y: this.transform.y,
           cue,
         });
       }
     }
-    self.generation = self.transform.generation;
+    this.generation = this.transform.generation;
     if (modeChanged) {
-      const wasInfantry = self.mode === PLAYER_MODE_INFANTRY;
-      self.mode = mode;
-      self.heroDead = mode === PLAYER_MODE_DEAD && wasInfantry;
-      showHero(mode === PLAYER_MODE_INFANTRY || self.heroDead);
+      const wasInfantry = this.mode === PLAYER_MODE_INFANTRY;
+      this.mode = mode;
+      this.heroDead = mode === PLAYER_MODE_DEAD && wasInfantry;
+      showHero(mode === PLAYER_MODE_INFANTRY || this.heroDead);
       if (mode === PLAYER_MODE_INFANTRY) {
-        self.heroDirection = -1;
-        self.heroHitActive = false;
-        self.heroHitSeconds = 0;
-        self.heroPreviousHealth = world.playerHealth[slot]!;
+        this.heroDirection = -1;
+        this.heroHitActive = false;
+        this.heroHitSeconds = 0;
+        this.heroPreviousHealth = world.playerHealth[slot]!;
       }
       if (mode !== PLAYER_MODE_TANK) msg.post("#turret", "disable");
       else {
         msg.post("#turret", "enable");
-        self.direction = -1;
-        self.turretDirection = -1;
+        this.direction = -1;
+        this.turretDirection = -1;
       }
-      if (self.heroDead) {
-        const direction = self.heroDirection >= 0 ? self.heroDirection : 1;
+      if (this.heroDead) {
+        const direction = this.heroDirection >= 0 ? this.heroDirection : 1;
         msg.post("#hero", "play_animation", {
           id: heroDeathAnimation(direction, driverByPlayerId(slot + 1).variant),
         });
-      } else if (mode === PLAYER_MODE_DEAD) play(tankWreckAnimation(self.colour, chassis));
-    } else if (mode === PLAYER_MODE_DEAD && colourChanged && !self.heroDead) {
-      play(tankWreckAnimation(self.colour, chassis));
+      } else if (mode === PLAYER_MODE_DEAD) play(tankWreckAnimation(this.colour, chassis));
+    } else if (mode === PLAYER_MODE_DEAD && colourChanged && !this.heroDead) {
+      play(tankWreckAnimation(this.colour, chassis));
     }
 
-    const drawZ = isometricSortZ(self.transform.x, self.transform.y);
+    const drawZ = isometricSortZ(this.transform.x, this.transform.y);
     go.setPosition(
       vmath.vector3(
-        projectedX(self.transform.x, self.transform.y),
-        projectedY(self.transform.x, self.transform.y) + hexReliefLiftAtSimulation(self.transform.x, self.transform.y),
+        projectedX(this.transform.x, this.transform.y),
+        projectedY(this.transform.x, this.transform.y) + hexReliefLiftAtSimulation(this.transform.x, this.transform.y),
         drawZ,
       ),
     );
     if (mode === PLAYER_MODE_DEAD) return;
     if (mode === PLAYER_MODE_TANK) {
       const moving =
-        Math.abs(self.transform.velocityX) >= VELOCITY_SCALE || Math.abs(self.transform.velocityY) >= VELOCITY_SCALE;
-      const movementChanged = moving !== self.moving;
+        Math.abs(this.transform.velocityX) >= VELOCITY_SCALE || Math.abs(this.transform.velocityY) >= VELOCITY_SCALE;
+      const movementChanged = moving !== this.moving;
       const direction = isometricDirectionIndexHysteretic(
-        isometricDirectionX(self.transform.hullX, self.transform.hullY),
-        isometricDirectionY(self.transform.hullX, self.transform.hullY),
-        self.direction,
+        isometricDirectionX(this.transform.hullX, this.transform.hullY),
+        isometricDirectionY(this.transform.hullX, this.transform.hullY),
+        this.direction,
       );
-      if (direction !== self.direction || colourChanged || chassisChanged || modeChanged || movementChanged) {
-        self.direction = direction;
-        self.moving = moving;
+      if (direction !== this.direction || colourChanged || chassisChanged || modeChanged || movementChanged) {
+        this.direction = direction;
+        this.moving = moving;
         play(
           moving
-            ? tankHullAnimation(self.colour, chassis, direction)
-            : tankHullIdleAnimation(self.colour, chassis, direction),
+            ? tankHullAnimation(this.colour, chassis, direction)
+            : tankHullIdleAnimation(this.colour, chassis, direction),
         );
       }
       const turretDirection = isometricDirectionIndexHysteretic(
-        isometricDirectionX(self.transform.turretX, self.transform.turretY),
-        isometricDirectionY(self.transform.turretX, self.transform.turretY),
-        self.turretDirection,
+        isometricDirectionX(this.transform.turretX, this.transform.turretY),
+        isometricDirectionY(this.transform.turretX, this.transform.turretY),
+        this.turretDirection,
       );
-      if (turretDirection !== self.turretDirection || colourChanged || chassisChanged || modeChanged) {
-        self.turretDirection = turretDirection;
-        msg.post("#turret", "play_animation", { id: tankTurretAnimation(self.colour, chassis, turretDirection) });
+      if (turretDirection !== this.turretDirection || colourChanged || chassisChanged || modeChanged) {
+        this.turretDirection = turretDirection;
+        msg.post("#turret", "play_animation", { id: tankTurretAnimation(this.colour, chassis, turretDirection) });
       }
       go.setRotation(vmath.quatRotationZ(0));
     } else {
       const health = world.playerHealth[slot]!;
-      self.heroHitSeconds = nextHeroHitSeconds(self.heroPreviousHealth, health, self.heroHitSeconds, dt, modeChanged);
-      self.heroPreviousHealth = health;
-      const heroHit = self.heroHitSeconds > 0;
+      this.heroHitSeconds = nextHeroHitSeconds(this.heroPreviousHealth, health, this.heroHitSeconds, dt, modeChanged);
+      this.heroPreviousHealth = health;
+      const heroHit = this.heroHitSeconds > 0;
       const heroDirection = isometricDirectionIndexHysteretic(
-        isometricDirectionX(self.transform.hullX, self.transform.hullY),
-        isometricDirectionY(self.transform.hullX, self.transform.hullY),
-        self.heroDirection,
+        isometricDirectionX(this.transform.hullX, this.transform.hullY),
+        isometricDirectionY(this.transform.hullX, this.transform.hullY),
+        this.heroDirection,
       );
       const heroMoving =
-        Math.abs(self.transform.velocityX) >= VELOCITY_SCALE || Math.abs(self.transform.velocityY) >= VELOCITY_SCALE;
+        Math.abs(this.transform.velocityX) >= VELOCITY_SCALE || Math.abs(this.transform.velocityY) >= VELOCITY_SCALE;
       const heroFiring = world.playerCooldown[slot]! > INFANTRY_FIRE_COOLDOWN_TICKS - 10;
       if (
-        heroDirection !== self.heroDirection ||
-        heroMoving !== self.heroMoving ||
-        heroFiring !== self.heroFiring ||
-        heroHit !== self.heroHitActive ||
+        heroDirection !== this.heroDirection ||
+        heroMoving !== this.heroMoving ||
+        heroFiring !== this.heroFiring ||
+        heroHit !== this.heroHitActive ||
         modeChanged
       ) {
-        self.heroDirection = heroDirection;
-        self.heroMoving = heroMoving;
-        self.heroFiring = heroFiring;
-        self.heroHitActive = heroHit;
+        this.heroDirection = heroDirection;
+        this.heroMoving = heroMoving;
+        this.heroFiring = heroFiring;
+        this.heroHitActive = heroHit;
         msg.post("#hero", "play_animation", {
           id: heroHit
             ? heroHitAnimation(heroDirection, driverByPlayerId(slot + 1).variant)
@@ -246,5 +264,7 @@ export default defineComponent({
       }
       go.setRotation(vmath.quatRotationZ(0));
     }
-  },
-});
+  }
+}
+
+export default component(TankComponent);

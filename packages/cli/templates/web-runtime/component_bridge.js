@@ -120,6 +120,15 @@ var LibraryDefoldHermesComponents = {
       return entry;
     },
 
+    state: function (definition, previous) {
+      var factory = definition[previous ? "reloadState" : "createState"];
+      if (factory === undefined || factory === null) return previous || {};
+      if (typeof factory !== "function") throw new Error("Component state factory is not a function");
+      var state = previous ? factory.call(definition, previous) : factory.call(definition);
+      if (!state || typeof state !== "object") throw new Error("Component state factory must return an object");
+      return state;
+    },
+
     attach: function (componentId, schemaFingerprint, contextKind) {
       if (!this.slots) throw new Error("Browser component runtime is not loaded");
       var slotIndex = this.capacity;
@@ -146,7 +155,7 @@ var LibraryDefoldHermesComponents = {
         throw new Error("Component definition is not an object");
       var slot = this.slots[slotIndex];
       slot.definition = registered.definition;
-      slot.self = {};
+      slot.self = this.state(registered.definition);
       slot.componentId = componentId;
       slot.schema = schemaFingerprint;
       slot.contextKind = contextKind;
@@ -482,7 +491,11 @@ var LibraryDefoldHermesComponents = {
       var entry = this.resolve(slot, generation);
       var definition = this.entry(entry.componentId).definition;
       if (!definition || typeof definition !== "object") throw new Error("Reloaded component definition is invalid");
-      entry.definition = definition;
+      if (entry.definition !== definition) {
+        var state = this.state(definition, entry.self);
+        entry.definition = definition;
+        entry.self = state;
+      }
       return this.dispatch(slot, generation, "onReload", []);
     },
 
@@ -496,6 +509,7 @@ var LibraryDefoldHermesComponents = {
     rebindAll: function () {
       var outcome = { rebound: 0, live: this.live, failed: [] };
       if (!this.slots) return outcome;
+      var candidates = [];
       for (var index = 0; index < this.capacity; ++index) {
         var entry = this.slots[index];
         if (!entry.live) continue;
@@ -504,11 +518,32 @@ var LibraryDefoldHermesComponents = {
           if (registered.schemaFingerprint !== entry.schema) {
             throw new Error("Component schema fingerprint changed; a property-schema change needs a project build");
           }
-          this.reload(index, entry.generation);
-          ++outcome.rebound;
+          var definition = registered.definition;
+          if (!definition || typeof definition !== "object")
+            throw new Error("Reloaded component definition is invalid");
+          candidates.push({ slot: index, definition: definition, self: this.state(definition, entry.self) });
         } catch (failure) {
           outcome.failed.push({
             componentId: entry.componentId,
+            message: failure && failure.message ? failure.message : String(failure),
+          });
+        }
+      }
+      if (outcome.failed.length) return outcome;
+      for (var candidateIndex = 0; candidateIndex < candidates.length; ++candidateIndex) {
+        var candidate = candidates[candidateIndex];
+        var target = this.slots[candidate.slot];
+        target.definition = candidate.definition;
+        target.self = candidate.self;
+      }
+      for (var callbackIndex = 0; callbackIndex < candidates.length; ++callbackIndex) {
+        var selected = candidates[callbackIndex];
+        try {
+          this.dispatch(selected.slot, this.slots[selected.slot].generation, "onReload", []);
+          ++outcome.rebound;
+        } catch (failure) {
+          outcome.failed.push({
+            componentId: this.slots[selected.slot].componentId,
             message: failure && failure.message ? failure.message : String(failure),
           });
         }

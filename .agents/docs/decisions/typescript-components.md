@@ -99,55 +99,47 @@ Both authoring forms retain the same semantic requirements:
 * deterministic destruction and callback/root release;
 * hot reload that can migrate or recreate instances explicitly.
 
-The class adapter anchors its instance on the runtime-owned component state as
-a non-enumerable private field. Re-evaluated definitions capture the new
-prototype methods while retaining that object and its fields. Compatible
-component-only HMR keeps the active Hermes realm, swaps only validated
-definitions, and consumes exactly one deferred `onReload` inside the owning
-proxy context without a second `init`. If the normal lifecycle consumes that
-deferred callback before Defold delivers the proxy's `on_reload` event, the
-runtime treats the later proxy event as an idempotent acknowledgement; an
-explicit proxy reload still invokes `onReload` once when no callback was
-delivered for the active generation, and duplicate explicit notifications for
-that generation remain acknowledgements rather than invoking it again. A full application-bundle replacement
-still uses a fresh runtime and therefore has no retained class object; that is
-an explicit wider transaction boundary, not the component-only fast path. The
-manifest records `authoringStyle` and, for class components, the source class
-name; this metadata does not create a second ABI.
+The class object is the runtime-owned state itself, so lifecycle mutations and
+safe own-data-property live snapshots read the same object. Internal optional
+`createState` and `reloadState` hooks on the shared definition ABI construct state
+at attachment and compatible component-only HMR. Object-form `defineComponent`
+definitions omit these hooks and retain their existing state identity.
 
-# Class adapter verification and remaining integration work
+Class HMR constructs the new class, then carries forward prior own data
+properties except function values. New prototype helpers, arrow closures and
+JavaScript private-field brands therefore belong to the new implementation.
+Constructors and field initializers run again; `init` does not. Ordinary fields
+retain data, including referenced arrays/objects; JavaScript `#private` state
+reinitializes. Accessors are never evaluated while carrying state. Lifecycle-owned
+external subscriptions/resources should be managed through `init`, `onReload`
+and `final`, rather than constructor side effects. These are explicit HMR
+semantics, not general object-graph or subscription migration.
 
-Investigation on 2026-12-22 confirmed the public `component(Type)` adapter and
-`ScriptComponent`, `GuiComponent`, and `RenderComponent` contracts. Lifecycle
-wrappers invoke the instance with `method.call(instance, ...)`; users write
-`update(dt)` and `this.speed` without passing `self` or binding lifecycle methods.
-The declaration parser currently requires a named class in the same file,
-directly extending the matching SDK context base, static literal properties,
-zero-argument construction, and prototype lifecycle methods.
+Native bundle HMR stages every candidate definition/state before committing;
+a construction error preserves all active slots. Exactly one deferred `onReload`
+is delivered inside the owning native proxy context. A later proxy reload is an
+idempotent acknowledgement. The browser host likewise stages every state before
+commit. Stable Defold attachment IDs survive component HMR. Full application
+replacement creates a new runtime and remains a wider transaction boundary.
+State construction/copying is cold-path work; lifecycle dispatch adds no per-frame
+state synchronization or extra allocation.
 
-The adapter/proxy/registry/HMR suites, resource/language-server suites, and
-VS Code class-property presentation tests pass. Strict typechecking separately
-accepted `override`, declared direct property fields, and
-`ScriptComponent<typeof Player.properties>` with typed `this.props`. A
-class-method source-scope probe found the authored `dt` argument, local binding,
-and module names. These checks are not a class-specific packaged native, static,
-or HTML5 gameplay/debugger probe; Snake currently exercises the object form.
+# Class authoring and verification
 
-The retained-object reload described above is an intended contract, not complete
-helper/prototype rebinding. A real-adapter VM reproduction changed a helper from
-returning 1 to 10, reloaded the definition, and still observed 1 through the new
-lifecycle. The same reproduction mutated class speed from 5 to 7 while backing
-speed stayed 5. Native `appendSnapshotInstance` reads own data properties from
-`slot.self`, so class mutations are not currently the snapshot authority. State
-divergence is execution-verified; the native inspection consequence is verified
-from source, not a new live-engine capture.
+Classes are the default in the README, site quick start, project scaffold, Snake
+and War Battles. `defineComponent` remains a documented equivalent option.
+Lifecycle methods receive `this` automatically, with no `self` parameter or
+manual binding. The parser requires a named class in the same file, a direct
+context base (`ScriptComponent`, `GuiComponent`, `RenderComponent`), static
+literal properties, zero-argument construction and prototype lifecycle methods.
+Ordinary private fields/helpers are permitted.
 
-[Issue 155](https://github.com/ts-defold/deherm/issues/155) tracks a single
-inspectable state, coherent class reload semantics, regression coverage and a
-class-specific installed-game probe before class authoring becomes the primary
-advertised example. Preserve the shared proxy ABI and safe own-data-property
-inspection; do not introduce a separate class compiler/backend or assume that
-blind prototype replacement preserves JavaScript private-field brands.
+[Issue 155](https://github.com/ts-defold/deherm/issues/155) owns this parity work.
+Focused SDK/browser tests cover helper refresh, fresh closures/private brands,
+state carry and live values. Native Hermes tests cover lifecycle/property
+behavior, state retention, context/schema rollback, a 1,000-cycle HMR soak and
+own-data snapshots after class mutation. These are separate from installed-game
+and sanitizer evidence, recorded in the log when run.
 
 # Generated artifacts
 
@@ -194,10 +186,8 @@ source-path and property-declaration based, not tied to `defineComponent`.
 A focused class-source regression checks static `properties` anchors, `= value`
 inlays, and authenticated live-value lens/hint projection. Generator and SDK
 tests also cover class metadata, proxy lowering, instance state and HMR.
-This is editor-helper and adapter evidence; a packaged-engine class-authored
-component remains a separate end-to-end observation gate. War Battles still
-mostly authors its components with the object form, so the example does not
-yet demonstrate the class style in a live game.
+Class property anchors and live-value projection share the existing editor
+pipeline; there is no separate class language server or debugger ABI.
 
 # Runtime model
 

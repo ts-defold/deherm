@@ -247,8 +247,10 @@ class Runtime::Impl {
     // touching any live slot so validation and allocation complete first.
     std::vector<std::pair<uint32_t, jsi::Value>> previousDefinitions;
     std::vector<std::pair<uint32_t, jsi::Object>> candidateDefinitions;
+    std::vector<std::pair<uint32_t, jsi::Object>> candidateStates;
     previousDefinitions.reserve(liveComponents_);
     candidateDefinitions.reserve(liveComponents_);
+    candidateStates.reserve(liveComponents_);
 
     const auto restore = [&]() {
       global.setProperty(*runtime_, "__defoldAppV1", std::move(previousApplication));
@@ -327,14 +329,18 @@ class Runtime::Impl {
               *runtime_, std::string("Reloaded component definition is invalid: ") +
               slot.componentId);
         }
-        candidateDefinitions.emplace_back(
-            index, definition.getObject(*runtime_));
+        auto candidate = definition.getObject(*runtime_);
+        candidateStates.emplace_back(index, componentState(candidate, &*slot.self));
+        candidateDefinitions.emplace_back(index, std::move(candidate));
       }
 
       // All compatibility checks and handle allocations happen before
-      // replacing any slot. The self object is intentionally untouched; only
-      // its definition (the method table) is rebound in this realm. Lifecycle
-      // dispatch remains the responsibility of the native Lua proxy.
+      // replacing any slot. Object definitions retain their state identity;
+      // class factories stage fresh behavior carrying the previous plain data.
+      // Authored onReload still runs in the owning Lua proxy context.
+      for (auto& candidate : candidateStates) {
+        componentSlots_[candidate.first].self = std::move(candidate.second);
+      }
       for (auto& candidate : candidateDefinitions) {
         componentSlots_[candidate.first].definition = std::move(candidate.second);
       }
@@ -413,6 +419,22 @@ class Runtime::Impl {
     if (firstFailure) std::rethrow_exception(firstFailure);
   }
 
+  jsi::Object componentState(const jsi::Object& definition, const jsi::Object* previous = nullptr) {
+    auto factory = definition.getProperty(*runtime_, previous ? "reloadState" : "createState");
+    if (factory.isUndefined() || factory.isNull())
+      return previous ? jsi::Value(*runtime_, *previous).getObject(*runtime_) : jsi::Object(*runtime_);
+    if (!factory.isObject() || !factory.getObject(*runtime_).isFunction(*runtime_))
+      throw jsi::JSError(*runtime_, "Component state factory is not a function");
+    jsi::Value argument = previous ? jsi::Value(*runtime_, *previous) : jsi::Value::undefined();
+    const jsi::Value* arguments = &argument;
+    const size_t count = previous ? 1 : 0;
+    auto value = factory.getObject(*runtime_).getFunction(*runtime_).callWithThis(
+        *runtime_, definition, arguments, count);
+    if (!value.isObject() || value.getObject(*runtime_).isFunction(*runtime_))
+      throw jsi::JSError(*runtime_, "Component state factory must return an object");
+    return value.getObject(*runtime_);
+  }
+
   ComponentHandle attachComponent(const char* componentId, const char* schemaFingerprint,
       ComponentContext context) {
     if (!componentId || !schemaFingerprint) throw std::invalid_argument("Component identity is missing");
@@ -449,7 +471,7 @@ class Runtime::Impl {
     if (!definition.isObject()) throw jsi::JSError(*runtime_, "Component definition is not an object");
     ComponentSlot& slot = componentSlots_[slotIndex];
     slot.definition.emplace(definition.asObject(*runtime_));
-    slot.self.emplace(*runtime_);
+    slot.self.emplace(componentState(*slot.definition));
     slot.componentId = componentId;
     slot.schemaFingerprint = schemaFingerprint;
     slot.context = context;
@@ -541,7 +563,12 @@ class Runtime::Impl {
     if (!entryValue.isObject()) throw jsi::JSError(*runtime_, "Component disappeared during reload");
     auto definition = entryValue.asObject(*runtime_).getProperty(*runtime_, "definition");
     if (!definition.isObject()) throw jsi::JSError(*runtime_, "Reloaded component definition is invalid");
-    slot.definition.emplace(definition.asObject(*runtime_));
+    auto nextDefinition = definition.asObject(*runtime_);
+    if (!jsi::Object::strictEquals(*runtime_, *slot.definition, nextDefinition)) {
+      auto nextState = componentState(nextDefinition, &*slot.self);
+      slot.self = std::move(nextState);
+      slot.definition = std::move(nextDefinition);
+    }
     const bool callbackAlreadyDelivered = slot.reloadCallbackDelivered;
     slot.reloadPending = false;
     slot.reloadCallbackDelivered = false;

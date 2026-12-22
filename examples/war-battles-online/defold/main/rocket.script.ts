@@ -1,7 +1,7 @@
 import {
   defold,
-  defineComponent,
-  type ComponentDefinition,
+  component,
+  ScriptComponent,
   go,
   hashLiteral,
   msg,
@@ -70,58 +70,67 @@ interface RocketSelf {
   maximumLife: number;
 }
 
-// The explicit type argument keeps the branded `Vector3` descriptor out of the
-// declaration surface of this module's default export.
-export default defineComponent<ComponentDefinition>({
-  properties: {
+class RocketComponent extends ScriptComponent implements RocketSelf {
+  declare dir: Vector3;
+  declare slot: number;
+  declare generation: number;
+  declare weapon: number;
+  declare speed: number;
+  declare life: number;
+  declare exploded: boolean;
+  declare arena: boolean;
+  declare z: number;
+  declare maximumLife: number;
+
+  static readonly properties = {
     dir: property.vector3(0, 0, 0),
     slot: property.number(-1),
     generation: property.number(0),
     weapon: property.number(0),
-  },
+  } as const;
 
-  init(self: RocketSelf): void {
-    self.arena = Math.trunc(self.slot) >= 0;
-    self.speed = SPEED;
-    self.life = LIFETIME;
-    self.exploded = false;
-    self.maximumLife = 0;
-    if (self.arena) {
-      self.z = go.getPosition().z;
-      const weapon = Math.trunc(self.weapon);
+  override init(): void {
+    this.arena = Math.trunc(this.slot) >= 0;
+    this.speed = SPEED;
+    this.life = LIFETIME;
+    this.exploded = false;
+    this.maximumLife = 0;
+    if (this.arena) {
+      this.z = go.getPosition().z;
+      const weapon = Math.trunc(this.weapon);
       const sprite = WEAPON_SPRITES[weapon >= 0 && weapon < WEAPON_SPRITES.length ? weapon : 0]!;
       msg.post("#sprite", "play_animation", { id: sprite });
       if (weapon === WEAPON_MORTAR) {
         const world = arenaMatch()?.world;
-        const slot = Math.trunc(self.slot);
+        const slot = Math.trunc(this.slot);
         const upgradeId = world?.projectileUpgrade[slot] ?? 0;
-        self.maximumLife = Math.max(
+        this.maximumLife = Math.max(
           1,
           weaponById(weapon).lifetimeTicks + (upgradeId === 0 ? 0 : weaponUpgradeById(upgradeId).lifetimeDelta),
         );
       }
       return;
     }
-    go.setRotation(vmath.quatRotationZ(Math.atan2(self.dir.y, self.dir.x)));
-    defold.log("info", `war-battles:rocket-init:${self.dir.x.toFixed(2)}:${self.dir.y.toFixed(2)}`);
-  },
+    go.setRotation(vmath.quatRotationZ(Math.atan2(this.dir.y, this.dir.x)));
+    defold.log("info", `war-battles:rocket-init:${this.dir.x.toFixed(2)}:${this.dir.y.toFixed(2)}`);
+  }
 
-  update(self: RocketSelf, dt: number): void {
-    if (self.arena) {
+  override update(dt: number): void {
+    if (this.arena) {
       const world = arenaMatch()?.world;
       if (world === undefined) return;
-      const slot = Math.trunc(self.slot);
+      const slot = Math.trunc(this.slot);
       if (
         slot >= MAX_PROJECTILES ||
         world.projectileActive[slot] === 0 ||
-        world.projectileGeneration[slot] !== Math.trunc(self.generation)
+        world.projectileGeneration[slot] !== Math.trunc(this.generation)
       ) {
         go.delete();
         return;
       }
       const worldX = world.projectileX[slot]!;
       const worldY = world.projectileY[slot]!;
-      const arc = isometricArcHeight(world.projectileLife[slot]!, self.maximumLife, 48);
+      const arc = isometricArcHeight(world.projectileLife[slot]!, this.maximumLife, 48);
       go.setPosition(
         vmath.vector3(
           projectedX(worldX, worldY),
@@ -137,24 +146,24 @@ export default defineComponent<ComponentDefinition>({
       return;
     }
 
-    if (self.exploded) return;
-    self.life -= dt;
-    if (self.life <= 0) {
+    if (this.exploded) return;
+    this.life -= dt;
+    if (this.life <= 0) {
       defold.log("info", "war-battles:rocket-expired");
       go.delete();
       return;
     }
     const position = go.getPosition();
     go.setPosition(
-      vmath.vector3(position.x + self.dir.x * self.speed * dt, position.y + self.dir.y * self.speed * dt, position.z),
+      vmath.vector3(position.x + this.dir.x * this.speed * dt, position.y + this.dir.y * this.speed * dt, position.z),
     );
-  },
+  }
 
-  onMessage(self: RocketSelf, messageId: DefoldHash, message: { readonly other_id: DefoldHash }): void {
-    if (self.arena) return;
+  override onMessage(messageId: DefoldHash, message: { readonly other_id: DefoldHash }): void {
+    if (this.arena) return;
     if (messageId === COLLISION_RESPONSE) {
-      if (self.exploded) return;
-      self.exploded = true;
+      if (this.exploded) return;
+      this.exploded = true;
       go.delete(message.other_id);
       msg.post("/gui#ui", "add_score", { score: 100 });
       msg.post("#sprite", "play_animation", { id: EXPLOSION });
@@ -164,5 +173,7 @@ export default defineComponent<ComponentDefinition>({
       defold.log("info", "war-battles:rocket-explosion-done");
       go.delete();
     }
-  },
-});
+  }
+}
+
+export default component(RocketComponent);

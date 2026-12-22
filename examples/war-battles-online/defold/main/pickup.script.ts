@@ -1,4 +1,4 @@
-import { defineComponent, go, hashLiteral, msg, property, type DefoldHash } from "@deherm/project";
+import { component, ScriptComponent, go, hashLiteral, msg, property, type DefoldHash } from "@deherm/project";
 
 import {
   PICKUP_ARMOR,
@@ -40,20 +40,25 @@ interface PickupSelf {
   kind: number;
 }
 
-export default defineComponent({
-  properties: {
+class PickupComponent extends ScriptComponent implements PickupSelf {
+  declare index: number;
+  declare kind: number;
+
+  static readonly properties = {
     index: property.number(0),
     kind: property.number(0),
-  },
+  } as const;
 
-  init(self: PickupSelf): void {
-    const sprite = SPRITES.get(Math.trunc(self.kind));
+  override init(): void {
+    const sprite = SPRITES.get(Math.trunc(this.kind));
     if (sprite !== undefined) msg.post("#sprite", "play_animation", { id: sprite });
-  },
+  }
 
-  update(self: PickupSelf, _dt: number): void {
+  override update(_dt: number): void {
     const world = arenaMatch()?.world;
     if (world === undefined) return;
-    if (world.pickupActive[Math.trunc(self.index)] === 0) go.delete();
-  },
-});
+    if (world.pickupActive[Math.trunc(this.index)] === 0) go.delete();
+  }
+}
+
+export default component(PickupComponent);

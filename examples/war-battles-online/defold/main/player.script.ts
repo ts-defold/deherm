@@ -1,6 +1,7 @@
 import {
   defold,
-  defineComponent,
+  component,
+  ScriptComponent,
   factory,
   go,
   hashLiteral,
@@ -255,63 +256,103 @@ function pushControls(self: PlayerSelf): void {
   self.weapon = 0;
 }
 
-export default defineComponent({
-  properties: {
+class PlayerComponent extends ScriptComponent implements PlayerSelf {
+  declare demo: number;
+  declare tour: number;
+  declare worldMinX: number;
+  declare worldMinY: number;
+  declare worldMaxX: number;
+  declare worldMaxY: number;
+  declare direction: Vector3;
+  declare aim: Vector3;
+  declare speed: number;
+  declare elapsed: number;
+  declare demoFired: boolean;
+  declare demoMove: number;
+  declare demoTurn: number;
+  declare engaged: boolean;
+  declare up: boolean;
+  declare down: boolean;
+  declare left: boolean;
+  declare right: boolean;
+  declare firing: boolean;
+  declare boosting: boolean;
+  declare weapon: number;
+  declare z: number;
+  declare chassis: number;
+  declare directionIndex: number;
+  declare turretDirectionIndex: number;
+  declare moving: boolean;
+  declare heroDirectionIndex: number;
+  declare heroMoving: boolean;
+  declare heroFiring: boolean;
+  declare heroHitActive: boolean;
+  declare heroHitSeconds: number;
+  declare heroPreviousHealth: number;
+  declare heroDead: boolean;
+  declare mode: number;
+  declare generation: number;
+  declare cameraSnapPending: boolean;
+  declare transform: PlayerTransform;
+  declare touch: VirtualControls;
+  declare touchSeen: boolean;
+
+  static readonly properties = {
     demo: property.number(0),
     tour: property.number(0),
     worldMinX: property.number(0),
     worldMinY: property.number(0),
     worldMaxX: property.number(0),
     worldMaxY: property.number(0),
-  },
+  } as const;
 
-  init(self: PlayerSelf): void {
+  override init(): void {
     // The tutorial tour is an explicit evidence/demo mode, never normal
     // gameplay. This keeps deterministic runtime gates without making a real
     // player's tank drive itself on launch.
     if (scriptedDemoEnabled()) {
-      self.demo = 1;
-      self.tour = 10;
+      this.demo = 1;
+      this.tour = 10;
     }
-    self.direction = vmath.vector3(0, 0, 0);
-    self.aim = vmath.vector3(1, 0, 0);
-    self.speed = SPEED;
-    self.elapsed = 0;
-    self.demoFired = false;
-    self.demoMove = 0;
-    self.demoTurn = 0;
-    self.engaged = false;
-    self.up = false;
-    self.down = false;
-    self.left = false;
-    self.right = false;
-    self.firing = false;
-    self.boosting = false;
-    self.weapon = 0;
-    self.touch = createVirtualControls();
-    self.touchSeen = false;
+    this.direction = vmath.vector3(0, 0, 0);
+    this.aim = vmath.vector3(1, 0, 0);
+    this.speed = SPEED;
+    this.elapsed = 0;
+    this.demoFired = false;
+    this.demoMove = 0;
+    this.demoTurn = 0;
+    this.engaged = false;
+    this.up = false;
+    this.down = false;
+    this.left = false;
+    this.right = false;
+    this.firing = false;
+    this.boosting = false;
+    this.weapon = 0;
+    this.touch = createVirtualControls();
+    this.touchSeen = false;
     msg.post(".", "acquire_input_focus");
     // Input reaches the most recently focused component first. The GUI owns
     // the scoreboard ribbon hit area; all other actions pass through to this
     // player script when its onInput returns false.
     msg.post(UI, "acquire_input_focus");
     const position = go.getPosition();
-    self.z = position.z;
-    self.chassis = 0;
-    self.directionIndex = -1;
-    self.turretDirectionIndex = -1;
-    self.moving = false;
-    self.heroDirectionIndex = -1;
-    self.heroMoving = false;
-    self.heroFiring = false;
-    self.heroHitActive = false;
-    self.heroHitSeconds = 0;
-    self.heroPreviousHealth = 0;
-    self.heroDead = false;
-    self.mode = -1;
-    self.generation = -1;
-    self.cameraSnapPending = false;
-    self.transform = {
+    this.z = position.z;
+    this.chassis = 0;
+    this.directionIndex = -1;
+    this.turretDirectionIndex = -1;
+    this.moving = false;
+    this.heroDirectionIndex = -1;
+    this.heroMoving = false;
+    this.heroFiring = false;
+    this.heroHitActive = false;
+    this.heroHitSeconds = 0;
+    this.heroPreviousHealth = 0;
+    this.heroDead = false;
+    this.mode = -1;
+    this.generation = -1;
+    this.cameraSnapPending = false;
+    this.transform = {
       x: 0,
       y: 0,
       hullX: 0,
@@ -329,9 +370,9 @@ export default defineComponent({
     msg.post("#turret", "disable");
     msg.post("#sprite", "play_animation", { id: tankHullIdleAnimation(0, 1, 4) });
     defold.log("info", `war-battles:player-init:${position.x.toFixed(1)}:${position.y.toFixed(1)}`);
-  },
+  }
 
-  final(_self: PlayerSelf): void {
+  override final(): void {
     // A structured call from `final` binds against the captured Lua script
     // instance, which the extension must still hold at collection teardown.
     // The marker is emitted after the call returns, so observing it is the
@@ -340,53 +381,53 @@ export default defineComponent({
     // here. See `integration/check-graceful-shutdown.mjs`.
     msg.post(".", "release_input_focus");
     defold.log("info", "war-battles:player-final");
-  },
+  }
 
-  update(self: PlayerSelf, dt: number): void {
-    self.elapsed += dt;
+  override update(dt: number): void {
+    this.elapsed += dt;
     const match = arenaMatch();
     // Online admission engages the arena before this component sees player
     // input. Follow that authoritative transition instead of continuing the
     // old scripted tour over the live networked tank.
-    if (!self.engaged && match?.engaged) {
-      engage(self);
+    if (!this.engaged && match?.engaged) {
+      engage(this);
       // Online welcome has no keyboard press to send the normal deploy
       // message. Hide the title on that same authoritative transition so the
       // connected player actually sees and controls the match.
       msg.post(UI, "deploy");
     }
 
-    if (self.engaged) {
-      pushControls(self);
+    if (this.engaged) {
+      pushControls(this);
       const world = match?.world;
       const slot = match === undefined ? -1 : match.localSlot;
       if (world === undefined || slot < 0) return;
-      if (!(match?.samplePlayerTransform(slot, self.transform) ?? false)) return;
-      const chassis = self.transform.chassis;
-      const chassisChanged = chassis !== self.chassis;
+      if (!(match?.samplePlayerTransform(slot, this.transform) ?? false)) return;
+      const chassis = this.transform.chassis;
+      const chassisChanged = chassis !== this.chassis;
       if (chassisChanged) {
-        self.chassis = chassis;
+        this.chassis = chassis;
       }
-      const mode = self.transform.mode;
-      const modeChanged = mode !== self.mode;
+      const mode = this.transform.mode;
+      const modeChanged = mode !== this.mode;
       if (modeChanged) {
-        const wasInfantry = self.mode === PLAYER_MODE_INFANTRY;
-        self.mode = mode;
-        self.heroDead = mode === PLAYER_MODE_DEAD && wasInfantry;
+        const wasInfantry = this.mode === PLAYER_MODE_INFANTRY;
+        this.mode = mode;
+        this.heroDead = mode === PLAYER_MODE_DEAD && wasInfantry;
         if (mode === PLAYER_MODE_INFANTRY) {
           msg.post("#sprite", "disable");
           msg.post("#turret", "disable");
           msg.post("#hero", "enable");
-          self.heroDirectionIndex = -1;
-          self.heroFiring = false;
-          self.heroHitActive = false;
-          self.heroHitSeconds = 0;
-          self.heroPreviousHealth = world.playerHealth[slot]!;
-        } else if (self.heroDead) {
+          this.heroDirectionIndex = -1;
+          this.heroFiring = false;
+          this.heroHitActive = false;
+          this.heroHitSeconds = 0;
+          this.heroPreviousHealth = world.playerHealth[slot]!;
+        } else if (this.heroDead) {
           msg.post("#sprite", "disable");
           msg.post("#turret", "disable");
           msg.post("#hero", "enable");
-          const direction = self.heroDirectionIndex >= 0 ? self.heroDirectionIndex : 1;
+          const direction = this.heroDirectionIndex >= 0 ? this.heroDirectionIndex : 1;
           msg.post("#hero", "play_animation", { id: heroDeathAnimation(direction, heroVariantForSlot(slot)) });
           if ((globalThis as unknown as WarBattlesPlayerGlobals).__warBattlesConfigV1?.artGallery === true) {
             defold.log("info", `war-battles:hero-pose:direction=${direction}:death=1`);
@@ -397,31 +438,31 @@ export default defineComponent({
           msg.post("#turret", mode === PLAYER_MODE_TANK ? "enable" : "disable");
           if (mode === PLAYER_MODE_DEAD) msg.post("#sprite", "play_animation", { id: tankWreckAnimation(0, chassis) });
           else {
-            self.directionIndex = -1;
-            self.turretDirectionIndex = -1;
+            this.directionIndex = -1;
+            this.turretDirectionIndex = -1;
           }
         }
       }
-      const generation = self.transform.generation;
-      if (generation !== self.generation) {
-        self.generation = generation;
-        self.cameraSnapPending = true;
+      const generation = this.transform.generation;
+      if (generation !== this.generation) {
+        this.generation = generation;
+        this.cameraSnapPending = true;
       }
-      const x = projectedX(self.transform.x, self.transform.y);
-      const y = projectedY(self.transform.x, self.transform.y);
-      const z = isometricSortZ(self.transform.x, self.transform.y);
-      go.setPosition(vmath.vector3(x, y + hexReliefLiftAtSimulation(self.transform.x, self.transform.y), z));
+      const x = projectedX(this.transform.x, this.transform.y);
+      const y = projectedY(this.transform.x, this.transform.y);
+      const z = isometricSortZ(this.transform.x, this.transform.y);
+      go.setPosition(vmath.vector3(x, y + hexReliefLiftAtSimulation(this.transform.x, this.transform.y), z));
       if (mode === PLAYER_MODE_TANK) {
         const moving =
-          Math.abs(self.transform.velocityX) >= VELOCITY_SCALE || Math.abs(self.transform.velocityY) >= VELOCITY_SCALE;
+          Math.abs(this.transform.velocityX) >= VELOCITY_SCALE || Math.abs(this.transform.velocityY) >= VELOCITY_SCALE;
         const directionIndex = isometricDirectionIndexHysteretic(
-          isometricDirectionX(self.transform.hullX, self.transform.hullY),
-          isometricDirectionY(self.transform.hullX, self.transform.hullY),
-          self.directionIndex,
+          isometricDirectionX(this.transform.hullX, this.transform.hullY),
+          isometricDirectionY(this.transform.hullX, this.transform.hullY),
+          this.directionIndex,
         );
-        if (directionIndex !== self.directionIndex || chassisChanged || modeChanged || moving !== self.moving) {
-          self.directionIndex = directionIndex;
-          self.moving = moving;
+        if (directionIndex !== this.directionIndex || chassisChanged || modeChanged || moving !== this.moving) {
+          this.directionIndex = directionIndex;
+          this.moving = moving;
           msg.post("#sprite", "play_animation", {
             id: moving
               ? tankHullAnimation(0, chassis, directionIndex)
@@ -429,41 +470,41 @@ export default defineComponent({
           });
         }
         const turretDirectionIndex = isometricDirectionIndexHysteretic(
-          isometricDirectionX(self.transform.turretX, self.transform.turretY),
-          isometricDirectionY(self.transform.turretX, self.transform.turretY),
-          self.turretDirectionIndex,
+          isometricDirectionX(this.transform.turretX, this.transform.turretY),
+          isometricDirectionY(this.transform.turretX, this.transform.turretY),
+          this.turretDirectionIndex,
         );
-        if (turretDirectionIndex !== self.turretDirectionIndex || chassisChanged || modeChanged) {
-          self.turretDirectionIndex = turretDirectionIndex;
+        if (turretDirectionIndex !== this.turretDirectionIndex || chassisChanged || modeChanged) {
+          this.turretDirectionIndex = turretDirectionIndex;
           msg.post("#turret", "play_animation", { id: tankTurretAnimation(0, chassis, turretDirectionIndex) });
         }
         go.setRotation(vmath.quatRotationZ(0));
       } else if (mode === PLAYER_MODE_INFANTRY) {
         const health = world.playerHealth[slot]!;
-        self.heroHitSeconds = nextHeroHitSeconds(self.heroPreviousHealth, health, self.heroHitSeconds, dt, modeChanged);
-        self.heroPreviousHealth = health;
-        const heroHit = self.heroHitSeconds > 0;
+        this.heroHitSeconds = nextHeroHitSeconds(this.heroPreviousHealth, health, this.heroHitSeconds, dt, modeChanged);
+        this.heroPreviousHealth = health;
+        const heroHit = this.heroHitSeconds > 0;
         const heroDirection = isometricDirectionIndexHysteretic(
-          isometricDirectionX(self.transform.hullX, self.transform.hullY),
-          isometricDirectionY(self.transform.hullX, self.transform.hullY),
-          self.heroDirectionIndex,
+          isometricDirectionX(this.transform.hullX, this.transform.hullY),
+          isometricDirectionY(this.transform.hullX, this.transform.hullY),
+          this.heroDirectionIndex,
         );
         const heroMoving =
-          Math.abs(self.transform.velocityX) >= VELOCITY_SCALE || Math.abs(self.transform.velocityY) >= VELOCITY_SCALE;
+          Math.abs(this.transform.velocityX) >= VELOCITY_SCALE || Math.abs(this.transform.velocityY) >= VELOCITY_SCALE;
         // The first ten ticks of the authoritative infantry cooldown are a
         // visible recoil window. Holding the button alone cannot fake a shot.
         const heroFiring = world.playerCooldown[slot]! > INFANTRY_FIRE_COOLDOWN_TICKS - 10;
         if (
-          heroDirection !== self.heroDirectionIndex ||
-          heroMoving !== self.heroMoving ||
-          heroFiring !== self.heroFiring ||
-          heroHit !== self.heroHitActive ||
+          heroDirection !== this.heroDirectionIndex ||
+          heroMoving !== this.heroMoving ||
+          heroFiring !== this.heroFiring ||
+          heroHit !== this.heroHitActive ||
           modeChanged
         ) {
-          self.heroDirectionIndex = heroDirection;
-          self.heroMoving = heroMoving;
-          self.heroFiring = heroFiring;
-          self.heroHitActive = heroHit;
+          this.heroDirectionIndex = heroDirection;
+          this.heroMoving = heroMoving;
+          this.heroFiring = heroFiring;
+          this.heroHitActive = heroHit;
           msg.post("#hero", "play_animation", {
             id: heroHit
               ? heroHitAnimation(heroDirection, heroVariantForSlot(slot))
@@ -480,58 +521,58 @@ export default defineComponent({
         }
         go.setRotation(vmath.quatRotationZ(0));
       }
-      msg.post(CAMERA, "player_at", { x, y, snap: self.cameraSnapPending });
-      self.cameraSnapPending = false;
+      msg.post(CAMERA, "player_at", { x, y, snap: this.cameraSnapPending });
+      this.cameraSnapPending = false;
       return;
     }
 
     const start = go.getPosition();
     msg.post(CAMERA, "player_at", { x: start.x, y: start.y });
-    if (self.demo > 0 && !self.demoFired && self.elapsed >= self.demo) {
-      self.demoFired = true;
+    if (this.demo > 0 && !this.demoFired && this.elapsed >= this.demo) {
+      this.demoFired = true;
       // The tutorial target is evidence-only. It is created for the one
       // scripted shot and deleted by the rocket collision; normal gameplay
       // contains no decorative tutorial tanks baked into the collection.
       factory.create("#demotankfactory", vmath.vector3(860, 360, 0));
       // One second reproduces the original demonstration shot; the tour keeps
       // walking afterwards so the enlarged world visibly scrolls on launch.
-      self.demoMove = 1 + self.tour;
+      this.demoMove = 1 + this.tour;
       // The tour turns north half way through so a launch scrolls the world on
       // both axes and reaches two different world edges.
-      self.demoTurn = 1 + self.tour * 0.5;
-      self.direction = vmath.vector3(1, 0, 0);
-      self.aim = vmath.vector3(1, 0, 0);
-      fire(self);
+      this.demoTurn = 1 + this.tour * 0.5;
+      this.direction = vmath.vector3(1, 0, 0);
+      this.aim = vmath.vector3(1, 0, 0);
+      fire(this);
     }
-    if (self.demoTurn > 0) {
-      self.demoTurn -= dt;
-      if (self.demoTurn <= 0) self.direction = vmath.vector3(0, 1, 0);
+    if (this.demoTurn > 0) {
+      this.demoTurn -= dt;
+      if (this.demoTurn <= 0) this.direction = vmath.vector3(0, 1, 0);
     }
-    if (self.demoMove > 0) {
-      self.demoMove -= dt;
-      if (self.demoMove <= 0) {
-        self.direction = vmath.vector3(0, 0, 0);
-        self.moving = false;
-        msg.post("#sprite", "play_animation", { id: tankHullIdleAnimation(0, 1, self.directionIndex) });
-        self.demoTurn = 0;
+    if (this.demoMove > 0) {
+      this.demoMove -= dt;
+      if (this.demoMove <= 0) {
+        this.direction = vmath.vector3(0, 0, 0);
+        this.moving = false;
+        msg.post("#sprite", "play_animation", { id: tankHullIdleAnimation(0, 1, this.directionIndex) });
+        this.demoTurn = 0;
         const position = go.getPosition();
         defold.log("info", `war-battles:player-moved:${position.x.toFixed(1)}:${position.y.toFixed(1)}`);
         // The demonstration is over; the match starts on its own so an idle
         // launch still ends up in a playable arena.
-        engage(self);
+        engage(this);
         return;
       }
     }
-    if (vmath.length(self.direction) === 0) return;
-    step(self, dt);
-  },
+    if (vmath.length(this.direction) === 0) return;
+    step(this, dt);
+  }
 
-  onInput(self: PlayerSelf, actionId: DefoldHash, action: OnInputAction): boolean {
+  override onInput(actionId: DefoldHash, action: OnInputAction): boolean {
     // The opt-in packaged-runtime tour is an evidence fixture, not a playable
     // attract mode. A key held when Defold focuses its new window must not
     // cancel its deterministic shot and movement markers. Normal launches
     // leave `demo` at zero and retain the regular input behavior below.
-    if (self.demo > 0 && !self.engaged) return true;
+    if (this.demo > 0 && !this.engaged) return true;
     const client = arenaMatch()?.client;
     // A queued HELLO has no authoritative identity or world. Input must not
     // dismiss the title into the offline demonstration while it waits.
@@ -548,14 +589,14 @@ export default defineComponent({
     }
     if (actionId === TOUCH && action.touch !== undefined) {
       const [screenWidth] = window.getSize();
-      updateVirtualControls(self.touch, action.touch, screenWidth);
-      if (!self.touchSeen) {
-        self.touchSeen = true;
+      updateVirtualControls(this.touch, action.touch, screenWidth);
+      if (!this.touchSeen) {
+        this.touchSeen = true;
         msg.post(UI, "touch_enabled");
       }
       if (action.touch.some((touch) => touch.pressed)) {
         msg.post(UI, "deploy");
-        engage(self);
+        engage(this);
       }
       // The GUI may also own a touch on the leader ribbon. Its own hit test
       // decides whether to consume it; normal drive/aim touches pass through.
@@ -573,8 +614,8 @@ export default defineComponent({
     if (actionId === DEPLOY) return false;
     if (actionId === RESTART) {
       if (action.pressed) {
-        engage(self);
-        self.cameraSnapPending = true;
+        engage(this);
+        this.cameraSnapPending = true;
         msg.post(ARENA, "restart");
       }
       return true;
@@ -584,15 +625,15 @@ export default defineComponent({
       // Pressing fire during the demonstration starts the match rather than
       // firing one more scripted rocket; the same press then arms the tank, so
       // holding the key through the transition keeps shooting.
-      engage(self);
-      if (action.pressed) self.firing = true;
-      else if (action.released) self.firing = false;
+      engage(this);
+      if (action.pressed) this.firing = true;
+      else if (action.released) this.firing = false;
       return true;
     }
     if (actionId === BOOST) {
-      if (action.pressed) self.boosting = true;
-      else if (action.released) self.boosting = false;
-      engage(self);
+      if (action.pressed) this.boosting = true;
+      else if (action.released) this.boosting = false;
+      engage(this);
       return true;
     }
     const weapon =
@@ -610,8 +651,8 @@ export default defineComponent({
                   ? 6
                   : 0;
     if (weapon !== 0) {
-      if (action.pressed) self.weapon = weapon;
-      engage(self);
+      if (action.pressed) this.weapon = weapon;
+      engage(this);
       return true;
     }
     const chassis =
@@ -626,31 +667,33 @@ export default defineComponent({
               : 0;
     if (chassis !== 0) {
       if (action.pressed) arenaMatch()?.selectChassis(chassis);
-      engage(self);
+      engage(this);
       return true;
     }
     if (actionId === UPGRADE_1 || actionId === UPGRADE_2) {
       if (action.pressed) arenaMatch()?.selectCurrentWeaponBranch(actionId === UPGRADE_1 ? 1 : 2);
-      engage(self);
+      engage(this);
       return true;
     }
     const held = action.released ? false : action.pressed ? true : undefined;
     if (held === undefined) return false;
-    if (actionId === UP) self.up = held;
-    else if (actionId === DOWN) self.down = held;
-    else if (actionId === LEFT) self.left = held;
-    else if (actionId === RIGHT) self.right = held;
+    if (actionId === UP) this.up = held;
+    else if (actionId === DOWN) this.down = held;
+    else if (actionId === LEFT) this.left = held;
+    else if (actionId === RIGHT) this.right = held;
     else return false;
-    if (!self.engaged) {
+    if (!this.engaged) {
       // Before the arena starts, the keys still drive the scripted mover, which
       // is what the tutorial did and what the evidence path exercises.
       const amount = held ? 1 : 0;
-      if (actionId === UP) self.direction = vmath.vector3(self.direction.x, amount, 0);
-      else if (actionId === DOWN) self.direction = vmath.vector3(self.direction.x, -amount, 0);
-      else if (actionId === LEFT) self.direction = vmath.vector3(-amount, self.direction.y, 0);
-      else if (actionId === RIGHT) self.direction = vmath.vector3(amount, self.direction.y, 0);
-      engage(self);
+      if (actionId === UP) this.direction = vmath.vector3(this.direction.x, amount, 0);
+      else if (actionId === DOWN) this.direction = vmath.vector3(this.direction.x, -amount, 0);
+      else if (actionId === LEFT) this.direction = vmath.vector3(-amount, this.direction.y, 0);
+      else if (actionId === RIGHT) this.direction = vmath.vector3(amount, this.direction.y, 0);
+      engage(this);
     }
     return true;
-  },
-});
+  }
+}
+
+export default component(PlayerComponent);

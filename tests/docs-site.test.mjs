@@ -23,6 +23,8 @@ test("docs lead with truthful new- and existing-project quick starts", async () 
   assert.match(visibleText, /pnpm add -D @ts-defold\/deherm/u);
   assert.match(visibleText, /pnpm exec deherm generate/u);
   assert.match(visibleText, /pnpm exec deherm dev/u);
+  assert.match(visibleText, /class Player extends ScriptComponent/u);
+  assert.match(visibleText, /Prefer functions\? Use defineComponent/u);
   assert.doesNotMatch(page, /deherm init/u);
   assert.match(page, /Press <code>p<\/code> to build and launch native Defold/u);
   assert.match(page, /press <code>w<\/code> for HTML5/u);

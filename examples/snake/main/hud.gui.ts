@@ -1,4 +1,4 @@
-import { defineComponent, gui, type DefoldHash, type Node } from "@deherm/project";
+import { component, GuiComponent, gui, type DefoldHash, type Node } from "@deherm/project";
 
 const SNAKE_STATE: DefoldHash = "#snake_state";
 
@@ -11,18 +11,20 @@ interface SnakeStateMessage {
   status: string;
 }
 
-export default defineComponent({
-  init(self: HudState): void {
-    self.score = gui.getNode("score");
-    self.hint = gui.getNode("hint");
+class SnakeHud extends GuiComponent implements HudState {
+  declare score: Node;
+  declare hint: Node;
+  override init(): void {
+    this.score = gui.getNode("score");
+    this.hint = gui.getNode("hint");
     // Show the attract instruction as soon as this GUI attaches.
-    gui.setText(self.hint, "DEMO PLAYING  /  PRESS ARROWS OR WASD TO START");
-  },
-  onMessage(self: HudState, messageId: DefoldHash, message: SnakeStateMessage): void {
+    gui.setText(this.hint, "DEMO PLAYING  /  PRESS ARROWS OR WASD TO START");
+  }
+  override onMessage(messageId: DefoldHash, message: SnakeStateMessage): void {
     if (messageId !== SNAKE_STATE) return;
-    gui.setText(self.score, `SCORE ${String(message.score).padStart(3, "0")}`);
+    gui.setText(this.score, `SCORE ${String(message.score).padStart(3, "0")}`);
     gui.setText(
-      self.hint,
+      this.hint,
       message.status === "attract"
         ? "DEMO PLAYING  /  PRESS ARROWS OR WASD TO START"
         : message.status === "lost"
@@ -35,5 +37,7 @@ export default defineComponent({
                 ? "PRESS ARROWS / WASD TO START    SPACE TO PAUSE"
                 : "ARROWS / WASD TO TURN    SPACE TO PAUSE    R TO RESTART",
     );
-  },
-});
+  }
+}
+
+export default component(SnakeHud);

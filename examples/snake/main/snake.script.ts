@@ -1,5 +1,6 @@
 import {
-  defineComponent,
+  component,
+  ScriptComponent,
   factory,
   go,
   msg,
@@ -80,50 +81,77 @@ function reset(self: SnakeSelf, mode: "attract" | "player"): void {
   syncSprites(self);
 }
 
-export default defineComponent({
-  properties: {
+class Snake extends ScriptComponent implements SnakeSelf {
+  declare tickSeconds: number;
+  declare state: SnakeState;
+  declare mode: "attract" | "player";
+  declare attractSeed: number;
+  declare head: DefoldHash;
+  declare body: DefoldHash[];
+  declare food: DefoldHash;
+  declare elapsed: number;
+  declare lastScore: number;
+  declare lastStatus: Status | "attract" | "";
+
+  static readonly properties = {
     tickSeconds: property.number(0.13),
-  },
-  init(self: SnakeSelf): void {
-    self.attractSeed = 0x5eedd00d;
-    reset(self, "attract");
+  } as const;
+  private minimumTickSeconds(): number {
+    return 0.05;
+  }
+
+  private applyTiming(): void {
+    this.tickSeconds = Math.max(this.minimumTickSeconds(), this.tickSeconds);
+    this.elapsed = 0;
+  }
+
+  override onReload(): void {
+    this.applyTiming();
+  }
+
+  override init(): void {
+    this.applyTiming();
+    this.attractSeed = 0x5eedd00d;
+    reset(this, "attract");
     msg.post(".", "acquire_input_focus");
-  },
-  update(self: SnakeSelf, dt: number): void {
-    if (self.state.status !== "playing") return;
-    self.elapsed += dt;
-    if (self.elapsed < self.tickSeconds) return;
-    self.elapsed = 0;
-    if (self.mode === "attract") turnSnake(self.state, attractDirection(self.state));
-    stepSnake(self.state);
-    if (self.mode === "attract" && self.state.status !== "playing") {
-      self.attractSeed = (self.attractSeed + 0x9e3779b9) >>> 0;
-      reset(self, "attract");
+  }
+  override update(dt: number): void {
+    if (this.state.status !== "playing") return;
+    this.elapsed += dt;
+    if (this.elapsed < this.tickSeconds) return;
+    this.elapsed = 0;
+    if (this.mode === "attract") turnSnake(this.state, attractDirection(this.state));
+    stepSnake(this.state);
+    if (this.mode === "attract" && this.state.status !== "playing") {
+      this.attractSeed = (this.attractSeed + 0x9e3779b9) >>> 0;
+      reset(this, "attract");
       return;
     }
-    syncSprites(self);
-  },
-  onInput(self: SnakeSelf, actionId: DefoldHash, action: OnInputAction): boolean {
+    syncSprites(this);
+  }
+  override onInput(actionId: DefoldHash, action: OnInputAction): boolean {
     if (!action.pressed) return false;
     if (actionId === RESTART) {
-      reset(self, "player");
+      reset(this, "player");
       return true;
     }
     if (actionId === PAUSE) {
-      if (self.mode === "attract") return false;
-      self.state.status =
-        self.state.status === "paused" ? "playing" : self.state.status === "playing" ? "paused" : self.state.status;
-      self.elapsed = 0;
-      syncSprites(self);
+      if (this.mode === "attract") return false;
+      this.state.status =
+        this.state.status === "paused" ? "playing" : this.state.status === "playing" ? "paused" : this.state.status;
+      this.elapsed = 0;
+      syncSprites(this);
       return true;
     }
     const direction: Direction | undefined =
       actionId === UP ? 0 : actionId === RIGHT ? 1 : actionId === DOWN ? 2 : actionId === LEFT ? 3 : undefined;
     if (direction === undefined) return false;
-    if (self.mode === "attract") reset(self, "player");
-    turnSnake(self.state, direction);
-    self.elapsed = 0;
-    syncSprites(self);
+    if (this.mode === "attract") reset(this, "player");
+    turnSnake(this.state, direction);
+    this.elapsed = 0;
+    syncSprites(this);
     return true;
-  },
-});
+  }
+}
+
+export default component(Snake);

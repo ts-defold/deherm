@@ -29,6 +29,10 @@ export type ComponentSelf<Properties extends PropertyMap> = {
 
 export interface ComponentDefinition {
   readonly properties?: PropertyMap;
+  /** @internal Runtime state factories shared by native and browser attachment. */
+  createState?(): object;
+  /** @internal Construct fresh behavior and carry plain own data during HMR. */
+  reloadState?(previous: object): object;
   init?(self: any): void;
   update?(self: any, dt: number): void;
   lateUpdate?(self: any, dt: number): void;
@@ -182,8 +186,6 @@ export function defineComponent<const Definition extends ComponentDefinition>(de
   return definition;
 }
 
-const classInstanceSlot = "__deherm_component_class_instance_v1";
-
 interface InternalClassInstance {
   init?: () => void;
   update?: (dt: number) => void;
@@ -193,39 +195,25 @@ interface InternalClassInstance {
   onMessage?: (messageId: DefoldHash, message: unknown, sender: DefoldUrl) => void;
   onInput?: (actionId: DefoldHash, action: unknown) => boolean;
   onReload?: () => void;
-  [name: string]: unknown;
 }
 
-interface InternalComponentSelf {
-  [classInstanceSlot]?: InternalClassInstance;
-  [name: string]: unknown;
-}
-
-function ensureClassInstance(
-  Type: new () => InternalClassInstance,
-  self: InternalComponentSelf,
-  propertyNames: readonly string[],
-): InternalClassInstance {
-  const retained = self[classInstanceSlot];
-  if (retained) return retained;
-
-  const instance = new Type();
-  for (let index = 0; index < propertyNames.length; ++index) {
-    const name = propertyNames[index];
-    instance[name] = self[name];
+function carryClassState(previous: object, instance: object): object {
+  for (const name of Reflect.ownKeys(previous)) {
+    const descriptor = Object.getOwnPropertyDescriptor(previous, name);
+    // Constructors establish the new private brands, helpers and callbacks.
+    // Carry data without evaluating getters or retaining old bound closures.
+    if (descriptor && "value" in descriptor && typeof descriptor.value !== "function") {
+      Object.defineProperty(instance, name, descriptor);
+    }
   }
-  Object.defineProperty(self, classInstanceSlot, {
-    configurable: true,
-    value: instance,
-  });
   return instance;
 }
 
 /**
  * Adapt a class-authored component to the same definition ABI used by
  * `defineComponent`. Generation reads the class declaration statically; this
- * runtime adapter only creates one state instance per attached Defold instance
- * and forwards lifecycle calls with that state as `this`.
+ * runtime adapter constructs state on attach and compatible hot reload, carrying
+ * ordinary data forward and forwarding lifecycle calls with that state as `this`.
  */
 export function component<const Properties extends PropertyMap, Instance extends ComponentClassInstance>(
   Type: ComponentClass<Properties, Instance>,
@@ -233,12 +221,15 @@ export function component<const Properties extends PropertyMap, Instance extends
   const InternalType = Type as unknown as new () => InternalClassInstance;
   const prototype = InternalType.prototype;
   const properties = Type.properties;
-  const propertyNames = properties ? Object.keys(properties) : [];
-  const definition: ComponentDefinition = properties ? { properties } : {};
+  const definition: ComponentDefinition = {
+    ...(properties ? { properties } : {}),
+    createState: () => new InternalType(),
+    reloadState: (previous) => carryClassState(previous, new InternalType()),
+  };
 
   const init = prototype.init;
   definition.init = function classInit(self): void {
-    const instance = ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames);
+    const instance = self;
     if (typeof init === "function") {
       init.call(instance);
     }
@@ -247,58 +238,49 @@ export function component<const Properties extends PropertyMap, Instance extends
   const update = prototype.update;
   if (typeof update === "function") {
     definition.update = function classUpdate(self, dt): void {
-      update.call(ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames), dt);
+      update.call(self, dt);
     };
   }
 
   const lateUpdate = prototype.lateUpdate;
   if (typeof lateUpdate === "function") {
     definition.lateUpdate = function classLateUpdate(self, dt): void {
-      lateUpdate.call(ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames), dt);
+      lateUpdate.call(self, dt);
     };
   }
 
   const fixedUpdate = prototype.fixedUpdate;
   if (typeof fixedUpdate === "function") {
     definition.fixedUpdate = function classFixedUpdate(self, dt): void {
-      fixedUpdate.call(ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames), dt);
+      fixedUpdate.call(self, dt);
     };
   }
 
   const final = prototype.final;
   if (typeof final === "function") {
     definition.final = function classFinal(self): void {
-      final.call(ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames));
+      final.call(self);
     };
   }
 
   const onMessage = prototype.onMessage;
   if (typeof onMessage === "function") {
     definition.onMessage = function classOnMessage(self, messageId, message, sender): void {
-      onMessage.call(
-        ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames),
-        messageId,
-        message,
-        sender,
-      );
+      onMessage.call(self, messageId, message, sender);
     };
   }
 
   const onInput = prototype.onInput;
   if (typeof onInput === "function") {
     definition.onInput = function classOnInput(self, actionId, action): boolean {
-      return onInput.call(
-        ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames),
-        actionId,
-        action,
-      );
+      return onInput.call(self, actionId, action);
     };
   }
 
   const onReload = prototype.onReload;
   if (typeof onReload === "function") {
     definition.onReload = function classOnReload(self): void {
-      onReload.call(ensureClassInstance(InternalType, self as InternalComponentSelf, propertyNames));
+      onReload.call(self);
     };
   }
 

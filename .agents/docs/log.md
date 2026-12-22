@@ -10753,3 +10753,18 @@ backing/class property values; native snapshot code reads the backing object.
 Recorded the evidence boundary in the component decision and opened #155 with
 bounded runtime/state/reload and packaged-probe deliverables. No runtime change
 or new class-native execution claim was made by this investigation.
+
+## Class state and HMR parity (#155)
+
+Class components now use the actual class instance as runtime-owned state.
+Compatible HMR stages fresh class construction and carries ordinary own data,
+refreshing helpers, closures and private brands before committing slots. Plain
+object definitions retain their existing state path. Classes lead the README,
+site quick start, scaffold, Snake and War Battles; `defineComponent` remains an
+explicit option. Constructors run on reload; JavaScript private state resets.
+
+Evidence so far: 76 focused adapter/proxy/browser/scaffold/docs tests pass;
+Snake and War Battles generate and typecheck; lint passes. Native Hermes class
+lifecycle, mutated-field snapshot, rollback and 1,000-cycle reload tests pass.
+Installed npm Snake gameplay/HMR and sanitizer verification are pending and are
+not implied by these results.

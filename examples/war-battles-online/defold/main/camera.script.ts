@@ -1,7 +1,8 @@
 import {
   camera,
   defold,
-  defineComponent,
+  component,
+  ScriptComponent,
   go,
   hashLiteral,
   property,
@@ -151,8 +152,44 @@ function commit(self: CameraSelf): void {
   go.setPosition(vmath.vector3(Math.round(x), Math.round(y), self.viewZ));
 }
 
-export default defineComponent({
-  properties: {
+class CameraComponent extends ScriptComponent implements CameraSelf {
+  declare worldMinX: number;
+  declare worldMinY: number;
+  declare worldMaxX: number;
+  declare worldMaxY: number;
+  declare lookAhead: number;
+  declare lookAheadSpeed: number;
+  declare lookAheadRate: number;
+  declare followRate: number;
+  declare traceInterval: number;
+  declare zoom: number;
+  declare hudVerticalOverscan: number;
+  declare halfWidth: number;
+  declare halfHeight: number;
+  declare minX: number;
+  declare maxX: number;
+  declare minY: number;
+  declare maxY: number;
+  declare viewX: number;
+  declare viewY: number;
+  declare viewZ: number;
+  declare leadX: number;
+  declare leadY: number;
+  declare targetX: number;
+  declare targetY: number;
+  declare previousTargetX: number;
+  declare previousTargetY: number;
+  declare clampedX: boolean;
+  declare clampedY: boolean;
+  declare traceElapsed: number;
+  declare shakeRemaining: number;
+  declare shakeElapsed: number;
+  declare shakeAmplitude: number;
+  declare shakePhase: number;
+  declare landFramer?: LandwardCameraFramer;
+  declare frameTarget: CameraFrameTarget;
+
+  static readonly properties = {
     worldMinX: property.number(0),
     worldMinY: property.number(0),
     worldMaxX: property.number(0),
@@ -164,159 +201,161 @@ export default defineComponent({
     traceInterval: property.number(1),
     zoom: property.number(2),
     hudVerticalOverscan: property.number(80),
-  },
+  } as const;
 
-  init(self: CameraSelf): void {
+  override init(): void {
     // The visible world rectangle is the reference display size divided by the
     // camera's effective orthographic zoom. Auto-fit contributes a
     // browser-size-dependent multiplier; reading it from the active camera
     // keeps clamp arithmetic and projection from drifting apart.
     const cameras = camera.getCameras();
     const active = cameras.length > 0 ? cameras[0] : undefined;
-    const zoomMultiplier = active === undefined ? self.zoom : camera.getOrthographicZoom(active);
+    const zoomMultiplier = active === undefined ? this.zoom : camera.getOrthographicZoom(active);
     // Defold specifies 1.0 for fixed mode, so this call covers every mode
     // without evaluating a generated script constant at runtime.
     const autoZoom = active === undefined ? 1 : camera.getOrthographicAutoZoom(active);
     const zoom = zoomMultiplier * autoZoom;
     const displayWidth = sys.getConfigNumber("display.width", 1280);
     const displayHeight = sys.getConfigNumber("display.height", 720);
-    self.halfWidth = displayWidth / zoom / 2;
-    self.halfHeight = displayHeight / zoom / 2;
-    resolveBounds(self);
+    this.halfWidth = displayWidth / zoom / 2;
+    this.halfHeight = displayHeight / zoom / 2;
+    resolveBounds(this);
     defold.log(
       "info",
-      `war-battles:camera-init:zoom=${zoom.toFixed(2)}:view=${(self.halfWidth * 2).toFixed(0)}x${(self.halfHeight * 2).toFixed(0)}` +
+      `war-battles:camera-init:zoom=${zoom.toFixed(2)}:view=${(this.halfWidth * 2).toFixed(0)}x${(this.halfHeight * 2).toFixed(0)}` +
         `:cameras=${cameras.length}`,
     );
     defold.log(
       "info",
-      `war-battles:camera-bounds:x=[${self.minX.toFixed(1)},${self.maxX.toFixed(1)}]:y=[${self.minY.toFixed(1)},${self.maxY.toFixed(1)}]`,
+      `war-battles:camera-bounds:x=[${this.minX.toFixed(1)},${this.maxX.toFixed(1)}]:y=[${this.minY.toFixed(1)},${this.maxY.toFixed(1)}]`,
     );
 
     // The authored camera position seeds the view until the first target
     // report arrives, so a launch never starts from the world origin.
     const position = go.getPosition();
-    self.viewZ = position.z;
-    self.viewX = position.x;
-    self.viewY = position.y;
-    self.targetX = position.x;
-    self.targetY = position.y;
-    self.previousTargetX = position.x;
-    self.previousTargetY = position.y;
-    self.leadX = 0;
-    self.leadY = 0;
-    self.clampedX = false;
-    self.clampedY = false;
-    self.traceElapsed = 0;
-    self.shakeRemaining = 0;
-    self.shakeElapsed = 0;
-    self.shakeAmplitude = 0;
-    self.shakePhase = 0;
-    self.landFramer = undefined;
-    self.frameTarget = { x: self.targetX, y: self.targetY };
-    commit(self);
-  },
+    this.viewZ = position.z;
+    this.viewX = position.x;
+    this.viewY = position.y;
+    this.targetX = position.x;
+    this.targetY = position.y;
+    this.previousTargetX = position.x;
+    this.previousTargetY = position.y;
+    this.leadX = 0;
+    this.leadY = 0;
+    this.clampedX = false;
+    this.clampedY = false;
+    this.traceElapsed = 0;
+    this.shakeRemaining = 0;
+    this.shakeElapsed = 0;
+    this.shakeAmplitude = 0;
+    this.shakePhase = 0;
+    this.landFramer = undefined;
+    this.frameTarget = { x: this.targetX, y: this.targetY };
+    commit(this);
+  }
 
-  onMessage(self: CameraSelf, messageId: DefoldHash, message: PlayerAt | CameraImpact): void {
+  override onMessage(messageId: DefoldHash, message: PlayerAt | CameraImpact): void {
     if (messageId === PLAYER_AT) {
       const player = message as PlayerAt;
       const plan = arenaMatch()?.world?.map.plan;
-      if (plan !== undefined && self.landFramer?.seed !== plan.seed) self.landFramer = new LandwardCameraFramer(plan);
-      if (plan === undefined) self.landFramer = undefined;
-      if (self.landFramer !== undefined) {
-        self.landFramer.frame(player.x, player.y, self.halfWidth, self.halfHeight, self.frameTarget);
+      if (plan !== undefined && this.landFramer?.seed !== plan.seed) this.landFramer = new LandwardCameraFramer(plan);
+      if (plan === undefined) this.landFramer = undefined;
+      if (this.landFramer !== undefined) {
+        this.landFramer.frame(player.x, player.y, this.halfWidth, this.halfHeight, this.frameTarget);
       } else {
-        self.frameTarget.x = player.x;
-        self.frameTarget.y = player.y;
+        this.frameTarget.x = player.x;
+        this.frameTarget.y = player.y;
       }
-      self.targetX = self.frameTarget.x;
-      self.targetY = self.frameTarget.y;
+      this.targetX = this.frameTarget.x;
+      this.targetY = this.frameTarget.y;
       if (player.snap === true) {
         // Engagement, restart and respawn can relocate the authoritative
         // player by more than a whole screen. Easing from the title-camera
         // position leaves the tank clipped or absent while gameplay is already
         // accepting input, so ownership transitions snap exactly once. Normal
         // movement continues through the smoothed follow path below.
-        self.viewX = self.targetX;
-        self.viewY = self.targetY;
-        self.previousTargetX = self.targetX;
-        self.previousTargetY = self.targetY;
-        self.leadX = 0;
-        self.leadY = 0;
-        commit(self);
+        this.viewX = this.targetX;
+        this.viewY = this.targetY;
+        this.previousTargetX = this.targetX;
+        this.previousTargetY = this.targetY;
+        this.leadX = 0;
+        this.leadY = 0;
+        commit(this);
         defold.log(
           "info",
           `war-battles:camera-snap:player=${player.x.toFixed(1)},${player.y.toFixed(1)}` +
-            `:view=${self.viewX.toFixed(1)},${self.viewY.toFixed(1)}` +
-            `:extent=${self.halfWidth.toFixed(1)},${self.halfHeight.toFixed(1)}`,
+            `:view=${this.viewX.toFixed(1)},${this.viewY.toFixed(1)}` +
+            `:extent=${this.halfWidth.toFixed(1)},${this.halfHeight.toFixed(1)}`,
         );
       }
       return;
     }
     if (messageId !== CAMERA_IMPACT) return;
     const impact = message as CameraImpact;
-    const dx = impact.x - self.viewX;
-    const dy = impact.y - self.viewY;
+    const dx = impact.x - this.viewX;
+    const dy = impact.y - this.viewY;
     const distance = Math.sqrt(dx * dx + dy * dy);
     if (distance >= SHAKE_RADIUS) return;
     const proximity = 1 - distance / SHAKE_RADIUS;
     const amplitude = Math.min(MAX_SHAKE_PIXELS, Math.max(0, impact.strength) * proximity);
     if (amplitude <= 0) return;
-    self.shakeAmplitude = Math.max(self.shakeAmplitude, amplitude);
-    self.shakeRemaining = Math.max(self.shakeRemaining, SHAKE_DURATION);
-    self.shakeElapsed = 0;
+    this.shakeAmplitude = Math.max(this.shakeAmplitude, amplitude);
+    this.shakeRemaining = Math.max(this.shakeRemaining, SHAKE_DURATION);
+    this.shakeElapsed = 0;
     // The phase is an incrementing deterministic sequence, not a random
     // source, so replayed event streams produce identical camera motion.
-    self.shakePhase += 1.61803398875;
-    if (self.shakePhase > 1000) self.shakePhase -= 1000;
-  },
+    this.shakePhase += 1.61803398875;
+    if (this.shakePhase > 1000) this.shakePhase -= 1000;
+  }
 
-  update(self: CameraSelf, dt: number): void {
+  override update(dt: number): void {
     if (dt <= 0) return;
 
     // Look-ahead is derived from the target's own motion rather than from its
     // input, so the camera stays decoupled from the player component.
-    const velocityX = (self.targetX - self.previousTargetX) / dt;
-    const velocityY = (self.targetY - self.previousTargetY) / dt;
-    self.previousTargetX = self.targetX;
-    self.previousTargetY = self.targetY;
+    const velocityX = (this.targetX - this.previousTargetX) / dt;
+    const velocityY = (this.targetY - this.previousTargetY) / dt;
+    this.previousTargetX = this.targetX;
+    this.previousTargetY = this.targetY;
 
     const speed = Math.sqrt(velocityX * velocityX + velocityY * velocityY);
     let desiredLeadX = 0;
     let desiredLeadY = 0;
-    if (speed > 1 && self.lookAhead > 0) {
-      const reach = Math.min(1, speed / self.lookAheadSpeed) * self.lookAhead;
+    if (speed > 1 && this.lookAhead > 0) {
+      const reach = Math.min(1, speed / this.lookAheadSpeed) * this.lookAhead;
       desiredLeadX = (velocityX / speed) * reach;
       desiredLeadY = (velocityY / speed) * reach;
     }
-    const leadBlend = 1 - Math.exp(-self.lookAheadRate * dt);
-    self.leadX += (desiredLeadX - self.leadX) * leadBlend;
-    self.leadY += (desiredLeadY - self.leadY) * leadBlend;
+    const leadBlend = 1 - Math.exp(-this.lookAheadRate * dt);
+    this.leadX += (desiredLeadX - this.leadX) * leadBlend;
+    this.leadY += (desiredLeadY - this.leadY) * leadBlend;
 
-    if (self.shakeRemaining > 0) {
-      self.shakeElapsed += dt;
-      self.shakeRemaining -= dt;
-      if (self.shakeRemaining <= 0) {
-        self.shakeRemaining = 0;
-        self.shakeElapsed = 0;
-        self.shakeAmplitude = 0;
+    if (this.shakeRemaining > 0) {
+      this.shakeElapsed += dt;
+      this.shakeRemaining -= dt;
+      if (this.shakeRemaining <= 0) {
+        this.shakeRemaining = 0;
+        this.shakeElapsed = 0;
+        this.shakeAmplitude = 0;
       }
     }
 
-    const followBlend = 1 - Math.exp(-self.followRate * dt);
-    self.viewX += (self.targetX + self.leadX - self.viewX) * followBlend;
-    self.viewY += (self.targetY + self.leadY - self.viewY) * followBlend;
-    commit(self);
+    const followBlend = 1 - Math.exp(-this.followRate * dt);
+    this.viewX += (this.targetX + this.leadX - this.viewX) * followBlend;
+    this.viewY += (this.targetY + this.leadY - this.viewY) * followBlend;
+    commit(this);
 
-    if (self.traceInterval <= 0) return;
-    self.traceElapsed += dt;
-    if (self.traceElapsed < self.traceInterval) return;
-    self.traceElapsed = 0;
-    const clamped = self.clampedX ? (self.clampedY ? "xy" : "x") : self.clampedY ? "y" : "none";
+    if (this.traceInterval <= 0) return;
+    this.traceElapsed += dt;
+    if (this.traceElapsed < this.traceInterval) return;
+    this.traceElapsed = 0;
+    const clamped = this.clampedX ? (this.clampedY ? "xy" : "x") : this.clampedY ? "y" : "none";
     defold.log(
       "info",
-      `war-battles:camera:${self.viewX.toFixed(1)}:${self.viewY.toFixed(1)}` +
-        `:target=${self.targetX.toFixed(1)},${self.targetY.toFixed(1)}:lead=${self.leadX.toFixed(1)},${self.leadY.toFixed(1)}:clamped=${clamped}`,
+      `war-battles:camera:${this.viewX.toFixed(1)}:${this.viewY.toFixed(1)}` +
+        `:target=${this.targetX.toFixed(1)},${this.targetY.toFixed(1)}:lead=${this.leadX.toFixed(1)},${this.leadY.toFixed(1)}:clamped=${clamped}`,
     );
-  },
-});
+  }
+}
+
+export default component(CameraComponent);

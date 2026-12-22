@@ -168,6 +168,13 @@ try {
     /defold_sdk\s*=\s*([a-f0-9]{40})/u.exec(await readFile(path.join(game, "game.project"), "utf8"))?.[1],
   );
   assert.equal(generated.componentCount, 2, "Snake script and HUD GUI proxies were not generated");
+  for (const source of ["main/snake.script.ts", "main/hud.gui.ts"]) {
+    assert.match(
+      await readFile(path.join(game, source), "utf8"),
+      /export default component\(/u,
+      "Snake must exercise the class authoring API",
+    );
+  }
   assert.ok((await stat(cacheRoot)).isDirectory(), "generation did not populate the isolated déherm cache");
   await stat(path.join(game, "main", "snake.script"));
   await stat(path.join(game, "main", "hud.gui_script"));
@@ -275,6 +282,7 @@ try {
       gameRoot: game,
       defoldRevision: generated.defoldRevision,
       bundleRoot: debugBundle.bundleOutput,
+      compiledRoot: path.join(game, "build", `deherm-ci-${debugBundle.bobPlatform}`),
       evidenceRoot: path.join(path.dirname(output), "snake-gameplay"),
       environment,
     });

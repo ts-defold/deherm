@@ -1,20 +1,13 @@
-import { defold, defineComponent, go, property, vmath } from "@deherm/project";
+import { component, ScriptComponent, go, property, vmath } from "@deherm/project";
 
-interface Player {
-  speed: number;
+class Player extends ScriptComponent {
+  static readonly properties = { speed: property.number(180) } as const;
+  declare speed: number;
+
+  override update(dt: number): void {
+    const p = go.getPosition();
+    go.setPosition(vmath.vector3(p.x + this.speed * dt, p.y, p.z));
+  }
 }
 
-export default defineComponent({
-  properties: {
-    speed: property.number(180),
-  },
-
-  init(): void {
-    defold.log("info", "TypeScript is running in Defold");
-  },
-
-  update(self: Player, dt: number): void {
-    const position = go.getPosition();
-    go.setPosition(vmath.vector3(position.x + self.speed * dt, position.y, position.z));
-  },
-});
+export default component(Player);

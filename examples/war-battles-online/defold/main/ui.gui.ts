@@ -1,6 +1,7 @@
 import {
   defold,
-  defineComponent,
+  component,
+  GuiComponent,
   gui,
   hashLiteral,
   vmath,
@@ -402,129 +403,190 @@ function ageAnnouncement(self: UiSelf): void {
   gui.setEnabled(self.announcement, false);
 }
 
-export default defineComponent({
-  init(self: UiSelf): void {
-    self.score = 0;
-    self.node = gui.getNode("score");
-    self.status = gui.getNode("status");
-    self.objective = gui.getNode("objective");
-    self.frags = gui.getNode("frags");
-    self.hint = gui.getNode("hint");
-    self.touchMoveBack = gui.getNode("touch_move_back");
-    self.touchMoveLabel = gui.getNode("touch_move_label");
-    self.touchFireBack = gui.getNode("touch_fire_back");
-    self.touchFireLabel = gui.getNode("touch_fire_label");
-    self.announcement = gui.getNode("announcement");
-    self.hudBack = gui.getNode("hud_back");
-    self.portrait = gui.getNode("portrait");
-    self.portraitFrame = gui.getNode("portrait_frame");
-    self.healthBack = gui.getNode("health_back");
-    self.healthFill = gui.getNode("health_fill");
-    self.healthLabel = gui.getNode("health_label");
-    self.armorBack = gui.getNode("armor_back");
-    self.armorFill = gui.getNode("armor_fill");
-    self.armorLabel = gui.getNode("armor_label");
-    self.telemetry = gui.getNode("telemetry");
-    self.leaderboardBack = gui.getNode("leaderboard_back");
-    self.leaderBack = gui.getNode("leader_back");
-    self.leader = gui.getNode("leader");
-    self.objectiveBack = gui.getNode("objective_back");
-    self.announcementBack = gui.getNode("announcement_back");
-    self.scoreBack = gui.getNode("score_back");
-    self.titleBack = gui.getNode("title_back");
-    self.titleLogo = gui.getNode("title_logo");
-    self.titlePanel = gui.getNode("title_panel");
-    self.titlePortrait = gui.getNode("title_portrait");
-    self.titleEdition = gui.getNode("title_edition");
-    self.titleFeature = gui.getNode("title_feature");
-    self.titleButton = gui.getNode("title_button");
-    self.titleDeploy = gui.getNode("title_deploy");
-    self.titlePromptBack = gui.getNode("title_prompt_back");
-    self.titlePrompt = gui.getNode("title_prompt");
-    self.titleSponsorBack = gui.getNode("title_sponsor_back");
-    self.titleSponsor = gui.getNode("title_sponsor");
+class UiComponent extends GuiComponent implements UiSelf {
+  declare score: number;
+  declare node: Node;
+  declare status: Node;
+  declare objective: Node;
+  declare frags: Node;
+  declare hint: Node;
+  declare touchMoveBack: Node;
+  declare touchMoveLabel: Node;
+  declare touchFireBack: Node;
+  declare touchFireLabel: Node;
+  declare announcement: Node;
+  declare hudBack: Node;
+  declare portrait: Node;
+  declare portraitFrame: Node;
+  declare healthBack: Node;
+  declare healthFill: Node;
+  declare healthLabel: Node;
+  declare armorBack: Node;
+  declare armorFill: Node;
+  declare armorLabel: Node;
+  declare telemetry: Node;
+  declare leaderboardBack: Node;
+  declare leaderBack: Node;
+  declare leader: Node;
+  declare objectiveBack: Node;
+  declare announcementBack: Node;
+  declare scoreBack: Node;
+  declare titleBack: Node;
+  declare titleLogo: Node;
+  declare titlePanel: Node;
+  declare titlePortrait: Node;
+  declare titleEdition: Node;
+  declare titleFeature: Node;
+  declare titleButton: Node;
+  declare titleDeploy: Node;
+  declare titlePromptBack: Node;
+  declare titlePrompt: Node;
+  declare titleSponsorBack: Node;
+  declare titleSponsor: Node;
+  declare view: PlayerView;
+  declare objectiveView: ObjectiveView;
+  declare order: Int32Array;
+  declare event: BattleEvent;
+  declare presentationWorld: BattleWorld | undefined;
+  declare killColor: Vector4;
+  declare deathColor: Vector4;
+  declare remoteKillColor: Vector4;
+  declare roundColor: Vector4;
+  declare countdown: number;
+  declare eventCursor: number;
+  declare announcementTicks: number;
+  declare round: number;
+  declare engaged: boolean;
+  declare titleVisible: boolean;
+  declare touchVisible: boolean;
+  declare scoreboardVisible: boolean;
+  declare scoreboardTouchId: number;
+  declare scoreboardTouchSuppressionFrames: number;
+  declare portraitVariant: number;
+  declare roundResultKey: string;
+
+  override init(): void {
+    this.score = 0;
+    this.node = gui.getNode("score");
+    this.status = gui.getNode("status");
+    this.objective = gui.getNode("objective");
+    this.frags = gui.getNode("frags");
+    this.hint = gui.getNode("hint");
+    this.touchMoveBack = gui.getNode("touch_move_back");
+    this.touchMoveLabel = gui.getNode("touch_move_label");
+    this.touchFireBack = gui.getNode("touch_fire_back");
+    this.touchFireLabel = gui.getNode("touch_fire_label");
+    this.announcement = gui.getNode("announcement");
+    this.hudBack = gui.getNode("hud_back");
+    this.portrait = gui.getNode("portrait");
+    this.portraitFrame = gui.getNode("portrait_frame");
+    this.healthBack = gui.getNode("health_back");
+    this.healthFill = gui.getNode("health_fill");
+    this.healthLabel = gui.getNode("health_label");
+    this.armorBack = gui.getNode("armor_back");
+    this.armorFill = gui.getNode("armor_fill");
+    this.armorLabel = gui.getNode("armor_label");
+    this.telemetry = gui.getNode("telemetry");
+    this.leaderboardBack = gui.getNode("leaderboard_back");
+    this.leaderBack = gui.getNode("leader_back");
+    this.leader = gui.getNode("leader");
+    this.objectiveBack = gui.getNode("objective_back");
+    this.announcementBack = gui.getNode("announcement_back");
+    this.scoreBack = gui.getNode("score_back");
+    this.titleBack = gui.getNode("title_back");
+    this.titleLogo = gui.getNode("title_logo");
+    this.titlePanel = gui.getNode("title_panel");
+    this.titlePortrait = gui.getNode("title_portrait");
+    this.titleEdition = gui.getNode("title_edition");
+    this.titleFeature = gui.getNode("title_feature");
+    this.titleButton = gui.getNode("title_button");
+    this.titleDeploy = gui.getNode("title_deploy");
+    this.titlePromptBack = gui.getNode("title_prompt_back");
+    this.titlePrompt = gui.getNode("title_prompt");
+    this.titleSponsorBack = gui.getNode("title_sponsor_back");
+    this.titleSponsor = gui.getNode("title_sponsor");
     const bottomLeftNodes = [
-      self.hudBack,
-      self.portrait,
-      self.portraitFrame,
-      self.healthBack,
-      self.healthFill,
-      self.healthLabel,
-      self.armorBack,
-      self.armorFill,
-      self.armorLabel,
-      self.telemetry,
-      self.status,
-      self.hint,
+      this.hudBack,
+      this.portrait,
+      this.portraitFrame,
+      this.healthBack,
+      this.healthFill,
+      this.healthLabel,
+      this.armorBack,
+      this.armorFill,
+      this.armorLabel,
+      this.telemetry,
+      this.status,
+      this.hint,
     ];
     for (const node of bottomLeftNodes) {
       gui.setXanchor(node, gui.ANCHOR_LEFT);
       gui.setYanchor(node, gui.ANCHOR_BOTTOM);
     }
-    for (const node of [self.leaderboardBack, self.frags]) {
+    for (const node of [this.leaderboardBack, this.frags]) {
       gui.setXanchor(node, gui.ANCHOR_RIGHT);
       gui.setYanchor(node, gui.ANCHOR_TOP);
     }
-    for (const node of [self.leaderBack, self.leader, self.objectiveBack, self.objective]) {
+    for (const node of [this.leaderBack, this.leader, this.objectiveBack, this.objective]) {
       gui.setYanchor(node, gui.ANCHOR_TOP);
     }
-    for (const node of [self.announcementBack, self.announcement]) {
+    for (const node of [this.announcementBack, this.announcement]) {
       gui.setYanchor(node, gui.ANCHOR_TOP);
     }
-    for (const node of [self.scoreBack, self.node]) {
+    for (const node of [this.scoreBack, this.node]) {
       gui.setXanchor(node, gui.ANCHOR_LEFT);
       gui.setYanchor(node, gui.ANCHOR_TOP);
     }
-    for (const node of [self.touchMoveBack, self.touchMoveLabel]) {
+    for (const node of [this.touchMoveBack, this.touchMoveLabel]) {
       gui.setXanchor(node, gui.ANCHOR_LEFT);
       gui.setYanchor(node, gui.ANCHOR_BOTTOM);
     }
-    for (const node of [self.touchFireBack, self.touchFireLabel]) {
+    for (const node of [this.touchFireBack, this.touchFireLabel]) {
       gui.setXanchor(node, gui.ANCHOR_RIGHT);
       gui.setYanchor(node, gui.ANCHOR_BOTTOM);
     }
-    self.view = createPlayerView();
-    self.objectiveView = createObjectiveView();
-    self.order = new Int32Array(MAX_PLAYERS);
-    self.event = createBattleEvent();
-    self.presentationWorld = undefined;
-    self.killColor = vmath.vector4(1, 0.86, 0.2, 1);
-    self.deathColor = vmath.vector4(1, 0.3, 0.25, 1);
-    self.remoteKillColor = vmath.vector4(0.45, 0.9, 1, 1);
-    self.roundColor = vmath.vector4(0.82, 1, 0.54, 1);
-    self.countdown = 0;
-    self.eventCursor = 0;
-    self.announcementTicks = 0;
-    self.round = 0;
-    self.roundResultKey = "";
-    self.engaged = false;
-    self.titleVisible = true;
-    self.touchVisible = false;
-    self.scoreboardVisible = false;
-    self.scoreboardTouchId = -1;
-    self.scoreboardTouchSuppressionFrames = 0;
-    self.portraitVariant = -1;
-    gui.setText(self.node, "SCORE 0");
-    gui.setText(self.announcement, "");
-    gui.setText(self.objective, "");
-    gui.setEnabled(self.announcementBack, false);
-    gui.setEnabled(self.announcement, false);
-    gui.playFlipbook(self.portrait, DRIVER_PORTRAITS[0]);
-    gui.playFlipbook(self.titlePortrait, DRIVER_PORTRAITS[driverByPlayerId(1).variant]!);
-    gui.setText(self.titleFeature, `${driverByPlayerId(1).callSign} // 16 PLAYERS // 6 WEAPONS`);
-    setTitleVisible(self, true);
+    this.view = createPlayerView();
+    this.objectiveView = createObjectiveView();
+    this.order = new Int32Array(MAX_PLAYERS);
+    this.event = createBattleEvent();
+    this.presentationWorld = undefined;
+    this.killColor = vmath.vector4(1, 0.86, 0.2, 1);
+    this.deathColor = vmath.vector4(1, 0.3, 0.25, 1);
+    this.remoteKillColor = vmath.vector4(0.45, 0.9, 1, 1);
+    this.roundColor = vmath.vector4(0.82, 1, 0.54, 1);
+    this.countdown = 0;
+    this.eventCursor = 0;
+    this.announcementTicks = 0;
+    this.round = 0;
+    this.roundResultKey = "";
+    this.engaged = false;
+    this.titleVisible = true;
+    this.touchVisible = false;
+    this.scoreboardVisible = false;
+    this.scoreboardTouchId = -1;
+    this.scoreboardTouchSuppressionFrames = 0;
+    this.portraitVariant = -1;
+    gui.setText(this.node, "SCORE 0");
+    gui.setText(this.announcement, "");
+    gui.setText(this.objective, "");
+    gui.setEnabled(this.announcementBack, false);
+    gui.setEnabled(this.announcement, false);
+    gui.playFlipbook(this.portrait, DRIVER_PORTRAITS[0]);
+    gui.playFlipbook(this.titlePortrait, DRIVER_PORTRAITS[driverByPlayerId(1).variant]!);
+    gui.setText(this.titleFeature, `${driverByPlayerId(1).callSign} // 16 PLAYERS // 6 WEAPONS`);
+    setTitleVisible(this, true);
     defold.log("info", "war-battles:ui-init");
-  },
+  }
 
-  update(self: UiSelf, _dt: number): void {
-    if (self.scoreboardTouchSuppressionFrames > 0) self.scoreboardTouchSuppressionFrames -= 1;
-    if (self.titleVisible) {
+  override update(_dt: number): void {
+    if (this.scoreboardTouchSuppressionFrames > 0) this.scoreboardTouchSuppressionFrames -= 1;
+    if (this.titleVisible) {
       const client = arenaMatch()?.client;
       const full = client?.lastReject?.code === REJECT_FULL;
       const queued = client?.state === "queued";
       const queueLost = client?.state === "closed" && client.queueStatus.position > 0;
       gui.setText(
-        self.titlePrompt,
+        this.titlePrompt,
         queued
           ? `WAITING FOR SERVER // PLACE ${client.queueStatus.position} OF ${client.queueStatus.waiting}`
           : queueLost
@@ -537,68 +599,68 @@ export default defineComponent({
     }
     const match = arenaMatch();
     if (match === undefined || !match.engaged) return;
-    if (!self.engaged) {
-      self.engaged = true;
+    if (!this.engaged) {
+      this.engaged = true;
       gui.setText(
-        self.hint,
-        self.touchVisible
+        this.hint,
+        this.touchVisible
           ? "LEFT DRIVE   RIGHT AIM + FIRE   TAP LEADER: SCORES"
           : "WASD DRIVE   MOUSE AIM   SPACE FIRE   TAB SCORES",
       );
     }
-    gui.setText(self.status, statusLine(self));
-    updatePlayerHud(self);
-    gui.setText(self.objective, objectiveLine(self));
-    drainPresentation(self, match);
-    ageAnnouncement(self);
-    if (self.countdown > 0) {
-      self.countdown -= 1;
+    gui.setText(this.status, statusLine(this));
+    updatePlayerHud(this);
+    gui.setText(this.objective, objectiveLine(this));
+    drainPresentation(this, match);
+    ageAnnouncement(this);
+    if (this.countdown > 0) {
+      this.countdown -= 1;
       return;
     }
-    self.countdown = LEADERBOARD_INTERVAL;
-    gui.setText(self.frags, leaderboard(self));
+    this.countdown = LEADERBOARD_INTERVAL;
+    gui.setText(this.frags, leaderboard(this));
     const world = match.world;
     const slot = match.localSlot;
     if (world !== undefined && slot >= 0) {
-      gui.setText(self.node, `SCORE ${world.playerScore[slot]!}`);
+      gui.setText(this.node, `SCORE ${world.playerScore[slot]!}`);
     }
-  },
+  }
 
-  onMessage(self: UiSelf, messageId: DefoldHash, message: AddScore): void {
+  override onMessage(messageId: DefoldHash, message: AddScore): void {
     if (messageId === TOUCH_ENABLED) {
-      self.touchVisible = true;
-      gui.setText(self.hint, "LEFT DRIVE   RIGHT AIM + FIRE   TAP LEADER: SCORES");
-      setTitleVisible(self, self.titleVisible);
+      this.touchVisible = true;
+      gui.setText(this.hint, "LEFT DRIVE   RIGHT AIM + FIRE   TAP LEADER: SCORES");
+      setTitleVisible(this, this.titleVisible);
       return;
     }
     if (messageId === DEPLOY) {
       defold.log("info", "war-battles:title-hidden-by-deploy");
-      setTitleVisible(self, false);
+      setTitleVisible(this, false);
       const world = arenaMatch()?.world;
       if (world !== undefined) {
-        self.presentationWorld = world;
-        self.eventCursor = world.events.sequence;
+        this.presentationWorld = world;
+        this.eventCursor = world.events.sequence;
       }
       return;
     }
     if (messageId !== ADD_SCORE) return;
-    self.score += message.score;
-    if (!self.titleVisible) gui.setText(self.node, `SCORE ${self.score}`);
-    defold.log("info", `war-battles:score:${self.score}`);
-  },
+    this.score += message.score;
+    if (!this.titleVisible) gui.setText(this.node, `SCORE ${this.score}`);
+    defold.log("info", `war-battles:score:${this.score}`);
+  }
 
-  onInput(self: UiSelf, actionId: DefoldHash, action: OnInputAction): boolean {
-    if (self.titleVisible) return false;
+  override onInput(actionId: DefoldHash, action: OnInputAction): boolean {
+    if (this.titleVisible) return false;
     if (actionId === SCOREBOARD) {
-      if (action.pressed) setScoreboardVisible(self, true);
-      else if (action.released) setScoreboardVisible(self, false);
+      if (action.pressed) setScoreboardVisible(this, true);
+      else if (action.released) setScoreboardVisible(this, false);
       return true;
     }
     // HTML5 can dispatch a mouse-style press before the touch action and a
     // mouse release afterward. Activating pointers on release lets the touch
     // path consume the tap first. Keep suppressing mouse actions for the full
     // lifetime of that finger, not just a fixed number of held frames.
-    if (actionId === DEPLOY && (self.scoreboardTouchId >= 0 || self.scoreboardTouchSuppressionFrames > 0)) {
+    if (actionId === DEPLOY && (this.scoreboardTouchId >= 0 || this.scoreboardTouchSuppressionFrames > 0)) {
       return true;
     }
     if (
@@ -606,31 +668,33 @@ export default defineComponent({
       action.released &&
       action.x !== undefined &&
       action.y !== undefined &&
-      gui.pickNode(self.leaderBack, action.x, action.y)
+      gui.pickNode(this.leaderBack, action.x, action.y)
     ) {
-      setScoreboardVisible(self, !self.scoreboardVisible);
+      setScoreboardVisible(this, !this.scoreboardVisible);
       return true;
     }
     if (actionId === TOUCH_MULTI && action.touch !== undefined) {
       for (const touch of action.touch) {
-        if (touch.released && touch.id === self.scoreboardTouchId) {
-          self.scoreboardTouchId = -1;
-          self.scoreboardTouchSuppressionFrames = 20;
+        if (touch.released && touch.id === this.scoreboardTouchId) {
+          this.scoreboardTouchId = -1;
+          this.scoreboardTouchSuppressionFrames = 20;
           return true;
         }
-        if (self.scoreboardTouchId >= 0 || !touch.pressed || !gui.pickNode(self.leaderBack, touch.x, touch.y)) {
+        if (this.scoreboardTouchId >= 0 || !touch.pressed || !gui.pickNode(this.leaderBack, touch.x, touch.y)) {
           continue;
         }
-        self.scoreboardTouchId = touch.id;
-        setScoreboardVisible(self, !self.scoreboardVisible);
+        this.scoreboardTouchId = touch.id;
+        setScoreboardVisible(this, !this.scoreboardVisible);
         return true;
       }
-      if (self.scoreboardTouchId >= 0 && action.touch.length === 0) {
-        self.scoreboardTouchId = -1;
-        self.scoreboardTouchSuppressionFrames = 20;
+      if (this.scoreboardTouchId >= 0 && action.touch.length === 0) {
+        this.scoreboardTouchId = -1;
+        this.scoreboardTouchSuppressionFrames = 20;
         return true;
       }
     }
     return false;
-  },
-});
+  }
+}
+
+export default component(UiComponent);

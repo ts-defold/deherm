@@ -354,7 +354,7 @@ function parseClassDefinition(sourceFile, relativeSource, sourceKind, argument, 
       }
       continue;
     }
-    if (!member.name) continue;
+    if (!member.name || member.name.kind === SyntaxKind.PrivateIdentifier) continue;
     const name = nodeName(member.name, sourceFile, `${relativeSource}: component class`);
     const isStatic = hasModifier(member, SyntaxKind.StaticKeyword);
     if (name === "properties") {
