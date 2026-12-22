@@ -143,7 +143,7 @@ Focused SDK/browser tests cover helper refresh, fresh closures/private brands,
 state carry and live values. Native Hermes tests cover lifecycle/property
 behavior, state retention, context/schema rollback, a 1,000-cycle HMR soak and
 own-data snapshots after class mutation. ASan/UBSan passed the same native
-class/HMR scenarios. Installed npm archive `b109d79a` ran Snake in a real native
+class/HMR scenarios. Installed npm archive `e199502c` ran Snake in a real native
 Defold debug engine: helper HMR changed the live property from approximately
 `0.2` to `0.3`, retained attachment/game-object identity, score and pause state,
 then resumed movement. The installed DAP adapter also verified an authored
@@ -271,3 +271,9 @@ normal script proxy.
 * Native and browser profiles pass the same component trace.
 * Sanitizers and repeated create/destroy soak tests report no leaks or invalid
   access, and hot update/message paths stay within their allocation budgets.
+
+The current VSIX was also exercised visibly against the installed Snake game:
+live class values and static property inlays, an authored `update` breakpoint,
+expanded `this` state and two native step-over operations were recorded in
+`build/release-media/raw/vscode-{live,debug}.mp4`. This is actual editor UI
+evidence in addition to the installed DAP adapter assertions.

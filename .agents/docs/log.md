@@ -10852,3 +10852,25 @@ motion capture. That remains a capture limitation, not proof that editor UI
 footage exists. Opus alias resolved to `claude-opus-5-5` and was given only the
 real TUI/game clips to edit, with instructions to label this a preview and not
 fabricate missing VS Code footage or claim npm publication.
+
+### Current candidate and completed editor footage
+
+Candidate `e199502c` passed the final clean installed-package Snake run, including
+all seven gameplay/HMR stages and the installed DAP class breakpoint/`this`
+inspection. Full `pnpm check` was rerun after the template cache correction and
+passed (`/private/tmp/deherm-class-full-check3.log`). The current CI run has
+passed provenance, push E2E, Windows/macOS development tooling, clean npm smoke
+and installed Snake; Linux aggregate checks and policy publication were still
+active/pending at this observation, not reported as green.
+
+Desktop capture recovered. After updating the previously installed local VSIX
+to the current extension, a real VS Code session attached to the isolated npm
+Snake game. Captured the live `tickSeconds=0.5` CodeLens, `= 0.13` source-default
+inlay, native class breakpoint at `update:119`, expanded `this` state, and two
+real F10 steps to line 121. Raw videos are
+`build/release-media/raw/vscode-live.mp4` and `vscode-debug.mp4`; timestamped app
+screenshots are their source. This supersedes the earlier capture-blocked note.
+The Mac subsequently locked, preventing further optional capture, but the
+requested editor clips were already recorded. Opus 5.5 received those additional
+real clips to replace the initial edit's missing-editor caveat. No fabricated UI
+or runtime values were used. Footage-only dev processes were stopped after use.
