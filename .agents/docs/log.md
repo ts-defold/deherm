@@ -1,5 +1,22 @@
 # Defold Hermes knowledge log
 
+## 2026-12-22 - Anchor live property values to their declarations
+
+Removed the VS Code client's top-of-file runtime CodeLens registration. The
+inlay provider now joins authenticated, current runtime properties to authored
+property declarations and displays only `= value` there. A single live instance
+replaces the literal default; disconnect/expiry restores it. Multiple instances
+remain in the hover without guessing an instance. Dynamic factory defaults can
+receive a live value as well. Hovers distinguish the default and runtime value.
+
+The 22 VS Code tests and 12 LSP tests pass, including declaration coordinates,
+dynamic defaults, default restoration, multiple-instance ambiguity and decoy
+source text. Installed the rebuilt VSIX and visually confirmed `= 0.5` directly
+beside Snake's `tickSeconds: property.number(0.13)` declaration in the isolated
+npm consumer. Captured new real inline-value and generated msg.post TSDoc hover
+footage. Remaining autocomplete/debugger recording paused when the Mac locked;
+no autocomplete recording or final revised trailer is claimed by this receipt.
+
 ## 2026-12-19 - Align every test group with advisory evolution
 
 The Linux release aggregate ran test groups beyond `pnpm check` and found twelve

@@ -25,6 +25,7 @@ export interface LiveValueHint {
   readonly propertyName: string;
   readonly label: string;
   readonly tooltip: string;
+  readonly instanceCount?: number;
 }
 
 export interface PropertyDefaultHint extends LiveValueHint {
@@ -509,6 +510,32 @@ export function propertyDefaultHints(sourceText: string): PropertyDefaultHint[] 
   return hints;
 }
 
+/** Place values only beside authored property factories, never at the file header.
+ * A sole live instance supplies the displayed value; ambiguous instances stay
+ * in the hover until an explicit instance selector is available.
+ */
+export function propertyValueHints(sourceText: string, liveHints: readonly LiveValueHint[]): PropertyDefaultHint[] {
+  const defaults = new Map(propertyDefaultHints(sourceText).map((hint) => [hint.propertyName, hint]));
+  const live = new Map(liveHints.map((hint) => [hint.propertyName, hint]));
+  const names = new Set([...defaults.keys(), ...live.keys()]);
+  return findPropertyDeclarationAnchors(sourceText, names).flatMap(({ propertyName, line }) => {
+    const fallback = defaults.get(propertyName);
+    const current = live.get(propertyName);
+    const single = current?.instanceCount === 1;
+    const label = single ? current.label : fallback?.label;
+    if (!label) return [];
+    const tooltip = [
+      fallback ? `Default: ${fallback.label.slice(2)}` : undefined,
+      current
+        ? `${single ? "Live instance" : "Live instances (choose an instance to display a value)"}:\n${current.tooltip}`
+        : undefined,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    return [{ propertyName, line, label, tooltip }];
+  });
+}
+
 export function liveValueHints({
   state,
   projectRoot,
@@ -569,6 +596,7 @@ export function liveValueHints({
     if (entries.length > 16) tooltipEntries.push(`+${entries.length - 16} more live instances`);
     return {
       propertyName,
+      instanceCount: entries.length,
       label: `= ${visible.join(" · ")}`,
       tooltip: tooltipEntries.join("\n"),
     };

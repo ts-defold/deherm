@@ -23,10 +23,9 @@ import {
 } from "./core.js";
 import {
   liveValueHints,
-  liveValueLenses,
   liveValuesPollIntervalMs,
   pollInspectorState,
-  propertyDefaultHints,
+  propertyValueHints,
   readInspectorStateDescriptor,
   type DevState,
 } from "./live-values.js";
@@ -330,14 +329,13 @@ interface ProjectLiveState {
   failure?: string;
 }
 
-class DehermLiveValues implements vscode.CodeLensProvider, vscode.InlayHintsProvider, vscode.Disposable {
+class DehermLiveValues implements vscode.InlayHintsProvider, vscode.Disposable {
   private readonly changed = new vscode.EventEmitter<void>();
   private readonly states = new Map<string, ProjectLiveState>();
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly polling = new Set<string>();
   private revision = 0;
 
-  readonly onDidChangeCodeLenses = this.changed.event;
   readonly onDidChangeInlayHints = this.changed.event;
 
   constructor(
@@ -345,42 +343,17 @@ class DehermLiveValues implements vscode.CodeLensProvider, vscode.InlayHintsProv
     private readonly projects: ProjectRegistry,
   ) {}
 
-  provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
-    const project = owningDehermProject(this.projects.all(), document.uri.fsPath);
-    if (!project) return [];
-    const state = this.states.get(project.projectRoot)?.state;
-    return liveValueLenses({
-      state,
-      projectRoot: project.projectRoot,
-      documentPath: document.uri.fsPath,
-    }).map(
-      ({ title, navigation }) =>
-        new vscode.CodeLens(new vscode.Range(0, 0, 0, 0), {
-          title,
-          command: "deherm.liveValues.reveal",
-          arguments: [navigation],
-        }),
-    );
-  }
-
   provideInlayHints(document: vscode.TextDocument, range: vscode.Range): vscode.InlayHint[] {
     const project = owningDehermProject(this.projects.all(), document.uri.fsPath);
     if (!project) return [];
     const state = this.states.get(project.projectRoot)?.state;
-    const live = new Map(
-      liveValueHints({
-        state,
-        projectRoot: project.projectRoot,
-        documentPath: document.uri.fsPath,
-      }).map((hint) => [hint.propertyName, hint]),
-    );
-    return propertyDefaultHints(document.getText()).flatMap((authored) => {
+    const live = liveValueHints({ state, projectRoot: project.projectRoot, documentPath: document.uri.fsPath });
+    return propertyValueHints(document.getText(), live).flatMap((authored) => {
       const position = document.lineAt(authored.line).range.end;
       if (!range.contains(position)) return [];
       const hint = new vscode.InlayHint(position, authored.label, vscode.InlayHintKind.Type);
       hint.paddingLeft = true;
-      const current = live.get(authored.propertyName);
-      hint.tooltip = current ? `${authored.tooltip}\n\nLive instance:\n${current.tooltip}` : authored.tooltip;
+      hint.tooltip = authored.tooltip;
       return [hint];
     });
   }
@@ -491,14 +464,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   context.subscriptions.push(
     output,
     activeLiveValues,
-    vscode.languages.registerCodeLensProvider(
-      [
-        { scheme: "file", language: "typescript", pattern: "**/*.script.ts" },
-        { scheme: "file", language: "typescript", pattern: "**/*.gui.ts" },
-        { scheme: "file", language: "typescript", pattern: "**/*.render.ts" },
-      ],
-      activeLiveValues,
-    ),
     vscode.languages.registerInlayHintsProvider(
       [
         { scheme: "file", language: "typescript", pattern: "**/*.script.ts" },

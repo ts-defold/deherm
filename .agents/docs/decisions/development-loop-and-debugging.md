@@ -316,8 +316,12 @@ with explicit per-target totals. The in-process TUI retains the complete bounded
 runtime snapshot and is not reduced to satisfy the editor transport. The thin
 VS Code client polls it with bearer authentication and ETag
 revalidation, accepts only the owning project's loopback descriptor, and
-renders only server-enriched rows whose schema is current. A bounded top-of-file
-CodeLens shows at most six instances and three properties per instance. Aged,
+renders only server-enriched rows whose schema is current. No runtime values
+are displayed at the file header. Property inlays are anchored to the
+corresponding authored property factory declaration. A sole current
+instance supplies the inline `= value`; without one, literal defaults remain
+visible. Multiple live instances stay in the hover rather than selecting one
+arbitrarily. Dynamic defaults can still receive a live inlay once connected. Aged,
 disconnected, replaced-session, unknown, and schema-stale rows disappear rather
 than retaining or guessing values; ordinary TypeScript semantics remain with
 VS Code's built-in service.
@@ -328,13 +332,6 @@ Target, component, instance identity, property name, and additional live
 instances remain available in the hover. The source already names the property
 and its authored default, so repeating either in the inlay spends horizontal
 space without adding information.
-
-Each live-value CodeLens carries only the already-open document's normalized
-project root and authored TypeScript path as its navigation payload. The thin
-client's reveal command validates both fields against the refreshed project
-registry and the authored resource suffix before opening the document; runtime
-component data never supplies a URI or arbitrary path. Invalid, stale, or
-foreign payloads are silent no-ops.
 
 # Profiling
 

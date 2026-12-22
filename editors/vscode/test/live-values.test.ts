@@ -10,6 +10,7 @@ import {
   parseInspectorStateDescriptor,
   pollInspectorState,
   propertyDefaultHints,
+  propertyValueHints,
   type DevState,
   type InspectorStateDescriptor,
 } from "../src/live-values.ts";
@@ -208,11 +209,13 @@ test("live hints project each authenticated runtime value onto its authored prop
     [
       {
         propertyName: "health",
+        instanceCount: 1,
         label: "= 100",
         tooltip: "local-engine · player [3:1] · health=100",
       },
       {
         propertyName: "label",
+        instanceCount: 1,
         label: '= "ready"',
         tooltip: 'local-engine · player [3:1] · label="ready"',
       },
@@ -392,4 +395,39 @@ test("snapshot values render bounded scalar, vector, URL, and unavailable forms"
   );
   assert.equal(formatSnapshotValue({ kind: "unavailable", reason: "accessor-property" }), "‹accessor-property›");
   assert.equal(formatSnapshotValue({ kind: "string", value: `${"x".repeat(60)}\nsecret` }), `"${"x".repeat(47)}…"`);
+});
+
+test("inline property presentation uses one live instance and restores defaults on disconnect", () => {
+  const source = [
+    "class Player extends ScriptComponent {",
+    "  static readonly properties = {",
+    "    health: property.number(8),",
+    "    dynamic: property.number(getDefault()),",
+    "  };",
+    "  declare health: number;",
+    "}",
+  ].join("\n");
+  const live = [
+    { propertyName: "health", label: "= 100", instanceCount: 1, tooltip: "engine · player · health=100" },
+    { propertyName: "dynamic", label: "= 42", instanceCount: 1, tooltip: "engine · player · dynamic=42" },
+  ];
+  assert.deepEqual(
+    propertyValueHints(source, live).map(({ line, label }) => ({ line, label })),
+    [
+      { line: 2, label: "= 100" },
+      { line: 3, label: "= 42" },
+    ],
+  );
+  assert.match(propertyValueHints(source, live)[0].tooltip, /Default: 8[\s\S]*Live instance:/u);
+  assert.deepEqual(
+    propertyValueHints(source, []).map(({ line, label }) => ({ line, label })),
+    [{ line: 2, label: "= 8" }],
+  );
+  const ambiguous = propertyValueHints(source, [{ ...live[0], instanceCount: 2, label: "= 100 · 50" }]);
+  assert.equal(ambiguous[0].label, "= 8");
+  assert.match(ambiguous[0].tooltip, /choose an instance/u);
+  assert.deepEqual(
+    propertyValueHints("// health: property.number(8)\nconst s = 'health: property.number(8)';", live),
+    [],
+  );
 });
