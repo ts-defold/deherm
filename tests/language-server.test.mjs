@@ -813,3 +813,55 @@ test("an in-flight semantic request cannot reply after an orderly exit", async (
   releaseCompletion([]);
   await new Promise((resolve) => setImmediate(resolve));
 });
+
+test("resource completion, hover and definitions survive class and object script contexts", async (t) => {
+  const root = await fixture();
+  const table = symbols();
+  table.components["main/legacy.gui_script.ts"] = table.components["main/hud.gui.ts"];
+  await writeFile(path.join(root, ".deherm/generated/resource-symbols.json"), JSON.stringify(table));
+  const index = createResourceSemanticIndex(root);
+  const cases = [
+    {
+      file: "player.script.ts",
+      base: "ScriptComponent",
+      call: 'sprite.playFlipbook("#sprite", "idle");',
+      name: "idle",
+      origin: "player.atlas",
+    },
+    { file: "hud.gui.ts", base: "GuiComponent", call: 'gui.getNode("status");', name: "status", origin: "hud.gui" },
+    {
+      file: "legacy.gui_script.ts",
+      base: "GuiComponent",
+      call: 'gui.getNode("status");',
+      name: "status",
+      origin: "hud.gui",
+    },
+    {
+      file: "game.render.ts",
+      base: "RenderComponent",
+      call: 'render.enableMaterial("world");',
+      name: "world",
+      origin: "game.render",
+    },
+  ];
+  for (const item of cases)
+    for (const style of ["class", "object"])
+      await t.test(`${item.file} ${style}`, async () => {
+        const source = [
+          'import { sprite, gui, render, component, defineComponent, ScriptComponent, GuiComponent, RenderComponent } from "@deherm/project";',
+          style === "class" ? `class Demo extends ${item.base} {` : "export default defineComponent({",
+          "update() {",
+          `  ${item.call}`,
+          "}",
+          style === "class" ? "}\nexport default component(Demo);" : "});",
+        ].join("\n");
+        const uri = pathToFileURL(path.join(root, "main", item.file)).href;
+        const position = { line: 3, character: source.split("\n")[3].indexOf(`"${item.name}"`) + 2 };
+        const completions = await index.complete(uri, source, position);
+        assert.ok(completions.some(({ label }) => label === item.name));
+        const hover = await index.hover(uri, source, position);
+        assert.ok(hover?.contents.value.includes(item.origin), JSON.stringify(hover));
+        const definitions = await index.definition(uri, source, position);
+        assert.ok(definitions.some(({ uri }) => uri.endsWith(item.origin)));
+      });
+});

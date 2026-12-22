@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
+import { componentDocumentKind, componentDocumentKinds, componentPropertySupport } from "../src/component-documents.ts";
 
 import {
   findPropertyDeclarationAnchors,
@@ -430,4 +431,49 @@ test("inline property presentation uses one live instance and restores defaults 
     propertyValueHints("// health: property.number(8)\nconst s = 'health: property.number(8)';", live),
     [],
   );
+});
+
+test("all component suffixes share live-source ownership across class and object authoring", () => {
+  for (const { suffix, kind } of componentDocumentKinds)
+    for (const style of ["class", "object"]) {
+      const documentPath = path.join(projectRoot, "main", `demo${suffix}`);
+      assert.equal(componentDocumentKind(documentPath), kind);
+      const state = fixtureState();
+      const current = state.targets[0].instances![0] as { source?: string };
+      current.source = `main/demo${suffix}`;
+      const hints = liveValueHints({ state, projectRoot, documentPath, now: 10_500 });
+      assert.equal(hints.find(({ propertyName }) => propertyName === "health")?.label, "= 100", `${suffix} ${style}`);
+      const properties = kind === "script" ? "health: property.number(8)," : "";
+      const source =
+        style === "class"
+          ? `class Demo {\nstatic readonly properties = {\n${properties}\n};\n}`
+          : `export default defineComponent({\nproperties: {\n${properties}\n},\n});`;
+      const inlays = propertyValueHints(source, hints);
+      assert.deepEqual(
+        inlays.map(({ line, label }) => ({ line, label })),
+        kind === "script" ? [{ line: 2, label: "= 100" }] : [],
+      );
+    }
+  for (const suffix of [".editor_script", ".editor.ts", ".ts", ".lua", ".gui_script", ".render_script"]) {
+    const documentPath = path.join(projectRoot, "main", `demo${suffix}`);
+    assert.equal(componentDocumentKind(documentPath), undefined);
+    assert.deepEqual(liveValueHints({ state: fixtureState(), projectRoot, documentPath, now: 10_500 }), []);
+  }
+});
+
+test("editor property support follows the selected policy rather than fixed GUI/render assumptions", () => {
+  const contract = {
+    contexts: [
+      { contextKind: "game-object", supportsProperties: true },
+      { contextKind: "gui-scene", supportsProperties: false },
+      { contextKind: "render-instance+graphics", supportsProperties: false },
+    ],
+  };
+  for (const { suffix, kind } of componentDocumentKinds)
+    assert.equal(componentPropertySupport(contract, `demo${suffix}`), kind === "script");
+  contract.contexts[1].supportsProperties = true;
+  assert.equal(componentPropertySupport(contract, "demo.gui.ts"), true);
+  assert.equal(componentPropertySupport(contract, "demo.gui_script.ts"), true);
+  assert.equal(componentPropertySupport(contract, "demo.editor_script"), undefined);
+  assert.equal(componentPropertySupport({}, "demo.script.ts"), undefined);
 });

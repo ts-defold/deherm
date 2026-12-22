@@ -590,3 +590,39 @@ test("browser DAP breakpoints cover the initial bundle and numbered HMR generati
   assert.ok(events.some(({ event }) => event === "stopped"));
   await adapter.close();
 });
+
+test("debug locations round-trip both authoring forms in every component file kind", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "deherm-dap-contexts-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const [suffix, base] of [
+    [".script.ts", "ScriptComponent"],
+    [".gui.ts", "GuiComponent"],
+    [".gui_script.ts", "GuiComponent"],
+    [".render.ts", "RenderComponent"],
+  ]) {
+    for (const style of ["class", "object"]) {
+      const source = path.join(root, `${style}${suffix}`);
+      const statement = `${style === "class" ? "this" : "self"}.elapsed += dt;`;
+      const code =
+        style === "class"
+          ? `import { component, ${base} } from "@deherm/project";\nclass Demo extends ${base} {\n  elapsed = 0;\n  update(dt: number) {\n    ${statement}\n  }\n}\nexport default component(Demo);`
+          : `import { defineComponent } from "@deherm/project";\nexport default defineComponent({\n  update(self: { elapsed: number }, dt: number) {\n    ${statement}\n  }\n});`;
+      await writeFile(source, code);
+      const emitted = await transform(code, {
+        loader: "ts",
+        sourcefile: source,
+        sourcemap: "external",
+        sourcesContent: true,
+      });
+      const mapPath = path.join(root, `${style}${suffix}.map`);
+      await writeFile(mapPath, emitted.map);
+      const map = new DebugSourceMap(mapPath);
+      await map.refresh();
+      const line = code.split("\n").findIndex((row) => row.includes(statement)) + 1;
+      const generated = map.generated(source, line, 4);
+      assert.ok(generated, `${suffix} ${style}: breakpoint did not resolve`);
+      assert.ok(emitted.code.split("\n")[generated.line - 1].includes(statement));
+      assert.deepEqual(map.original(generated.line, generated.column), { source, line, column: 4, name: null });
+    }
+  }
+});

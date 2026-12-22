@@ -1,6 +1,7 @@
 import { access, stat } from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
+import { componentDocumentKind } from "./component-documents.ts";
 
 export interface DehermProject {
   readonly projectRoot: string;
@@ -76,7 +77,7 @@ export function resolveLiveValueDocument(
   if (
     !project ||
     owningDehermProject(projects, documentPath, platform) !== project ||
-    !/\.(?:script|gui|render)\.ts$/u.test(documentPath)
+    !componentDocumentKind(documentPath)
   )
     return undefined;
   return documentPath;

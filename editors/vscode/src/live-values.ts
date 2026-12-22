@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { componentDocumentKind } from "./component-documents.ts";
 
 export const liveValuesPollIntervalMs = 1_000;
 export const liveValuesMaximumAgeMs = 5_000;
@@ -294,7 +295,7 @@ function liveInstances({
   now: number;
   maximumAgeMs: number;
 }): Array<{ readonly targetId: string; readonly instance: CurrentEnrichedInstance }> {
-  if (!state || !/\.(?:script|gui|render)\.ts$/u.test(documentPath)) return [];
+  if (!state || !componentDocumentKind(documentPath)) return [];
   const matches: Array<{ targetId: string; instance: CurrentEnrichedInstance }> = [];
   for (const target of state.targets) {
     if (

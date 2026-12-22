@@ -787,3 +787,52 @@ test("inventory ordering uses locale-independent code-unit order", async () => {
     ["A.script.ts", "a-thing.script.ts", "a_thing.script.ts", "z.script.ts", "ä.script.ts"],
   );
 });
+
+test("class and object components preserve the selected policy across every authoring context", async (t) => {
+  const bases = {
+    "game-object": "ScriptComponent",
+    "gui-scene": "GuiComponent",
+    "render-instance+graphics": "RenderComponent",
+  };
+  const { sourceKinds } = componentProxyConstants;
+  assert.ok(sourceKinds.length > 0);
+  for (const kind of sourceKinds)
+    for (const style of ["class", "object"]) {
+      await t.test(`${kind.suffix} ${style}`, async () => {
+        const root = await temporaryProject();
+        const properties = kind.supportsProperties ? "value: property.number(8)," : "";
+        const callbacks = kind.lifecycle.supported.map((name) => `${name}() {}`).join("\n");
+        const source =
+          style === "class"
+            ? `import { component, property, ${bases[kind.contextKind]} } from "@ts-defold/deherm/component";
+class Demo extends ${bases[kind.contextKind]} { ${kind.supportsProperties ? `static readonly properties = { ${properties} };` : ""} ${callbacks} }
+export default component(Demo);`
+            : `import { defineComponent, property } from "@ts-defold/deherm/component";
+export default defineComponent({ ${kind.supportsProperties ? `properties: { ${properties} },` : ""} ${kind.lifecycle.supported.map((name) => `${name}() {}`).join(",")} });`;
+        const file = await componentSource(root, `demo${kind.suffix}`, source);
+        const result = await generateComponentProxies({ projectRoot: root, sourceFiles: [file] });
+        const item = result.manifest.components[0];
+        assert.equal(item.authoringStyle, style);
+        assert.equal(item.contextKind, kind.contextKind);
+        assert.deepEqual([...item.supportedLifecycles].sort(), [...kind.lifecycle.supported].sort());
+        assert.equal(item.properties.length, kind.supportsProperties ? 1 : 0);
+        const proxy = await readFile(path.join(root, item.proxy), "utf8");
+        assert.match(proxy, /dispatchReload/);
+        if (kind.supportsProperties) assert.match(proxy, /go\.property\("value", 8\)/);
+        else {
+          assert.doesNotMatch(proxy, /go\.property/);
+          const invalid = source.replace(
+            style === "class" ? `extends ${bases[kind.contextKind]} {` : "defineComponent({",
+            style === "class"
+              ? `extends ${bases[kind.contextKind]} { static readonly properties = { value: property.number(8) };`
+              : "defineComponent({ properties: { value: property.number(8) },",
+          );
+          await writeFile(file, invalid);
+          await assert.rejects(
+            compileComponentSources({ projectRoot: root, sourceFiles: [file] }),
+            /do not support go\.property/,
+          );
+        }
+      });
+    }
+});

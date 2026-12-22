@@ -333,6 +333,20 @@ instances remain available in the hover. The source already names the property
 and its authored default, so repeating either in the inlay spends horizontal
 space without adding information.
 
+The VS Code client shares one authoring-suffix table for document selection,
+live-source ownership and navigation: `.script.ts`, `.gui.ts`, `.render.ts`,
+and legacy `.gui_script.ts`. Class and `defineComponent` forms use the same
+per-context rules. Property availability is read from the selected project's
+`.deherm/ir/defold-component-proxy-contract.json`, rather than assuming that
+GUI/render property restrictions can never change. The current policy enables
+editor properties only for game-object scripts. GUI node and render-material
+completion, hover and definition are still available in both authoring forms.
+
+Defold `.editor_script` files run in the editor's separate Lua VM. They are not
+Hermes game components; this client does not offer TypeScript editor-script
+authoring or attach its Hermes debugger to that VM. Plain `.ts` modules retain
+normal TypeScript intelligence without receiving component property snapshots.
+
 # Profiling
 
 The development Hermes build enables sampling-profiler support and carries the

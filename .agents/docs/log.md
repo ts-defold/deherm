@@ -1,5 +1,33 @@
 # Defold Hermes knowledge log
 
+## 2026-12-22 - Audit authoring forms and script contexts together
+
+Added compact matrices for class and object authoring across all four compiler
+suffixes. Proxy generation follows the selected policy's supported lifecycles,
+property availability and context. GUI/render property rejection remains owned
+by that contract. The resource-semantic tests exercise completion, hover and
+definition from both forms in game, GUI, legacy GUI and render source. Executable
+SDK adapter checks cover class `this`, object `self` and reload behavior across
+all three context bases. DAP mapping tests round-trip authored breakpoint
+statements for both forms and all suffixes; these are source-map/adapter checks,
+not eight new real-engine debugger sessions.
+
+Fixed a genuine VS Code omission: legacy `.gui_script.ts` now participates in
+the same shared suffix selection, live-source ownership and navigation rules.
+Property hints consult the project's selected component contract, suppressing
+hints in contexts that explicitly do not support editor properties. A synthetic
+changed policy confirms GUI support can change without a client code change.
+Editor-host `.editor_script` and plain modules are explicitly outside component
+snapshot handling. Defold's editor-script manual confirms the separate Lua VM;
+TypeScript editor-script authoring/debugging is not implemented.
+
+The preceding inline-value change passed full `pnpm check`. This wave passes
+24 VS Code tests and 87 combined proxy, resource-LSP, executable SDK adapter and
+DAP tests. The DAP matrix uses TypeScript source maps; the existing separate
+real-dehermc composition test also passes. These are not new live-engine
+GUI/render debugger sessions. Rebuilt the VSIX. Desktop recording remains
+blocked on manual unlock.
+
 ## 2026-12-22 - Anchor live property values to their declarations
 
 Removed the VS Code client's top-of-file runtime CodeLens registration. The

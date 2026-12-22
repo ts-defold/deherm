@@ -1,7 +1,9 @@
 import path from "node:path";
 import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 
 import * as vscode from "vscode";
+import { componentDocumentKinds, componentPropertySupport } from "./component-documents.js";
 import {
   LanguageClient,
   TransportKind,
@@ -343,10 +345,19 @@ class DehermLiveValues implements vscode.InlayHintsProvider, vscode.Disposable {
     private readonly projects: ProjectRegistry,
   ) {}
 
-  provideInlayHints(document: vscode.TextDocument, range: vscode.Range): vscode.InlayHint[] {
+  async provideInlayHints(document: vscode.TextDocument, range: vscode.Range): Promise<vscode.InlayHint[]> {
     const project = owningDehermProject(this.projects.all(), document.uri.fsPath);
     if (!project) return [];
     const state = this.states.get(project.projectRoot)?.state;
+    try {
+      const contract = JSON.parse(
+        await readFile(path.join(project.projectRoot, ".deherm/ir/defold-component-proxy-contract.json"), "utf8"),
+      );
+      if (componentPropertySupport(contract, document.uri.fsPath) === false) return [];
+    } catch {
+      // Before generation, authored literal defaults are still useful. Missing
+      // policy never pretends to authenticate a live runtime value.
+    }
     const live = liveValueHints({ state, projectRoot: project.projectRoot, documentPath: document.uri.fsPath });
     return propertyValueHints(document.getText(), live).flatMap((authored) => {
       const position = document.lineAt(authored.line).range.end;
@@ -465,11 +476,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     output,
     activeLiveValues,
     vscode.languages.registerInlayHintsProvider(
-      [
-        { scheme: "file", language: "typescript", pattern: "**/*.script.ts" },
-        { scheme: "file", language: "typescript", pattern: "**/*.gui.ts" },
-        { scheme: "file", language: "typescript", pattern: "**/*.render.ts" },
-      ],
+      componentDocumentKinds.map(({ suffix }) => ({
+        scheme: "file",
+        language: "typescript",
+        pattern: `**/*${suffix}`,
+      })),
       activeLiveValues,
     ),
     vscode.commands.registerCommand("deherm.liveValues.reveal", (navigation: unknown) =>

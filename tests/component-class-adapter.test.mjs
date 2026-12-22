@@ -111,3 +111,45 @@ test("class factories retain plain state while refreshing helpers, callbacks and
     objectIdentity: 9,
   });
 });
+
+test("all class context bases refresh this-bound behavior while object callbacks retain self", async () => {
+  const result = await build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: "ts",
+      contents: `
+      import { component, defineComponent, ScriptComponent, GuiComponent, RenderComponent } from "@ts-defold/deherm/component";
+      const results = [];
+      for (const Base of [ScriptComponent, GuiComponent, RenderComponent]) {
+        class Before extends Base { count = 0; update(dt: number) { this.count += dt; } }
+        class After extends Base { count = -1; update(dt: number) { this.count += dt * 2; } onReload() { this.count += 10; } }
+        const before = component(Before), after = component(After);
+        const old = before.createState();
+        before.update(old, 2);
+        const next = after.reloadState(old);
+        after.onReload(next);
+        after.update(next, 3);
+        const object = defineComponent({ update(self: { count: number }, dt: number) { self.count += dt; }, onReload(self: { count: number }) { self.count += 10; } });
+        const self = { count: 2 };
+        object.onReload(self);
+        object.update(self, 3);
+        results.push([old.count, next.count, self.count, Object.getPrototypeOf(next) === After.prototype]);
+      }
+      globalThis.results = results;
+    `,
+    },
+    alias: { "@ts-defold/deherm/component": componentSdk },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "neutral",
+    target: "es2020",
+  });
+  const context = {};
+  vm.runInNewContext(result.outputFiles[0].text, context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.results)), [
+    [2, 18, 15, true],
+    [2, 18, 15, true],
+    [2, 18, 15, true],
+  ]);
+});
