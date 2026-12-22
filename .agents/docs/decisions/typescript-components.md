@@ -139,10 +139,14 @@ Focused SDK/browser tests cover helper refresh, fresh closures/private brands,
 state carry and live values. Native Hermes tests cover lifecycle/property
 behavior, state retention, context/schema rollback, a 1,000-cycle HMR soak and
 own-data snapshots after class mutation. ASan/UBSan passed the same native
-class/HMR scenarios. Installed npm archive `a258caf6` ran Snake in a real native
+class/HMR scenarios. Installed npm archive `b109d79a` ran Snake in a real native
 Defold debug engine: helper HMR changed the live property from approximately
 `0.2` to `0.3`, retained attachment/game-object identity, score and pause state,
-then resumed movement. This does not establish packaged HTML5 or static-AOT
+then resumed movement. The installed DAP adapter also verified an authored
+class breakpoint, mapped the paused stack, exposed `this` and evaluated
+`this.tickSeconds`. Existing-file source-map aliases resolve by physical file
+identity, including macOS `/var` and `/private/var`. This does not establish
+packaged HTML5 or static-AOT
 gameplay; the browser-host adapter has its own executable regression test.
 
 # Generated artifacts

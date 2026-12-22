@@ -10809,3 +10809,15 @@ then passed. No generated lock/projection was edited by hand.
 Release media is queued after #155: capture real VS Code class debugging/live
 values, TUI watcher/HMR and Snake gameplay; then delegate an energetic release
 edit to the latest available Opus. Footage must demonstrate the actual tools.
+
+### Class debugger and renewed package receipt
+
+Candidate `b109d79a` completed the renewed isolated npm Snake run. The installed
+DAP adapter bound the authored `update` breakpoint at line 119, mapped the
+paused stack to `main/snake.script.ts`, exposed the `this` scope and evaluated
+`this.tickSeconds` as `0.2`. After resume/disconnect, watched helper HMR changed
+the authenticated live snapshot to `0.3`, preserving the board/score/pause and
+attachment before movement resumed. All seven gameplay stages passed. The ten
+DAP/source-map tests, including physical-path aliases and the actual dehermc
+class-source round trip, also pass. The earlier failed debugger attempts are
+superseded by this receipt; they were not passed off as package success.

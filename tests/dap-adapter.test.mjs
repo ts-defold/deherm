@@ -135,14 +135,14 @@ test("real dehermc transforms compose authored locations into the dev bundle", a
   await compiler.rebuild();
 
   const authoredLines = (await readFile(source, "utf8")).split("\n");
-  const authoredLine = authoredLines.findIndex((line) => line.includes("self.elapsed += dt;")) + 1;
+  const authoredLine = authoredLines.findIndex((line) => line.includes("this.elapsed += dt;")) + 1;
   assert.ok(authoredLine > 0, "fixture must contain the executable breakpoint statement");
   const debugMap = new DebugSourceMap(`${generated}.map`);
   await debugMap.refresh();
   const mapped = debugMap.generated(source, authoredLine, 4);
   assert.ok(mapped, "authored statement must have a generated location");
   const generatedLine = (await readFile(generated, "utf8")).split("\n")[mapped.line - 1];
-  assert.match(generatedLine, /self\.elapsed \+= dt;/u);
+  assert.match(generatedLine, /this\.elapsed \+= dt;/u);
   assert.deepEqual(debugMap.original(mapped.line, mapped.column), {
     source,
     line: authoredLine,
