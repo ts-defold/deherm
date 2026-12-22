@@ -10874,3 +10874,25 @@ The Mac subsequently locked, preventing further optional capture, but the
 requested editor clips were already recorded. Opus 5.5 received those additional
 real clips to replace the initial edit's missing-editor caveat. No fabricated UI
 or runtime values were used. Footage-only dev processes were stopped after use.
+
+### Preview edits and final smoke assertion
+
+Opus 5.5 completed `build/release-media/announcement-preview.mp4` (34.7 seconds)
+and `teaser-preview.mp4` (14.4 seconds), including the real VS Code clips.
+Music-free versions, original synthesized pulse stems, `contact-sheet.jpg`,
+`validation.json`, `edit-notes.md` and reproducible `render.py` accompany them.
+The lead reviewed the encoded-frame contact sheet and independently decoded
+both MP4s without errors; video is H.264/yuv420p, 1920x1080 at 30 fps. Captions
+label this a preview and do not claim npm publication, AOT footage or benchmark
+results. The earlier missing-editor caveat is superseded by the final cuts.
+
+Linux CI subsequently reached the packed-package smoke and found one remaining
+assertion expecting an object-form scaffold. It now asserts the actual class
+and `component(Main)` export; the separate packaged `defineComponent` test is
+unchanged. Full `pnpm test:cli` passes all 207 tests after that correction.
+This is a test expectation update, not a runtime or compiler workaround.
+
+A separate custom `--build-dir` native auto-launch discrepancy found during
+capture is tracked in [issue 156](https://github.com/ts-defold/deherm/issues/156),
+with the observed failure, owning files and bounded launch-wiring regression.
+Default installed dev auto-launch worked and supplied the recorded engine.

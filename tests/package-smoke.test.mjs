@@ -779,7 +779,9 @@ test("packed npm artifact loads its CLI and one-shot dev compiler", async (t) =>
   );
   assert.equal(JSON.parse(created.stdout).projectRoot, project);
   assert.match(await readFile(path.join(project, "game.project"), "utf8"), /title = Packed smoke test/);
-  assert.match(await readFile(path.join(project, "src", "main.script.ts"), "utf8"), /defineComponent/);
+  const mainScript = await readFile(path.join(project, "src", "main.script.ts"), "utf8");
+  assert.match(mainScript, /class Main extends ScriptComponent/u);
+  assert.match(mainScript, /export default component\(Main\)/u);
   assert.equal(await readFile(path.join(project, "input", "game.input_binding"), "utf8"), "");
   await driveLanguageServer(
     process.execPath,
