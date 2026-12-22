@@ -40,7 +40,7 @@
       "main/ui.gui.ts",
       "reference/battle.gui.ts"
     ],
-    "authoredSourceTreeSha256": "b51b0d33cdfd998b5934f840d6d5bf0cd69efe2b933524c15d6e25c7036003c2",
+    "authoredSourceTreeSha256": "544699380d5ad9c514358cabd0444c195e47927da5d470c0a01cea88eba5e552",
     "loweringPlan": "packages/bindings/generated/defold-binding-lowering-plan.json",
     "loweringPlanSha256": "ebe9417e20357a799deb07639da7571029a83e991bd13a86d8eb3f9a27ddba43",
     "typedNativeBridge": "packages/bindings/generated/defold-typed-native-bridge.json",
@@ -265,5 +265,5 @@
     "gameplay": "not-claimed; packaged gameplay belongs to the native Dynamic Hermes projection",
     "blockers": "blocked reachable routes remain explicit and fail closed"
   },
-  "recordSha256": "c0b6ae5a6fc884941f723ac86de14d3b5834ef855e800805768cabb27373811b"
+  "recordSha256": "0af5f57898ed664f8e4dac26fc003063b217d700dd9e879c15f877fbc2b2321e"
 }

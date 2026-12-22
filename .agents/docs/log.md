@@ -10793,3 +10793,19 @@ The installed-game harness now additionally requires a verified authored class
 breakpoint, a mapped stack frame, `this` scope and `this.tickSeconds` evaluation
 through the installed package's DAP adapter before the helper-edit HMR stage.
 That additional debugger assertion is pending until its new receipt completes.
+
+The added packaged debugger probe found an actual source-map identity gap:
+macOS's `/var` and `/private/var` aliases named the same authored file but did
+not bind to the same map entry. The debugger now resolves existing files by
+physical identity, retaining URL behavior for virtual/missing/foreign-host
+sources. A directory-symlink regression exercises both mapping and source
+content lookup. The test launcher also waits for Bob, not just the TS bundle,
+before starting the game. These additional fixes await the renewed package run.
+
+The class conversion required refreshing War Battles' fingerprinted application
+via `dev --once` and its generated static projection; all 13 static gate tests
+then passed. No generated lock/projection was edited by hand.
+
+Release media is queued after #155: capture real VS Code class debugging/live
+values, TUI watcher/HMR and Snake gameplay; then delegate an energetic release
+edit to the latest available Opus. Footage must demonstrate the actual tools.

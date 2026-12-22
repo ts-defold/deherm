@@ -1,7 +1,7 @@
 // The controller installs and drives the public CLI, never the checkout's dev modules.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, realpath } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -47,6 +47,7 @@ export async function startInstalledSnakeDev({ installedPackage, gameRoot, compi
   let tail = "";
   let resourceUri;
   let built = false;
+  let defoldBuilt = false;
   let spawnFailure;
   child.once("error", (error) => {
     spawnFailure = error;
@@ -57,6 +58,7 @@ export async function startInstalledSnakeDev({ installedPackage, gameRoot, compi
       tail = (tail + String(bytes)).slice(-128000);
       resourceUri ??= /serving [^\n]+ at (http:\/\/127\.0\.0\.1:\d+\/build)/u.exec(tail)?.[1];
       built ||= tail.includes('"type":"build-succeeded"');
+      defoldBuilt ||= tail.includes('"type":"defold-build-succeeded"');
     });
   let ready;
   try {
@@ -64,7 +66,7 @@ export async function startInstalledSnakeDev({ installedPackage, gameRoot, compi
       async () => {
         if (spawnFailure) throw spawnFailure;
         if (child.exitCode !== null) throw new Error(`Installed dev exited ${child.exitCode}: ${tail}`);
-        if (!resourceUri || !built) return null;
+        if (!resourceUri || !built || !defoldBuilt) return null;
         try {
           const session = JSON.parse(await readFile(path.join(gameRoot, ".deherm/dev/inspector.json"), "utf8"));
           return { resourceUri, session };
@@ -121,11 +123,22 @@ async function proveClassDebugger({ sessionFile, gameRoot, sourceFile, source })
       source: { path: sourceFile },
       breakpoints: [{ line, column: 5 }],
     });
-    assert.equal(points.breakpoints[0]?.verified, true, "class breakpoint was not verified");
+    assert.equal(
+      points.breakpoints[0]?.verified,
+      true,
+      `class breakpoint was not verified: ${JSON.stringify(points.breakpoints)}`,
+    );
     await request("configurationDone");
     await until(async () => events.find((event) => event.event === "stopped"), Boolean, "class update breakpoint");
     const stack = await request("stackTrace", { threadId: 1 });
-    const frame = stack.stackFrames.find((frame) => frame.source?.path === sourceFile);
+    const physicalSource = await realpath(sourceFile);
+    let frame;
+    for (const candidate of stack.stackFrames) {
+      if (candidate.source?.path && (await realpath(candidate.source.path).catch(() => null)) === physicalSource) {
+        frame = candidate;
+        break;
+      }
+    }
     assert.ok(frame, "paused stack did not map to the authored class");
     const value = await request("evaluate", { frameId: frame.id, expression: "this.tickSeconds", context: "watch" });
     assert.ok(Math.abs(Number(value.result) - 0.2) < 0.000001, `class this value was ${value.result}`);

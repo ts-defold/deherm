@@ -646,9 +646,9 @@
       "deherm/app.dehermc": {
         "kind": "bundle",
         "resource": "/deherm/app.dehermc",
-        "fingerprint": "b942f81af0b30bd482427fc5eb334f24efbc1774fa8f0bc40cd3520675a8db7c",
+        "fingerprint": "22fa89a8f6f1d5b83b0dbb57c8ac8619503171c79fe62b4c2dc0cabdefc837d4",
         "outputs": {
-          "deherm/app.dehermc": "d7ebcd1bb8fd9737204122ed326864d72ecd569d556147ec114a4ca8baa2b98f"
+          "deherm/app.dehermc": "ecf52b0784caad21e728bde16fd24cb7dfdd943ef7b08f77a021af98185ebc61"
         },
         "build": {
           "entryPoint": "main/player.script.ts",
@@ -669,15 +669,15 @@
           "syntheticInputCount": 1
         },
         "sources": {
-          "digest": "0829d740ea490e4eb7c3a4c6f4442a4f5987bee8686bda61dfb5ca76903116bb",
+          "digest": "1542bd05b1429fd1a16354ff4319d78781a2afa0c60c1a5fa091e8e68e6ad086",
           "fileCount": 92,
           "files": {
-            ".deherm/generated/components/registry.ts": "939a66efd7488835968f3c9c59857435aabb29740e54c867a690ef08d083d637",
+            ".deherm/generated/components/registry.ts": "665cc00f39e2842364d402567dc2d350c4c83fdaf8c0efa5c30092929d55399b",
             ".deherm/generated/dmsdk-call-symbol-index.json": "4115ce6b1d8a256f1a954047808e3601a53898679e24b0fc3300e770704cd99c",
-            ".deherm/generated/resource-symbols.json": "fb6a91504ecb2d1fe44864d08419d033f83acb0454c90667ec9d7328785c9440",
+            ".deherm/generated/resource-symbols.json": "b317f5de054c85904a8f400601374a669a510a95139d0a418355428161aa6ff7",
             ".deherm/generated/script-route-symbol-index.json": "6d2622a7c0267dde74814b589a4536deca812d262df30f81e7f6e0c3648d2d8c",
             ".deherm/sdk/address.ts": "78595c555cfff5fd054010b275a071c8f37887711bdd7e7c215f2b4a8c80cfcc",
-            ".deherm/sdk/component.ts": "d55d7eec24909bc27bc3d7213b53722624e1b9b46ad5278240a6460cb98337bc",
+            ".deherm/sdk/component.ts": "33062867ceebce24c9d578fa165737dc45e5caae7fe816e8c583d54f1c9ecc8a",
             ".deherm/sdk/contexts/game-object.ts": "ca052dc88c29c0a88aaa168d3ea5eb62c0d00d00f86454f045ee03dd421d5d58",
             ".deherm/sdk/contexts/gui.ts": "3f2d965cb4eb3f0d8625d7edcb92c8b552b2a68db74a80d78178c91723f262b1",
             ".deherm/sdk/contexts/render.ts": "2c1edda77cd85f97769cdf3b9e8d093237275a80e1ba96f1eae62dd2cab58cd7",
@@ -719,14 +719,14 @@
             ".deherm/sdk/module-runtime.ts": "20b47106508e1b9a9c4ab91f4690b14bd37f50b2c86e4bcd5c8df39d0e2c6d36",
             ".deherm/sdk/modules/defold_webtransport.ts": "152fab21442eecdf67d95f193cba8d816bf27a0a4e61612a40b5ae3bc2979dca",
             ".deherm/sdk/runtime.ts": "84a733642d38d5887bc16b1f472c5f1834ba8dc69928e8eace97cebe6ecf8988",
-            "main/arena-landmark.script.ts": "9dc6845dbb478ea8c45842e43ac9da5ea62645ea4fb42b32d9b4ff2c9535be5c",
-            "main/arena.script.ts": "3857bdde8ab4c219349554c9cae718e147582e34e88e0d63d61e70bd54d3aecd",
-            "main/camera.script.ts": "7f4be40b6cbb87bbb617a7f089dc0d2ec5c756e2f0eaa31b5f37cc1664640d86",
-            "main/pickup.script.ts": "a3d751d7f3776a88e877256913df446d6f94c43c5b9d07e6d7cb9629ca11e537",
-            "main/player.script.ts": "2ff8f24de736f262b8f07c77f211bb05acbcc2b4ee9d496f1df9c11c83bb96b6",
-            "main/rocket.script.ts": "d556933b9e6170247155bbcecb21859b4590782809e1771d039fcd16bccbbe1b",
-            "main/tank.script.ts": "4baa909e78e064ab0431ff52e0f08da1b6a6516c7822d33b1cacc9f646420541",
-            "main/ui.gui.ts": "9367f3761818b92305eaec7d033ea461c41e2de2949f254dc84a86a494ed3742",
+            "main/arena-landmark.script.ts": "e6dca8b2c44f9e642ad966c6192b7224f136408e9588a52ee3a7cebefd3bf754",
+            "main/arena.script.ts": "015e8cf48f56fb8ee63f35ec824b6474d975b1bff715f458619ab0ab718cd9fd",
+            "main/camera.script.ts": "e0da26dbf271c4a753ce57fd976835651f5b209cff29dd5955e7b57becf01850",
+            "main/pickup.script.ts": "14ef58b14f7efa502959d3c122026964e8051f614b6d9cae8f69bb506ce42fcd",
+            "main/player.script.ts": "9078984626d671a9b946f4ffc813f2421f3b03b57b78709d286b962091520d93",
+            "main/rocket.script.ts": "67d7373430baa9701da1a41ad3bf6b09198fbeb2121404f8ebee4743437ea7f8",
+            "main/tank.script.ts": "bd4d5779b66a796b194a11c64379121818814ee9c33ad47f3fee23a67db15110",
+            "main/ui.gui.ts": "1507e3918743f403080ca8ae9567daf029aae0fdca1d89a0a4ae38bb47f82ba5",
             "reference/battle.gui.ts": "dd62661cd377a1ab2fa6f28ab3963045dc09dbac9b22f990b7bf3195174fcae9",
             "src/arena-match.ts": "a2f6b4ac651f1efd518339f7217c86f7edc4ff98c5286bd21d44dd4610a76e6c",
             "src/capability-snapshot.ts": "1cc3bcb6342ff5dbbe53769645d426bb24e0f99eec5067a3995762e091625bf7",

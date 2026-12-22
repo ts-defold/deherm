@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile, symlink, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import test from "node:test";
 
@@ -80,6 +80,20 @@ test("debug source maps round-trip authored TypeScript locations and content", a
   assert.equal(original.line, 2);
   assert.match(map.content(fixture.source), /const answer: number = 42/u);
   assert.equal(await map.refresh(), false);
+});
+
+test("debug source maps resolve physical file identity through directory aliases", async (t) => {
+  const fixture = await sourceMapFixture(t);
+  const alias = `${fixture.root}-alias`;
+  await symlink(await realpath(fixture.root), alias, process.platform === "win32" ? "junction" : "dir");
+  t.after(() => rm(alias, { force: true }));
+  const map = new DebugSourceMap(fixture.map);
+  await map.refresh();
+  const aliasFile = path.join(alias, "game.script.ts");
+  const expected = map.generated(fixture.source, 2, 2);
+  assert.ok(expected);
+  assert.deepEqual(map.generated(aliasFile, 2, 2), expected);
+  assert.equal(map.content(aliasFile), map.content(fixture.source));
 });
 
 test("debug source maps canonicalize absolute Windows source references", async (t) => {

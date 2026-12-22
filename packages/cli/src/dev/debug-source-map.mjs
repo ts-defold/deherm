@@ -1,5 +1,6 @@
 import path from "node:path";
 import { readFile, stat } from "node:fs/promises";
+import { realpathSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
@@ -41,12 +42,24 @@ function sourcePath(url) {
   return url.startsWith("file:") ? fileURLToPath(url) : url;
 }
 
+function canonicalSourceUrl(url) {
+  if (!url.startsWith("file:")) return url;
+  try {
+    return pathToFileURL(realpathSync.native(fileURLToPath(url))).href;
+  } catch (error) {
+    // Maps may include virtual/deleted sources or another host's absolute paths.
+    if (["ENOENT", "ENOTDIR", "EINVAL"].includes(error.code)) return url;
+    throw error;
+  }
+}
+
 export class DebugSourceMap {
   constructor(file) {
     this.file = path.resolve(file);
     this.identity = null;
     this.trace = null;
     this.sources = [];
+    this.sourceAliases = new Map();
   }
 
   async refresh() {
@@ -68,14 +81,20 @@ export class DebugSourceMap {
       path: sourcePath(url),
       name: path.basename(sourcePath(url)),
     }));
+    this.sourceAliases = new Map(this.sources.map(({ url }) => [canonicalSourceUrl(url), url]));
     this.identity = identity;
     return true;
+  }
+
+  resolveSource(source) {
+    const url = sourceUrl(source);
+    return this.sourceAliases.get(canonicalSourceUrl(url)) ?? url;
   }
 
   generated(source, line, column = 0) {
     if (!this.trace) throw new Error("Debug source map has not been loaded");
     const position = generatedPositionFor(this.trace, {
-      source: sourceUrl(source),
+      source: this.resolveSource(source),
       line,
       column,
       bias: LEAST_UPPER_BOUND,
@@ -98,6 +117,6 @@ export class DebugSourceMap {
 
   content(source) {
     if (!this.trace) throw new Error("Debug source map has not been loaded");
-    return sourceContentFor(this.trace, sourceUrl(source), true) ?? null;
+    return sourceContentFor(this.trace, this.resolveSource(source), true) ?? null;
   }
 }
