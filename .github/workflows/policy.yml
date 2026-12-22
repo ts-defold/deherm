@@ -409,6 +409,9 @@ jobs:
     needs: derive
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      # All engine subprocesses resolve authenticated release metadata, not only gh.
+      GH_TOKEN: ${{ github.token }}
     permissions:
       contents: read
       issues: write

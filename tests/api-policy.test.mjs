@@ -105,6 +105,11 @@ test("headless conformance freshness is gated and regenerated for selected polic
   );
 
   const policy = YAML.parse(await readFile(path.join(repositoryRoot, ".github/workflows/policy.yml"), "utf8"));
+  assert.equal(
+    policy.jobs["engine-conformance"].env.GH_TOKEN,
+    "${{ github.token }}",
+    "release metadata consumers and their subprocesses must share authenticated CI access",
+  );
   const steps = policy.jobs["engine-conformance"].steps;
   const surfaceInstall = steps.findIndex((step) => step.run?.includes("policy-surface.mjs install --archive"));
   const dependenciesInstall = steps.findIndex((step) => step.run === "pnpm install --frozen-lockfile --ignore-scripts");

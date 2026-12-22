@@ -10710,3 +10710,15 @@ boundaries and unchanged policy URL behavior. Focused lint/format and knowledge
 checks passed. Browser review verified the migration disclosure, setup CTA,
 scroll navigation and 390px layout without page overflow. The local preview
 is served on port 4174; no new runtime or game test was needed for copy/layout.
+
+## 2026-12-22 - Authenticate the complete policy engine artifact consumer
+
+Reviewing rollout failures found engine job 157106942020 fetched its release
+archives, then hit an unauthenticated GitHub metadata API rate limit while
+verifying publisher-side digests. Its wait step had GH_TOKEN, but the next Node
+pull step did not. Moved the authentication boundary to engine job scope so all
+release-consuming subprocesses receive the existing restricted workflow token.
+A parsed-workflow regression checks this job-level contract. Digest, exact-tag,
+sidecar and archive validation remain intact. The separate older Snake failure
+was a 403 from the runner's unrelated Microsoft apt repository; the current
+Snake job already passed that installation and reached gameplay.
