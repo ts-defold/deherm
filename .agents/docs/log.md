@@ -10768,3 +10768,23 @@ Snake and War Battles generate and typecheck; lint passes. Native Hermes class
 lifecycle, mutated-field snapshot, rollback and 1,000-cycle reload tests pass.
 Installed npm Snake gameplay/HMR and sanitizer verification are pending and are
 not implied by these results.
+
+### Installed class game evidence
+
+Candidate commit `a258caf6` was packed as a 969,000-byte npm archive
+(SHA-256 `dc16ac94e8c28f56cbd89395e0ba0cfa8bb20a996955c704deb61b99529cde6a`).
+A cold isolated consumer installed it outside the workspace and generated its
+own SDK/proxies. Bob built native arm64-osx debug Snake against Defold
+`6e41e89fcfe6b560631b4387edbe3740c398f73c`. Automation Bridge's source-generated
+HTTP client drove attract/render, keyboard movement, pause/resume, collision,
+death and restart, followed by an actual watched class-helper edit.
+Authenticated live state changed `tickSeconds` from `0.20000000298023224` to
+`0.3`; attachment identity, board object identities/positions, score and pause
+were retained, then motion resumed. Seven gameplay stages passed. Receipts:
+`build/npm-snake-gameplay-proof.json`, `build/snake-gameplay/gameplay.json`,
+`build/snake-gameplay/class-hmr.json`, `dev.log`, `engine.log` and screenshots.
+The packaged engine was the archive's dynamic Hermes debug lane. HTML5
+gameplay and release/static-AOT runtime were not exercised by this receipt.
+
+The component-runtime ASan/UBSan run also passed lifecycle, live mutation,
+rollback and 1,000 reload cycles with no reported sanitizer errors.

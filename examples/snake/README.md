@@ -5,6 +5,10 @@ script runs the rules and creates head, body, and food sprites with Defold
 factories. It sends score and game status to a separate GUI HUD through
 `msg.post`. This exercises both script and GUI proxies, generated Defold APIs,
 typed hash literals, input, policy materialization, and release bundling.
+Both scripts use the class adapter: `Snake extends ScriptComponent` and
+`SnakeHud extends GuiComponent`. Lifecycle methods use `this`; editor properties
+are declared in static `properties`. The object-form `defineComponent` is also
+supported.
 
 Open this directory (the one with `game.project` and `package.json`) in VS Code.
 From the repository workspace:
@@ -51,3 +55,10 @@ It requires a current runtime snapshot; static type information alone cannot
 show an instance's editor-overridden value. If the authored file changes before
 the running bundle catches up, breakpoints become unverified and the Debug
 Console explains why source-derived local scopes are temporarily unavailable.
+
+While the native game is running through `pnpm dev`, change the return value of
+`minimumTickSeconds()` in `main/snake.script.ts` from `0.05` to `0.3`. The watcher
+reloads the class helper, retains the current board/score/pause state, and the
+live `tickSeconds` property becomes `0.3`. Change it back afterwards. Compatible
+class reload runs constructors and `onReload`, without running `init` again;
+ordinary data fields carry forward, while JavaScript `#private` state resets.

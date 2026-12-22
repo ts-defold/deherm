@@ -138,8 +138,12 @@ Ordinary private fields/helpers are permitted.
 Focused SDK/browser tests cover helper refresh, fresh closures/private brands,
 state carry and live values. Native Hermes tests cover lifecycle/property
 behavior, state retention, context/schema rollback, a 1,000-cycle HMR soak and
-own-data snapshots after class mutation. These are separate from installed-game
-and sanitizer evidence, recorded in the log when run.
+own-data snapshots after class mutation. ASan/UBSan passed the same native
+class/HMR scenarios. Installed npm archive `a258caf6` ran Snake in a real native
+Defold debug engine: helper HMR changed the live property from approximately
+`0.2` to `0.3`, retained attachment/game-object identity, score and pause state,
+then resumed movement. This does not establish packaged HTML5 or static-AOT
+gameplay; the browser-host adapter has its own executable regression test.
 
 # Generated artifacts
 
