@@ -39,7 +39,7 @@ jobs:
       - name: Pack and inventory the candidate without a hosted build
         run: node scripts/prove-npm-consumer.mjs --pack-only
       - name: Install gameplay desktop and image tools
-        run: sudo apt-get update && sudo apt-get install --yes xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 ffmpeg clang
+        run: bash scripts/ci/install-policy-native-toolchain.sh --install xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 ffmpeg
       - id: engine
         name: Select the current authoritative stable engine once
         run: |

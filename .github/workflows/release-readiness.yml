@@ -82,7 +82,7 @@ jobs:
           name: npm-premerge-candidate
           path: build/gameplay-candidate
       - name: Install a real software-rendered desktop and image decoder
-        run: sudo apt-get update && sudo apt-get install --yes xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 ffmpeg clang
+        run: bash scripts/ci/install-policy-native-toolchain.sh --install xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 ffmpeg
       - name: Play Snake from the retained npm archive
         run: |
           revision="$(node --input-type=module -e 'import {resolveDefoldChannelRevision} from "./packages/cli/src/policy-client.mjs"; console.log((await resolveDefoldChannelRevision("stable")).revision)')"

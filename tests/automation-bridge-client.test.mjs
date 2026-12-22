@@ -186,6 +186,11 @@ test("release CI plays the exact retained archive in a real desktop and retains 
   assert.equal(job.needs, "package-candidate");
   const download = job.steps.find((step) => step.uses?.startsWith("actions/download-artifact@"));
   assert.equal(download.with.name, "npm-premerge-candidate");
+  const nativePreflight = job.steps.findIndex((step) =>
+    step.run?.includes("scripts/ci/install-policy-native-toolchain.sh --install"),
+  );
+  assert.ok(nativePreflight >= 0, "source payloads need the same GLX headers as the engine toolchain");
+  assert.ok(nativePreflight < job.steps.findIndex((step) => step.run?.includes("--gameplay")));
   const play = job.steps.find((step) => step.run?.includes("--gameplay"));
   assert.match(play.run, /xvfb-run/u);
   assert.match(play.run, /--candidate-proof=build\/gameplay-candidate\/npm-consumer-proof\.json/u);

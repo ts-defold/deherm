@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Derivation and engine conformance compile the same generated dmSDK surface.
+# Derivation, engine conformance and installed-game source analysis share headers.
 # Keep their Linux system dependencies and the compile preflight in one place.
 if [[ "${1:-}" == --install ]]; then
-  sudo apt-get update
-  sudo apt-get install -y --no-install-recommends llvm clang cmake ninja-build lld libgl-dev
+  shift
+  # These Ubuntu jobs need only distro packages. Unrelated runner-installed
+  # vendor feeds must not decide whether our toolchain can be provisioned.
+  apt_sources=(-o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3)
+  sudo apt-get "${apt_sources[@]}" update
+  sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends llvm clang cmake ninja-build lld libgl-dev "$@"
 elif [[ "${1:-}" != --check ]]; then
-  echo 'usage: install-policy-native-toolchain.sh --install|--check' >&2
+  echo 'usage: install-policy-native-toolchain.sh --install [extra-packages...]|--check' >&2
   exit 2
 fi
 

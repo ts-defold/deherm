@@ -10697,17 +10697,18 @@ closure regression. No browser gameplay or release-native execution is claimed.
 Reviewed Defold's homepage, building-block manuals and official release/web
 blogs, the original ts-defold site/extension workflow, TSTL caveats, and current
 CLI/editor/runtime implementation. Repositioned the site around existing
-customers: JavaScript semantics, project-generated bindings, and the connected
-TUI/VS Code loop while retaining Defold's visual workflow. Added a migration
-guide with an incremental adoption path and explicit dependency boundaries.
+developers: JavaScript execution, project-generated bindings, and the connected
+TUI/VS Code loop while retaining Defold's visual workflow. Final positioning
+leads with runtime-compatible npm packages and shared game logic; there is no
+migration guide or supported migration offering.
 The registry currently returns E404, so source preview setup precedes separately
 labelled post-publication npm commands. Corrected blanket Hermes/platform and
 implicit-AOT claims, labelled dated release measurements, and described War
 Battles as work in progress. No runtime behavior or benchmark data changed.
 
-Site/deployment tests passed, including preview/migration/default-runtime
+Site/deployment tests passed, including preview/npm/default-runtime
 boundaries and unchanged policy URL behavior. Focused lint/format and knowledge
-checks passed. Browser review verified the migration disclosure, setup CTA,
+checks passed. Browser review verified the preview disclosure, setup CTA,
 scroll navigation and 390px layout without page overflow. The local preview
 is served on port 4174; no new runtime or game test was needed for copy/layout.
 
@@ -10722,3 +10723,19 @@ A parsed-workflow regression checks this job-level contract. Digest, exact-tag,
 sidecar and archive validation remain intact. The separate older Snake failure
 was a 403 from the runner's unrelated Microsoft apt repository; the current
 Snake job already passed that installation and reached gameplay.
+
+## 2026-12-22 - JavaScript-first story and Linux source-analysis prerequisites
+
+Removed the migration guide, comparison, links, and calls to action at the
+user's direction. déherm is the next iteration of TypeScript-powered Defold,
+with JavaScript/npm ecosystem use as the product story. Retained truthful
+runtime/host compatibility and preview availability boundaries.
+
+Installed Snake job 157258534124 produced incomplete AST diagnostics because
+GL/glx.h was absent, followed by correctly unknown response types. Reused the
+shared native-toolchain installer/preflight in both package-gameplay workflows,
+including their render dependencies. They now use the same checked GLX header
+prerequisites as policy source analysis, without weakening AST admission or
+inventing types. The shared installer scopes apt to Ubuntu's official sources
+and retries downloads; a runner's unrelated Microsoft feed previously returned
+403 and must not decide whether Ubuntu toolchain packages can be installed.

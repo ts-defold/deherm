@@ -120,6 +120,7 @@ test("release candidate proof binds the exact retained tarball, source commit, a
 test("release workflow gives Snake and the isolated consumer one packed archive", async () => {
   const workflow = YAML.parse(await readFile(path.join(root, ".github/workflows/npm-release-candidate.yml"), "utf8"));
   const steps = workflow.jobs["clean-consumer"].steps;
+  assert.ok(steps.some((step) => step.run?.includes("scripts/ci/install-policy-native-toolchain.sh --install")));
   const snake = steps.find((step) => step.run?.includes("node scripts/prove-npm-snake.mjs"));
   const consumer = steps.find((step) => step.run?.includes("prove-npm-consumer.mjs --candidate"));
   assert.match(snake.run, /require\("\.\/build\/npm-consumer-proof\.json"\)\.tarball/u);

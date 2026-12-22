@@ -8,6 +8,35 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 
+test("Linux source preflight installs SDK headers and extra packages from distro sources only", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "deherm-native-prerequisites-"));
+  try {
+    const trace = path.join(root, "apt.log");
+    await writeFile(path.join(root, "sudo"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$TRACE"\n', { mode: 0o755 });
+    for (const tool of ["llvm-nm", "llvm-cxxfilt", "clang", "clang++", "cmake", "ninja"]) {
+      await writeFile(path.join(root, tool), "#!/bin/sh\ncat >/dev/null\n", { mode: 0o755 });
+    }
+    const result = spawnSync("bash", ["scripts/ci/install-policy-native-toolchain.sh", "--install", "xvfb", "ffmpeg"], {
+      cwd: repositoryRoot,
+      env: { ...process.env, PATH: `${root}${path.delimiter}${process.env.PATH}`, TRACE: trace },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const calls = (await readFile(trace, "utf8")).trim().split("\n");
+    for (const call of calls) {
+      assert.match(call, /Dir::Etc::sourcelist=sources\.list\.d\/ubuntu\.sources/u);
+      assert.match(call, /Dir::Etc::sourceparts=-/u);
+      assert.doesNotMatch(call, /AllowInsecure|AllowUnauthenticated/u);
+    }
+    assert.ok(calls.some((call) => call.endsWith(" update")));
+    const install = calls.find((call) => call.includes(" install "));
+    assert.match(install, /libgl-dev xvfb ffmpeg$/u);
+    assert.match(result.stdout, /policy native toolchain: ready/u);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("policy resolution releases revision graphs under a bounded heap without skipping integrity checks", () => {
   const resolver = new URL("../scripts/check-policy-site-resolution.mjs", import.meta.url).href;
   const policyModule = new URL("../packages/compiler/src/api-policy.mjs", import.meta.url).href;
