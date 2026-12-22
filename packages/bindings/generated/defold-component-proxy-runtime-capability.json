@@ -89,7 +89,7 @@
   "provenance": {
     "proxyGenerator": {
       "path": "packages/compiler/src/component-proxy-generator.mjs",
-      "sha256": "133c81f6c6fc4cc9b0c8e6f93b1a2506387c8e085e326671772553a48832e0d4"
+      "sha256": "1575dfb4173dc69a4d8b22f6e448bcbcb38e0fe12a4370919705f96fc1f5ae4a"
     },
     "componentBundler": {
       "path": "scripts/build-component-registry.mjs",
@@ -101,7 +101,7 @@
     },
     "runtimeSource": {
       "path": "defold/defold_hermes/src/runtime.cpp",
-      "sha256": "5003ef004f5cf52d6334e709519138e19bd9ed974f119c7e8c40e5abce206c89"
+      "sha256": "705a568a5f727f7da46ca84d7d013a8fb1a80864cc20a3d42e7e69814d97f809"
     },
     "extensionSource": {
       "path": "defold/defold_hermes/src/extension.cpp",
@@ -121,7 +121,7 @@
     },
     "browserProvider": {
       "path": "defold/defold_hermes/lib/web/component_bridge.js",
-      "sha256": "99d118884fecfbec7c9c70f5ed4c3e8405500f02c34630dd56ec4caaeade1206"
+      "sha256": "561392b09c825bc9a8e2d997a4d8eedb467a2f75efda5d0d21416adab0a9e093"
     },
     "adapterSource": {
       "path": "defold/defold_hermes/src/script_scalar_lua_adapter.cpp",
@@ -129,7 +129,7 @@
     },
     "componentSdk": {
       "path": "packages/sdk/src/component.ts",
-      "sha256": "d55d7eec24909bc27bc3d7213b53722624e1b9b46ad5278240a6460cb98337bc"
+      "sha256": "ca43d396671f0ce7d4c59340291ffce412ed1ae68a6e8f2918aed4cacb533d65"
     },
     "nativeLuaHarness": {
       "path": "tests/native/component_proxy_lua_gate/component_proxy_lua_gate_test.cpp",
@@ -137,7 +137,7 @@
     },
     "dynamicHermesHarness": {
       "path": "native/component_runtime_hermes_e2e.cpp",
-      "sha256": "b9dc5edb08d3cd98f973f2d02220e6e31fa29e1c75a1f520fccbb1008cab444a"
+      "sha256": "c5de7280bf70ba93ba57364529d6881415c8be628df51bc297073751bbe21efa"
     }
   }
 }
