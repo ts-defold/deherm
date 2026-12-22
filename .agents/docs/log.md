@@ -10739,3 +10739,17 @@ prerequisites as policy source analysis, without weakening AST admission or
 inventing types. The shared installer scopes apt to Ubuntu's official sources
 and retries downloads; a runner's unrelated Microsoft feed previously returned
 403 and must not decide whether Ubuntu toolchain packages can be installed.
+
+## 2026-12-22 - Class component API status investigation
+
+Confirmed the existing public class adapter uses real instance `this`, retains
+one class instance per attached component, and shares object-form proxy/registry
+emission. Focused component, resource/LSP and VS Code presentation tests pass.
+Strict TS checks accept override/direct properties and the typed props view;
+a class-method debugger source-scope probe also passes. Public examples still
+show defineComponent, and no class-specific installed-game acceptance probe was
+found. Reproduced stale helper dispatch after definition reload and separate
+backing/class property values; native snapshot code reads the backing object.
+Recorded the evidence boundary in the component decision and opened #155 with
+bounded runtime/state/reload and packaged-probe deliverables. No runtime change
+or new class-native execution claim was made by this investigation.

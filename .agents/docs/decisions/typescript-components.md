@@ -115,6 +115,40 @@ an explicit wider transaction boundary, not the component-only fast path. The
 manifest records `authoringStyle` and, for class components, the source class
 name; this metadata does not create a second ABI.
 
+# Class adapter verification and remaining integration work
+
+Investigation on 2026-12-22 confirmed the public `component(Type)` adapter and
+`ScriptComponent`, `GuiComponent`, and `RenderComponent` contracts. Lifecycle
+wrappers invoke the instance with `method.call(instance, ...)`; users write
+`update(dt)` and `this.speed` without passing `self` or binding lifecycle methods.
+The declaration parser currently requires a named class in the same file,
+directly extending the matching SDK context base, static literal properties,
+zero-argument construction, and prototype lifecycle methods.
+
+The adapter/proxy/registry/HMR suites, resource/language-server suites, and
+VS Code class-property presentation tests pass. Strict typechecking separately
+accepted `override`, declared direct property fields, and
+`ScriptComponent<typeof Player.properties>` with typed `this.props`. A
+class-method source-scope probe found the authored `dt` argument, local binding,
+and module names. These checks are not a class-specific packaged native, static,
+or HTML5 gameplay/debugger probe; Snake currently exercises the object form.
+
+The retained-object reload described above is an intended contract, not complete
+helper/prototype rebinding. A real-adapter VM reproduction changed a helper from
+returning 1 to 10, reloaded the definition, and still observed 1 through the new
+lifecycle. The same reproduction mutated class speed from 5 to 7 while backing
+speed stayed 5. Native `appendSnapshotInstance` reads own data properties from
+`slot.self`, so class mutations are not currently the snapshot authority. State
+divergence is execution-verified; the native inspection consequence is verified
+from source, not a new live-engine capture.
+
+[Issue 155](https://github.com/ts-defold/deherm/issues/155) tracks a single
+inspectable state, coherent class reload semantics, regression coverage and a
+class-specific installed-game probe before class authoring becomes the primary
+advertised example. Preserve the shared proxy ABI and safe own-data-property
+inspection; do not introduce a separate class compiler/backend or assume that
+blind prototype replacement preserves JavaScript private-field brands.
+
 # Generated artifacts
 
 For each context-suffixed entry, generation emits:
