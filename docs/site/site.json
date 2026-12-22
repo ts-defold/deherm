@@ -3,7 +3,7 @@
   "product": "déherm",
   "repository": "https://github.com/ts-defold/deherm",
   "tagline": "Defold games. TypeScript all the way.",
-  "description": "Build Defold games in TypeScript with a JavaScript runtime, generated engine bindings, and a development loop built around VS Code. Keep the game objects, components, and visual tools you already know.",
+  "description": "Build TypeScript games with Defold and the JavaScript ecosystem. Bring runtime-compatible npm packages, share game logic across native and HTML5, and work in VS Code with generated engine APIs and a live development TUI.",
   "quickStart": {
     "newProject": {
       "label": "New game",
@@ -64,7 +64,6 @@
     "vscode": "https://github.com/ts-defold/deherm/tree/main/editors/vscode",
     "warBattles": "https://github.com/ts-defold/deherm/tree/main/examples/war-battles-online",
     "webTransport": "https://github.com/ts-defold/deherm/tree/main/extensions/defold-webtransport",
-    "migration": "https://github.com/ts-defold/deherm/blob/main/docs/guides/from-ts-defold.md",
     "snake": "https://github.com/ts-defold/deherm/tree/main/examples/snake",
     "setup": "https://github.com/ts-defold/deherm#working-on-déherm"
   },

@@ -70,17 +70,17 @@ test("docs lead with truthful new- and existing-project quick starts", async () 
   assert.ok(metrics.sourceInputs.every((input) => input.bytes > 0 && /^[0-9a-f]{64}$/u.test(input.sha256)));
 });
 
-test("the ts-defold adoption path distinguishes preview, migration and runtime capabilities", async () => {
+test("the JavaScript-first product page distinguishes package compatibility and preview availability", async () => {
   const output = await mkdtemp(path.join(tmpdir(), "deherm-docs-adoption-"));
   await buildDocsSite({ output });
   const page = await readFile(path.join(output, "index.html"), "utf8");
   const site = JSON.parse(await readFile("docs/site/site.json", "utf8"));
   assert.equal(site.availability.npmPublished, false);
   assert.match(page, /id="why-deherm"/u);
-  assert.match(page, /TypeScriptToLua/u);
-  assert.match(page, /truthiness and null values/u);
-  assert.match(page, /runtime migration/u);
-  assert.match(page, /docs\/guides\/from-ts-defold\.md/u);
+  assert.match(page, /JavaScript ecosystem first/u);
+  assert.match(page, /Bring your npm toolkit/u);
+  assert.match(page, /runtime-compatible JavaScript packages/u);
+  assert.doesNotMatch(page, /migrat|TypeScriptToLua|TSTL|Coming from ts-defold/iu);
   assert.match(page, /The package is not published to npm yet/u);
   assert.match(page, /After npm publication/u);
   assert.match(page, /Try Snake from source today/u);
