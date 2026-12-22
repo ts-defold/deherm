@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 async function until(read, accept, description, timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
@@ -96,6 +97,58 @@ function snakeInstance(snapshot) {
     .find((instance) => instance.source?.endsWith("snake.script.ts"));
 }
 
+async function proveClassDebugger({ sessionFile, gameRoot, sourceFile, source }) {
+  const { createDapAdapter } = await import(
+    pathToFileURL(path.join(gameRoot, "node_modules/@ts-defold/deherm/packages/cli/src/dev/dap-adapter.mjs")).href
+  );
+  const events = [];
+  const adapter = await createDapAdapter({ projectRoot: gameRoot, sessionFile, emit: (event) => events.push(event) });
+  let sequence = 0;
+  const request = async (command, args = {}) => {
+    const message = { seq: ++sequence, type: "request", command, arguments: args };
+    const answer = await adapter.handle(message);
+    assert.equal(answer.success, true, `${command}: ${answer.message ?? "failed"}`);
+    adapter.afterResponse(message, answer);
+    return answer.body;
+  };
+  try {
+    await request("initialize");
+    await request("attach");
+    const line =
+      source.split("\n").findIndex((text) => text.includes('if (this.state.status !== "playing") return;')) + 1;
+    assert.ok(line > 0, "class update breakpoint anchor is missing");
+    const points = await request("setBreakpoints", {
+      source: { path: sourceFile },
+      breakpoints: [{ line, column: 5 }],
+    });
+    assert.equal(points.breakpoints[0]?.verified, true, "class breakpoint was not verified");
+    await request("configurationDone");
+    await until(async () => events.find((event) => event.event === "stopped"), Boolean, "class update breakpoint");
+    const stack = await request("stackTrace", { threadId: 1 });
+    const frame = stack.stackFrames.find((frame) => frame.source?.path === sourceFile);
+    assert.ok(frame, "paused stack did not map to the authored class");
+    const value = await request("evaluate", { frameId: frame.id, expression: "this.tickSeconds", context: "watch" });
+    assert.ok(Math.abs(Number(value.result) - 0.2) < 0.000001, `class this value was ${value.result}`);
+    const scopes = await request("scopes", { frameId: frame.id });
+    assert.ok(
+      scopes.scopes.some((scope) => scope.name === "this"),
+      "class this scope was not exposed",
+    );
+    await request("setBreakpoints", { source: { path: sourceFile }, breakpoints: [] });
+    await request("continue", { threadId: 1 });
+    return {
+      status: "passed",
+      source: "main/snake.script.ts",
+      line: frame.line,
+      expression: "this.tickSeconds",
+      value: value.result,
+    };
+  } finally {
+    await request("disconnect").catch(() => {});
+    await adapter.close();
+  }
+}
+
 export async function proveInstalledClassReload({ sessionFile, gameRoot, evidenceRoot }) {
   const session = JSON.parse(await readFile(sessionFile, "utf8"));
   const dev = {
@@ -115,6 +168,7 @@ export async function proveInstalledClassReload({ sessionFile, gameRoot, evidenc
   assert.ok(originalValue, "live class editor property is missing");
   const sourceFile = path.join(gameRoot, "main/snake.script.ts");
   const source = await readFile(sourceFile, "utf8");
+  const debuggerProof = await proveClassDebugger({ sessionFile, gameRoot, sourceFile, source });
   const changed = source.replace(
     /(minimumTickSeconds\(\): number\s*\{\s*return )0\.05;/u,
     (_match, prefix) => `${prefix}0.3;`,
@@ -141,6 +195,7 @@ export async function proveInstalledClassReload({ sessionFile, gameRoot, evidenc
     previousProperty: originalValue,
     property: tick(current),
     stateSource: "installed CLI authenticated dev-state projection",
+    debugger: debuggerProof,
   };
   await writeFile(path.join(evidenceRoot, "class-hmr.json"), `${JSON.stringify(receipt, null, 2)}\n`);
   return receipt;

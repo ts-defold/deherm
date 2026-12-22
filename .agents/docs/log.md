@@ -10788,3 +10788,8 @@ gameplay and release/static-AOT runtime were not exercised by this receipt.
 
 The component-runtime ASan/UBSan run also passed lifecycle, live mutation,
 rollback and 1,000 reload cycles with no reported sanitizer errors.
+
+The installed-game harness now additionally requires a verified authored class
+breakpoint, a mapped stack frame, `this` scope and `this.tickSeconds` evaluation
+through the installed package's DAP adapter before the helper-edit HMR stage.
+That additional debugger assertion is pending until its new receipt completes.
