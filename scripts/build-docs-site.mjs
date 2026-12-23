@@ -58,6 +58,45 @@ function source(pathname, record) {
   return { path: pathname, bytes: record.bytes, sha256: record.sha256 };
 }
 
+function shareMetadata({
+  site,
+  url = site.url,
+  title = site.share.title,
+  description = site.share.description,
+  image = site.share.image,
+  imageAlt = site.share.imageAlt,
+  video = false,
+}) {
+  const imageUrl = new URL(image, site.url).href;
+  return `<link rel="canonical" href="${html(url)}">
+  <meta property="og:type" content="${video ? "video.other" : "website"}">
+  <meta property="og:site_name" content="déherm">
+  <meta property="og:url" content="${html(url)}">
+  <meta property="og:title" content="${html(title)}">
+  <meta property="og:description" content="${html(description)}">
+  <meta property="og:image" content="${html(imageUrl)}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${html(imageAlt)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${html(title)}">
+  <meta name="twitter:description" content="${html(description)}">
+  <meta name="twitter:image" content="${html(imageUrl)}">
+  <meta name="twitter:image:alt" content="${html(imageAlt)}">
+  ${video ? `<meta property="og:video" content="${html(new URL(site.developerVideo.src, site.url).href)}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1920"><meta property="og:video:height" content="1080">` : ""}`;
+}
+
+function videoPlayer(site, prefix = "") {
+  return `<video controls playsinline preload="none" width="1920" height="1080" poster="${html(prefix + site.developerVideo.poster)}" aria-label="${html(site.developerVideo.title)}"><source src="${html(prefix + site.developerVideo.src)}" type="video/mp4"><a href="${html(prefix + site.developerVideo.src)}">Watch the developer tools video</a></video>`;
+}
+
+function renderWatchPage(site) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(site.developerVideo.title)} — déherm</title><meta name="description" content="${html(site.developerVideo.description)}">
+  ${shareMetadata({ site, url: new URL("watch/", site.url).href, title: site.developerVideo.title, description: site.developerVideo.description, image: site.developerVideo.poster, imageAlt: site.developerVideo.posterAlt, video: true })}
+  <style>:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,sans-serif;background:#090b0f;color:#eeeae1}body{max-width:1180px;margin:auto;padding:30px 24px}nav{display:flex;justify-content:space-between;margin-bottom:60px}a{color:#67dce8;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;margin-bottom:18px}p{color:#b1b5bf;line-height:1.6;max-width:800px}video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#080a0d;border:1px solid #353c47;border-radius:14px;margin:28px 0}footer{border-top:1px solid #2a313c;margin-top:40px;padding-top:20px;font-size:14px}</style></head><body><nav><a href="../">déherm</a><a href="${html(site.links.repository)}">GitHub ↗</a></nav><h1>Code. Inspect. Reload.</h1><p>${html(site.developerVideo.description)}</p>${videoPlayer(site, "../")}<p>42 seconds · Real VS Code, CLI and native Snake captures. Snake runs alongside debugging and hot reload.</p><footer><a href="../#quick-start">Try the developer preview →</a></footer></body></html>`;
+}
+
 function renderPage({ site, metrics, samples }) {
   const navigation = site.navigation
     .map((item) => `<a href="${html(item.href)}" data-section-link>${html(item.label)}</a>`)
@@ -107,7 +146,7 @@ function renderPage({ site, metrics, samples }) {
   <title>${html(site.product)} — ${html(site.tagline)}</title>
   <meta name="description" content="${html(site.description)}">
   <meta name="theme-color" content="#0b0d11">
-  <meta property="og:image" content="assets/deherm-og.png">
+  ${shareMetadata({ site })}
   <style>
     :root { color-scheme:dark; --bg:#090b0f; --panel:#12161d; --panel2:#171c24; --ink:#f4f5f6; --muted:#9ca5af; --line:#2a313c; --ember:#ff672e; --gold:#f1c66b; --cyan:#67dce8; --green:#82e8a5; }
     * { box-sizing:border-box; }
@@ -139,6 +178,7 @@ function renderPage({ site, metrics, samples }) {
     .traffic { display:flex; gap:7px; padding:4px 4px 13px; } .traffic i { width:10px; height:10px; border-radius:50%; background:#343b45; } .traffic i:first-child { background:#f1694d; } .traffic i:nth-child(2) { background:#e9bb4f; } .traffic i:nth-child(3) { background:#65ca72; }
     .terminal .shiki { white-space:pre-wrap; overflow-wrap:anywhere; }
     .terminal .syntax { border-radius:10px; padding:21px; background:#0c1015; font-size:.8rem; line-height:1.85; overflow:auto; }
+    .demo { padding:0 0 88px; scroll-margin-top:85px; } .demo h2 { font-size:clamp(2rem,4vw,3rem); } .demo video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#080a0d; border:1px solid var(--line); border-radius:16px; } .demo .video-link { display:inline-block; margin-top:16px; color:var(--cyan); }
     .band { border-top:1px solid var(--line); padding:120px 0; scroll-margin-top:63px; }
     .band.soft { background:linear-gradient(180deg,#0c0f14,#11161d); }
     .section-head { max-width:760px; margin-bottom:56px; } h2 { font-size:clamp(2.65rem,6vw,5.2rem); line-height:.95; letter-spacing:-.065em; margin:14px 0 22px; } .section-head p { color:var(--muted); font-size:1.15rem; }
@@ -172,7 +212,9 @@ function renderPage({ site, metrics, samples }) {
 </head>
 <body>
   <nav class="nav"><div class="nav-inner"><a class="brand" href="#">déherm</a><div class="nav-links">${navigation}</div><a class="github" href="${html(site.links.repository)}">GitHub ↗</a></div></nav>
-  <header class="hero"><div class="shell hero-grid"><div><div class="kicker">TypeScript × JavaScript × Defold</div><h1>Defold games.<br><em>TypeScript all the way.</em></h1><p class="lead">${html(site.description)}</p><div class="actions"><a class="button" href="#quick-start">${preview ? "Try the preview" : "Get started"}</a><a class="button secondary" href="#why-deherm">Why déherm?</a></div><p class="hero-note">${html(site.availability.stage)} · Community-built by ts-defold · MIT licensed</p></div><div class="terminal"><div class="traffic"><i></i><i></i><i></i></div><div class="terminal-caption">src/player.script.ts</div>${samples.component}</div></div></header>
+  <header class="hero"><div class="shell hero-grid"><div><div class="kicker">TypeScript × JavaScript × Defold</div><h1>Defold games.<br><em>TypeScript all the way.</em></h1><p class="lead">${html(site.description)}</p><div class="actions"><a class="button" href="#quick-start">${preview ? "Try the preview" : "Get started"}</a><a class="button secondary" href="#watch">Watch the tools</a></div><p class="hero-note">${html(site.availability.stage)} · Community-built by ts-defold · MIT licensed</p></div><div class="terminal"><div class="traffic"><i></i><i></i><i></i></div><div class="terminal-caption">src/player.script.ts</div>${samples.component}</div></div></header>
+
+  <section class="shell demo" id="watch" aria-label="Developer tools video"><div class="kicker">42 seconds. Real tools.</div><h2>See it in action.</h2>${videoPlayer(site)}<a class="video-link" href="watch/">Open the developer tools video ↗</a></section>
 
   <section class="band" id="why-deherm"><div class="shell"><div class="section-head"><div class="kicker">JavaScript ecosystem first</div><h2>Your code. Your packages.<br>Your game.</h2><p>The next iteration of TypeScript-powered Defold. Write your game in TypeScript, use JavaScript libraries from npm, and build on Defold’s game objects, components, and visual tools.</p></div>
   <div class="benefit-grid"><article class="benefit"><span class="benefit-number">01</span><h3>Bring your npm toolkit.</h3><p>Bundle runtime-compatible JavaScript packages with your game. Share game rules, data models, and utilities across native and HTML5, with Hermes on native targets and the browser’s JavaScript engine on the web.</p><p class="detail">Use JavaScript libraries that fit the selected runtime. Browser and Node.js APIs still need a matching host integration or polyfill.</p></article><article class="benefit"><span class="benefit-number">02</span><h3>Bindings follow your game.</h3><p>Get a TypeScript SDK generated for your game’s selected Defold revision and supported extension inputs. Use typed engine imports and resource-aware tooling alongside your JavaScript dependencies.</p><p class="detail">Typed imports and TSDoc for the Script API and dmSDK. <code>dev</code> checks generation freshness so an omitted manual step doesn’t leave stale bindings.</p></article><article class="benefit"><span class="benefit-number">03</span><h3>One connected workflow.</h3><p>Keep scene and resource editing in Defold. Write TypeScript in VS Code. Watch, build, launch, and hot reload from the déherm terminal UI, then inspect breakpoints, game instances, and profiles in your editor.</p><p class="detail">A project-local toolchain connects the terminal, language server, and debugger.</p></article></div>
@@ -317,6 +359,14 @@ export async function buildDocsSite({ output = defaultOutputDirectory } = {}) {
     ),
     copyFile(path.join(repositoryRoot, "docs/assets/brand/deherm-og.png"), path.join(output, "assets/deherm-og.png")),
   ]);
+  for (const [input, name] of [
+    ["docs/assets/media/deherm-developer-first.mp4", "deherm-developer-first.mp4"],
+    ["docs/assets/brand/deherm-social.png", "deherm-social.png"],
+    ["docs/assets/brand/deherm-developer-first-social.png", "deherm-developer-first-social.png"],
+  ])
+    await copyFile(path.join(repositoryRoot, input), path.join(output, "assets", name));
+  await mkdir(path.join(output, "watch"), { recursive: true });
+  await writeFile(path.join(output, "watch/index.html"), renderWatchPage(site));
   await writeFile(path.join(output, "index.html"), renderPage({ site, metrics, samples }));
   await writeFile(path.join(output, "metrics.json"), `${json(metrics)}\n`);
   await writeFile(path.join(output, "modules.json"), `${json(metrics.modules)}\n`);

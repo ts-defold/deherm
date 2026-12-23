@@ -19,11 +19,11 @@ toolchain path.
 
 Both class components and `defineComponent` use the same editor tooling.
 
-| Source | Project-aware suggestions and hovers | Component property values |
-| --- | --- | --- |
-| `.script.ts` | Game-object resources, addresses and messages | Inline beside the property declaration |
-| `.gui.ts`, legacy `.gui_script.ts` | GUI nodes, resources and messages | When supported by the selected Defold context |
-| `.render.ts` | Render materials, resources and messages | When supported by the selected Defold context |
+| Source                             | Project-aware suggestions and hovers          | Component property values                     |
+| ---------------------------------- | --------------------------------------------- | --------------------------------------------- |
+| `.script.ts`                       | Game-object resources, addresses and messages | Inline beside the property declaration        |
+| `.gui.ts`, legacy `.gui_script.ts` | GUI nodes, resources and messages             | When supported by the selected Defold context |
+| `.render.ts`                       | Render materials, resources and messages      | When supported by the selected Defold context |
 
 A single connected instance shows `= value` beside its property declaration.
 Without a live instance, literal defaults remain visible. Hover the hint for

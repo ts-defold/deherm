@@ -122,10 +122,8 @@ async function walk(directory, prefix = "") {
 
 const planPath = path.join(root, "packages", "bindings", "generated", "defold-binding-lowering-plan.json");
 const wordmarkPath = path.join(root, "docs", "assets", "brand", "deherm-wordmark-basalt-heart.png");
-// A 1.91:1 card, because the wordmark's own 3:1 is cropped badly by every
-// unfurler. Regenerate with sips: fit the wordmark to 1000px wide, then pad to
-// 1200x630 with the page background (262626) so the card has no seam.
-const ogImagePath = path.join(root, "docs", "assets", "brand", "deherm-og.png");
+// Shared 1200×630 brand card; regenerate with scripts/render-docs-share-cards.py.
+const ogImagePath = path.join(root, "docs", "assets", "brand", "deherm-social.png");
 
 export function validateArtifactReferences(value, label = "artifact references", options = {}) {
   const references = value?.kind === ARTIFACTS_DOCUMENT_KIND ? value.artifacts : value;

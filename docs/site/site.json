@@ -70,5 +70,20 @@
   "availability": {
     "stage": "0.1 developer preview",
     "npmPublished": false
+  },
+  "url": "https://ts-defold.dev/deherm/docs/",
+  "share": {
+    "title": "déherm — TypeScript for Defold",
+    "description": "Build Defold games in TypeScript with generated engine APIs, the JavaScript ecosystem, live editor tools and hot reload.",
+    "image": "assets/deherm-social.png",
+    "imageAlt": "déherm basalt wordmark and red heart, with TypeScript for Defold and native plus HTML5."
+  },
+  "developerVideo": {
+    "title": "déherm developer tools",
+    "description": "See project-aware autocomplete, generated API hovers, inline property values, native debugging, hot reload and the TUI.",
+    "src": "assets/deherm-developer-first.mp4",
+    "poster": "assets/deherm-developer-first-social.png",
+    "posterAlt": "Code. Inspect. Reload. — déherm developer preview with a real inline-value editor capture.",
+    "durationSeconds": 42
   }
 }

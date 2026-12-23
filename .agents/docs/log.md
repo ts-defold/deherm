@@ -1,5 +1,28 @@
 # Defold Hermes knowledge log
 
+## 2026-12-23 - Publish the developer-first video and share previews
+
+The docs builder now publishes the 42-second developer-first MP4, a homepage
+player and a dedicated `/docs/watch/` page. The README links a branded thumbnail
+to that page, which also works outside GitHub's Markdown renderer. Video uses
+controls, inline playback and preload=none, so the landing page does not fetch
+the full clip before a viewer plays it. The tracked docs media is outside the
+npm package's explicit files list.
+
+Added two 1200x630 cards using the existing basalt wordmark, prism palette and
+actual declaration-adjacent inline-value capture. The docs and watch page have
+absolute OG/Twitter image URLs, descriptive alt text and canonical URLs; the
+policy landing page uses the new general card too. Asset reproduction lives in
+`scripts/render-docs-share-cards.py`; the deployment copies the checked-in
+assets and needs no image-generation service or font installation.
+
+Fetched the original failed release-readiness step from run 51205061518. Its
+only failing step was Linux formatting of editors/vscode/README.md. Reproduced
+that formatting delta and applied the owning formatter. Seven docs tests and
+the full style check pass locally, including video copying, share-card dimensions,
+watch-page links, metadata and no-autoplay behavior. CI and live deployment
+verification are tracked after pushing; this entry is not a green-CI receipt.
+
 ## 2026-12-22 - Finish the developer-first preview footage
 
 After manual unlock, recorded real installed-package project autocomplete,

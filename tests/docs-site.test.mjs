@@ -143,3 +143,35 @@ test("policy CI mounts docs into the accumulated branch-served Pages tree", asyn
   assert.ok(accumulatedPublish < pagesBuild);
   assert.doesNotMatch(workflow, /actions\/deploy-pages/u);
 });
+
+test("developer video and share cards ship through the docs site with canonical previews", async () => {
+  const output = await mkdtemp(path.join(tmpdir(), "deherm-docs-video-"));
+  await buildDocsSite({ output });
+  const site = JSON.parse(await readFile("docs/site/site.json", "utf8"));
+  const home = await readFile(path.join(output, "index.html"), "utf8");
+  const watch = await readFile(path.join(output, "watch/index.html"), "utf8");
+  for (const [page, image, canonical] of [
+    [home, site.share.image, site.url],
+    [watch, site.developerVideo.poster, new URL("watch/", site.url).href],
+  ]) {
+    assert.ok(page.includes(`<link rel="canonical" href="${canonical}">`));
+    assert.ok(page.includes(`<meta property="og:image" content="${new URL(image, site.url).href}">`));
+    assert.match(page, /name="twitter:card" content="summary_large_image"/u);
+    assert.match(page, /property="og:image:width" content="1200"/u);
+    assert.match(page, /property="og:image:height" content="630"/u);
+    assert.match(page, /property="og:image:alt"/u);
+    assert.match(page, /<video controls playsinline preload="none"/u);
+    assert.doesNotMatch(page, /<video[^>]*autoplay/u);
+  }
+  assert.match(watch, /property="og:video:type" content="video\/mp4"/u);
+  assert.ok(home.includes(`src="${site.developerVideo.src}"`));
+  assert.ok(watch.includes(`src="../${site.developerVideo.src}"`));
+  const original = await stat("docs/assets/media/deherm-developer-first.mp4");
+  assert.equal((await stat(path.join(output, site.developerVideo.src))).size, original.size);
+  for (const image of [site.share.image, site.developerVideo.poster]) {
+    const bytes = await readFile(path.join(output, image));
+    assert.equal(bytes.readUInt32BE(16), 1200);
+    assert.equal(bytes.readUInt32BE(20), 630);
+  }
+  assert.ok((await readFile("README.md", "utf8")).includes(new URL("watch/", site.url).href));
+});

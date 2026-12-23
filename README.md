@@ -14,6 +14,10 @@
   <a href="https://ts-defold.dev/">ts-defold</a>
 </p>
 
+[![Watch the déherm developer tools: autocomplete, hovers, inline values, debugging, hot reload and the TUI](https://ts-defold.dev/deherm/docs/assets/deherm-developer-first-social.png)](https://ts-defold.dev/deherm/docs/watch/)
+
+[Watch the 42-second developer tools video →](https://ts-defold.dev/deherm/docs/watch/)
+
 > [!IMPORTANT]
 > déherm is a **0.1 preview**. The generated API, CLI, editor tools, native
 > artifacts, and standalone WebTransport extension are being hardened for the
@@ -32,7 +36,7 @@ fits the target:
 - A generated Lua compatibility bridge for Defold script APIs exposed through
   Lua.
 
-The same `.script.ts`, `.gui_script.ts`, and `.render_script.ts` conventions
+The same `.script.ts`, `.gui.ts`, and `.render.ts` conventions
 produce the Defold proxy resources you attach in the editor. Generated context
 projects keep GUI-only and render-only APIs out of places where Defold does not
 make them available.
