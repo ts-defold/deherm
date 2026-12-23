@@ -1,5 +1,27 @@
 # Defold Hermes knowledge log
 
+## 2026-12-22 - Finish the developer-first preview footage
+
+After manual unlock, recorded real installed-package project autocomplete,
+generated API hovers, declaration-adjacent live property values, debugger steps
+and expanded class state. Captured native Snake through the source-generated
+Automation Bridge client and aligned editor/game panels by capture epochs.
+The real hot-reload edit changed a helper from 0.5 to 0.9; engine generation 2
+activated and the adjacent inlay updated to `= 0.9` while Snake continued.
+The original TUI footage remains real PTY replay. No editor/game state is
+fabricated. Temporarily disabled third-party ttsc for the capture session to
+avoid duplicate suggestions from two TypeScript language providers.
+
+Final artifacts under ignored `build/release-media/`: developer-first-preview
+(42 seconds), developer-first-teaser-preview (21.4 seconds), silent copies,
+reproducible renderer, contact sheet, capture timing and edit notes. Both MP4s
+fully decode with ffmpeg exit 0; contact-sheet review confirms tools-first order,
+short separate title cards and Snake only alongside debugging/HMR. Native dynamic
+Hermes debug footage is not static-release performance evidence. Full `pnpm check`
+passed for both editor changes; 24 VS Code and 87 focused context checks passed.
+Signed commits a6cb1940 and da2e879a were pushed to main. No npm/video publication
+or claim that all remote CI has finished is implied.
+
 ## 2026-12-22 - Audit authoring forms and script contexts together
 
 Added compact matrices for class and object authoring across all four compiler
