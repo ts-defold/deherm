@@ -6,7 +6,23 @@
   <title>déherm — Defold games. TypeScript all the way.</title>
   <meta name="description" content="Build TypeScript games with Defold and the JavaScript ecosystem. Bring runtime-compatible npm packages, share game logic across native and HTML5, and work in VS Code with generated engine APIs and a live development TUI.">
   <meta name="theme-color" content="#0b0d11">
-  <meta property="og:image" content="assets/deherm-og.png">
+  <link rel="canonical" href="https://ts-defold.dev/deherm/docs/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="déherm">
+  <meta property="og:url" content="https://ts-defold.dev/deherm/docs/">
+  <meta property="og:title" content="déherm — TypeScript for Defold">
+  <meta property="og:description" content="Build Defold games in TypeScript with generated engine APIs, the JavaScript ecosystem, live editor tools and hot reload.">
+  <meta property="og:image" content="https://ts-defold.dev/deherm/docs/assets/deherm-social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="déherm basalt wordmark and red heart, with TypeScript for Defold and native plus HTML5.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="déherm — TypeScript for Defold">
+  <meta name="twitter:description" content="Build Defold games in TypeScript with generated engine APIs, the JavaScript ecosystem, live editor tools and hot reload.">
+  <meta name="twitter:image" content="https://ts-defold.dev/deherm/docs/assets/deherm-social.png">
+  <meta name="twitter:image:alt" content="déherm basalt wordmark and red heart, with TypeScript for Defold and native plus HTML5.">
+  
   <style>
     :root { color-scheme:dark; --bg:#090b0f; --panel:#12161d; --panel2:#171c24; --ink:#f4f5f6; --muted:#9ca5af; --line:#2a313c; --ember:#ff672e; --gold:#f1c66b; --cyan:#67dce8; --green:#82e8a5; }
     * { box-sizing:border-box; }
@@ -38,6 +54,7 @@
     .traffic { display:flex; gap:7px; padding:4px 4px 13px; } .traffic i { width:10px; height:10px; border-radius:50%; background:#343b45; } .traffic i:first-child { background:#f1694d; } .traffic i:nth-child(2) { background:#e9bb4f; } .traffic i:nth-child(3) { background:#65ca72; }
     .terminal .shiki { white-space:pre-wrap; overflow-wrap:anywhere; }
     .terminal .syntax { border-radius:10px; padding:21px; background:#0c1015; font-size:.8rem; line-height:1.85; overflow:auto; }
+    .demo { padding:0 0 88px; scroll-margin-top:85px; } .demo h2 { font-size:clamp(2rem,4vw,3rem); } .demo video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#080a0d; border:1px solid var(--line); border-radius:16px; } .demo .video-link { display:inline-block; margin-top:16px; color:var(--cyan); }
     .band { border-top:1px solid var(--line); padding:120px 0; scroll-margin-top:63px; }
     .band.soft { background:linear-gradient(180deg,#0c0f14,#11161d); }
     .section-head { max-width:760px; margin-bottom:56px; } h2 { font-size:clamp(2.65rem,6vw,5.2rem); line-height:.95; letter-spacing:-.065em; margin:14px 0 22px; } .section-head p { color:var(--muted); font-size:1.15rem; }
@@ -71,7 +88,7 @@
 </head>
 <body>
   <nav class="nav"><div class="nav-inner"><a class="brand" href="#">déherm</a><div class="nav-links"><a href="#why-deherm" data-section-link>Why déherm</a><a href="#quick-start" data-section-link>Get started</a><a href="#developer-tools" data-section-link>Tools</a><a href="#performance" data-section-link>Performance</a><a href="#examples" data-section-link>Learn</a></div><a class="github" href="https://github.com/ts-defold/deherm">GitHub ↗</a></div></nav>
-  <header class="hero"><div class="shell hero-grid"><div><div class="kicker">TypeScript × JavaScript × Defold</div><h1>Defold games.<br><em>TypeScript all the way.</em></h1><p class="lead">Build TypeScript games with Defold and the JavaScript ecosystem. Bring runtime-compatible npm packages, share game logic across native and HTML5, and work in VS Code with generated engine APIs and a live development TUI.</p><div class="actions"><a class="button" href="#quick-start">Try the preview</a><a class="button secondary" href="#why-deherm">Why déherm?</a></div><p class="hero-note">0.1 developer preview · Community-built by ts-defold · MIT licensed</p></div><div class="terminal"><div class="traffic"><i></i><i></i><i></i></div><div class="terminal-caption">src/player.script.ts</div><div class="syntax syntax-typescript" data-language="typescript"><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#e6edf3" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> { component, ScriptComponent, go, property, vmath } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "@deherm/project"</span><span style="color:#E6EDF3">;</span></span>
+  <header class="hero"><div class="shell hero-grid"><div><div class="kicker">TypeScript × JavaScript × Defold</div><h1>Defold games.<br><em>TypeScript all the way.</em></h1><p class="lead">Build TypeScript games with Defold and the JavaScript ecosystem. Bring runtime-compatible npm packages, share game logic across native and HTML5, and work in VS Code with generated engine APIs and a live development TUI.</p><div class="actions"><a class="button" href="#quick-start">Try the preview</a><a class="button secondary" href="#watch">Watch the tools</a></div><p class="hero-note">0.1 developer preview · Community-built by ts-defold · MIT licensed</p></div><div class="terminal"><div class="traffic"><i></i><i></i><i></i></div><div class="terminal-caption">src/player.script.ts</div><div class="syntax syntax-typescript" data-language="typescript"><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#e6edf3" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#E6EDF3"> { component, ScriptComponent, go, property, vmath } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> "@deherm/project"</span><span style="color:#E6EDF3">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#FF7B72">class</span><span style="color:#FFA657"> Player</span><span style="color:#FF7B72"> extends</span><span style="color:#79C0FF"> ScriptComponent</span><span style="color:#E6EDF3"> {</span></span>
 <span class="line"><span style="color:#FF7B72">  static</span><span style="color:#FF7B72"> readonly</span><span style="color:#FFA657"> properties</span><span style="color:#FF7B72"> =</span><span style="color:#E6EDF3"> { speed: property.</span><span style="color:#D2A8FF">number</span><span style="color:#E6EDF3">(</span><span style="color:#79C0FF">180</span><span style="color:#E6EDF3">) } </span><span style="color:#FF7B72">as</span><span style="color:#FF7B72"> const</span><span style="color:#E6EDF3">;</span></span>
@@ -85,6 +102,8 @@
 <span class="line"></span>
 <span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> default</span><span style="color:#D2A8FF"> component</span><span style="color:#FFA657">(</span><span style="color:#E6EDF3">Player</span><span style="color:#FFA657">)</span><span style="color:#E6EDF3">;</span></span>
 <span class="line"></span></code></pre></div></div></div></header>
+
+  <section class="shell demo" id="watch" aria-label="Developer tools video"><div class="kicker">42 seconds. Real tools.</div><h2>See it in action.</h2><video controls playsinline preload="none" width="1920" height="1080" poster="assets/deherm-developer-first-social.png" aria-label="déherm developer tools"><source src="assets/deherm-developer-first.mp4" type="video/mp4"><a href="assets/deherm-developer-first.mp4">Watch the developer tools video</a></video><a class="video-link" href="watch/">Open the developer tools video ↗</a></section>
 
   <section class="band" id="why-deherm"><div class="shell"><div class="section-head"><div class="kicker">JavaScript ecosystem first</div><h2>Your code. Your packages.<br>Your game.</h2><p>The next iteration of TypeScript-powered Defold. Write your game in TypeScript, use JavaScript libraries from npm, and build on Defold’s game objects, components, and visual tools.</p></div>
   <div class="benefit-grid"><article class="benefit"><span class="benefit-number">01</span><h3>Bring your npm toolkit.</h3><p>Bundle runtime-compatible JavaScript packages with your game. Share game rules, data models, and utilities across native and HTML5, with Hermes on native targets and the browser’s JavaScript engine on the web.</p><p class="detail">Use JavaScript libraries that fit the selected runtime. Browser and Node.js APIs still need a matching host integration or polyfill.</p></article><article class="benefit"><span class="benefit-number">02</span><h3>Bindings follow your game.</h3><p>Get a TypeScript SDK generated for your game’s selected Defold revision and supported extension inputs. Use typed engine imports and resource-aware tooling alongside your JavaScript dependencies.</p><p class="detail">Typed imports and TSDoc for the Script API and dmSDK. <code>dev</code> checks generation freshness so an omitted manual step doesn’t leave stale bindings.</p></article><article class="benefit"><span class="benefit-number">03</span><h3>One connected workflow.</h3><p>Keep scene and resource editing in Defold. Write TypeScript in VS Code. Watch, build, launch, and hot reload from the déherm terminal UI, then inspect breakpoints, game instances, and profiles in your editor.</p><p class="detail">A project-local toolchain connects the terminal, language server, and debugger.</p></article></div>
